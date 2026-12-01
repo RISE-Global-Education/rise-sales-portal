@@ -147,6 +147,7 @@
   .msb .car { font-size:10px; margin-left:2px }
   .srcwrap { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 8px 0 14px; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); color:var(--mute); font-weight:500; font-size:13.5px; white-space:nowrap; cursor:pointer }
   .srcwrap select { border:0; background:transparent; color:var(--ink); font:inherit; font-weight:600; cursor:pointer; padding:0 2px }
+  .srcwrap select:focus, .srcwrap select:focus-visible { outline:none } /* the whole box highlights instead (:focus-within below) */
   .srcwrap:hover, .srcwrap:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px rgba(28,124,84,.12) }
   .msp { display:none; position:absolute; top:calc(100% + 6px); left:0; z-index:45; width:260px; max-height:360px; overflow:auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--pop); padding:6px }
   .ms.open .msp { display:block }
