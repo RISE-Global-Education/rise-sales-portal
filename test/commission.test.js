@@ -133,6 +133,9 @@ test('commission: India counsellor/direct, US tiers, Ramya per client + per meet
   const acc = run(h, notes, '2026-10-01', '2026-10-31', '', [{ id: 'x', dealId: 'a5', rep: 'Arth Agarwal', status: 'accepted', at: '2026-10-06T00:00:00Z', reason: 'Other', details: 'zoom', raisedBy: 'Arth' }]);
   assert.equal(row(acc, 'Arth Agarwal', '2026-10').Commission, 15000);
   assert.equal(acc.verify.find((r) => r.Discrepancy === 'a5').Status, 'Accepted (discrepancy)');
+  assert.doesNotMatch(acc.verify.find((r) => r.Discrepancy === 'a5').Details, /Accepted by/); // no approver recorded on this fixture
+  const who = run(h, notes, '2026-10-01', '2026-10-31', '', [{ id: 'x', dealId: 'a5', rep: 'Arth Agarwal', status: 'accepted', resolvedBy: 'Yash Mundada', resolvedAt: '2026-10-08T09:00:00Z', at: '2026-10-06T00:00:00Z', reason: 'Other', details: 'zoom', raisedBy: 'Arth' }]);
+  assert.match(who.verify.find((r) => r.Discrepancy === 'a5').Details, /^Accepted by Yash Mundada on 2026-10-08 \(discrepancy\)/); // the row says who approved it
   // rejected or open does not count
   const rej = run(h, notes, '2026-10-01', '2026-10-31', '', [{ id: 'x', dealId: 'a5', rep: 'Arth Agarwal', status: 'rejected', at: '2026-10-06T00:00:00Z', reason: 'Other', details: 'zoom', raisedBy: 'Arth' }]);
   assert.equal(row(rej, 'Arth Agarwal', '2026-10').Commission, 10000);

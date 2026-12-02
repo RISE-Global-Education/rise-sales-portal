@@ -744,7 +744,12 @@ const STATUS = (v) => (v === 'Verified' || v === 'Accepted' || v === 'Accepted (
 function cell(col, v, r = {}) {
   if (col === 'Date' || col === 'Raised' || col === 'HubSpot Closed') return `<td class="l">${v ? esc(fmtDate(v)) : '<span class="dim">—</span>'}</td>`;
   if (col === 'Month') return `<td class="l">${v ? esc(noon(v + '-01').toLocaleDateString(undefined, { month: 'short', year: 'numeric' })) : ''}</td>`;
-  if (col === 'Status') return `<td class="l"><span class="pill ${STATUS(v)}">${esc(v)}</span></td>`;
+  if (col === 'Status') {
+    // an accepted discrepancy: the pill opens its conversation (who accepted it, when, why) - when this user may see it
+    const acc = v === 'Accepted (discrepancy)' && r.Discrepancy ? (S.D.disputesRaw || []).find((d) => d.dealId === r.Discrepancy && d.status === 'accepted') : null;
+    if (acc) return `<td class="l"><span class="pill ${STATUS(v)}" role="button" tabindex="0" data-thread="${esc(acc.id)}" style="cursor:pointer;text-decoration:underline dotted" title="Accepted by ${esc(acc.resolvedBy || '')}. Click to see the discrepancy.">${esc(v)}</span></td>`;
+    return `<td class="l"><span class="pill ${STATUS(v)}">${esc(v)}</span></td>`;
+  }
   if (col === 'HubSpot' || col === 'Proof' || col === 'Possible Call') return `<td class="l">${v ? `<a class="open" href="${esc(v)}" target="_blank" rel="noopener">Open ↗</a>` : '<span class="dim">—</span>'}</td>`;
   if (col === 'Discrepancy') {
     const ds = (S.D.disputesRaw || []).filter((d) => d.dealId === v), open = ds.find((d) => d.status === 'open'), acc = ds.find((d) => d.status === 'accepted');
@@ -1269,7 +1274,7 @@ function winsDlg(key, ok) {
     ${list.map((w) => `<div class="uv"><div class="top"><b>${esc(w.Client || '(no name)')}</b><span class="pill ${ok ? 'good' : 'bad'}">${esc(w.Status)}</span><span class="dim">${w['Payment Proof'] === 'Yes' ? 'Client Date ' + esc(fmtShort(w.Date)) : 'No Client Date'} · HubSpot closed ${esc(fmtShort(w['HubSpot Closed']))}</span></div>
       <div class="det">Call proof: <b>${w['Call Proof']}</b>${w['Call Proof'] === 'Yes' ? ` · Transcript: <b>${w.Transcript}</b>` : ''} · Payment proof: <b>${w['Payment Proof']}</b>${w.Source !== '—' ? ' (' + esc(w.Source) + ')' : ''}</div>
       <div class="det">${esc(w.Details)}</div>
-      <div class="acts">${link(w.HubSpot, 'HubSpot deal')}${link(w['Granola Note'], 'Granola note')}${link(w['Possible Call'], 'Possible call')}${ok ? '' : disc(w)}</div></div>`).join('')}
+      <div class="acts">${link(w.HubSpot, 'HubSpot deal')}${link(w['Granola Note'], 'Granola note')}${link(w['Possible Call'], 'Possible call')}${ok && w.Status !== 'Accepted (discrepancy)' ? '' : disc(w)}</div></div>`).join('')}
     <div class="row"><button type="button" id="dClose">Close</button></div></div>`;
   $('dClose').onclick = () => d.close();
   d.showModal();
@@ -1280,6 +1285,7 @@ $('dlg').addEventListener('click', (e) => {
   if (r) { const row = dealRow(r.dataset.raise); $('dlg').close(); raiseDlg(row); }
   if (t) threadDlg(t.dataset.thread);
 });
+$('view').addEventListener('keydown', (e) => { const t = e.key === 'Enter' && e.target.closest('[role=button][data-thread]'); if (t) threadDlg(t.dataset.thread); });
 $('view').addEventListener('click', (e) => {
   const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]');
   if (t) threadDlg(t.dataset.thread);
