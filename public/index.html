@@ -145,9 +145,6 @@
   .msb { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 12px 0 14px; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); color:var(--mute); font-weight:500; font-size:13.5px; white-space:nowrap }
   .msb b { color:var(--ink); font-weight:600; max-width:170px; overflow:hidden; text-overflow:ellipsis } .msb:hover, .ms.open .msb { border-color:var(--accent); box-shadow:0 0 0 3px rgba(28,124,84,.12) }
   .msb .car { font-size:10px; margin-left:2px }
-  .srcwrap { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 8px 0 14px; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); color:var(--mute); font-weight:500; font-size:13.5px; white-space:nowrap; cursor:pointer }
-  .srcwrap select { border:0; background:transparent; color:var(--ink); font:inherit; font-weight:600; cursor:pointer; padding:0 2px; outline:0 }
-  .srcwrap:hover, .srcwrap:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px rgba(28,124,84,.12) }
   .msp { display:none; position:absolute; top:calc(100% + 6px); left:0; z-index:45; width:260px; max-height:360px; overflow:auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--pop); padding:6px }
   .ms.open .msp { display:block }
   .msp h6 { margin:8px 10px 4px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); font-weight:600 }
@@ -332,7 +329,7 @@
         </div>
         <div class="ms" id="repMs"></div>
         <div class="ms" id="ctryMs"></div>
-        <label class="srcwrap" id="srcWrap">Lead source:<select id="srcSel" aria-label="Lead source"><option value="">All</option><option>Google</option><option>Meta</option><option>Natural</option></select></label>
+        <div class="ms" id="srcMs"></div>
         <span class="i" tabindex="0" id="scopeTip" style="margin:0"></span>
         <button class="help" id="infoBtn">How it’s calculated</button>
       </div>
@@ -525,7 +522,7 @@ const initials = (n) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toU
 const color = (n) => COLORS[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
-let S = { tab: location.hash === '#disputes' ? 'disputes' : TABS.some((t) => t.id === store.get('sp.tab')) ? store.get('sp.tab') : 'dashboard', reps: [], countries: [], source: '', mode: 'day', day: shift(today, -1), from: today.slice(0, 8) + '01', to: today, view: shift(today, -1).slice(0, 7), pending: null, hover: null, D: null, sort: {} };
+let S = { tab: location.hash === '#disputes' ? 'disputes' : TABS.some((t) => t.id === store.get('sp.tab')) ? store.get('sp.tab') : 'dashboard', reps: [], countries: [], source: [], mode: 'day', day: shift(today, -1), from: today.slice(0, 8) + '01', to: today, view: shift(today, -1).slice(0, 7), pending: null, hover: null, D: null, sort: {} };
 const sel = () => (S.mode === 'day' ? [S.day, S.day] : [S.from, S.to]);
 
 // ---------- tooltip ----------
@@ -607,8 +604,7 @@ $('mDay').onclick = () => { if (S.mode !== 'day') { S.mode = 'day'; syncControls
 $('mRange').onclick = () => { if (S.mode !== 'range') { S.mode = 'range'; syncControls(); load(); } };
 $('prev').onclick = () => { S.day = shift(S.day, -1); load(); };
 $('next').onclick = () => { if (S.day < today) { S.day = shift(S.day, 1); load(); } };
-// Lead source (Dashboard only): Google / Meta = the Airtable Parent Discovery Call "partner" field contains it, Natural = empty
-$('srcSel').onchange = (e) => { S.source = e.target.value; load(); };
+// Lead source (Dashboard only; the dropdown is built in render): Google / Meta / HOSA / NSHSS = the Airtable Parent Discovery Call "partner" field contains it, Natural = empty
 $('infoBtn').onclick = (e) => { e.stopPropagation(); $('pop').classList.toggle('show'); };
 
 // ---------- data ----------
@@ -617,7 +613,7 @@ async function load(silent = false) {
   if (!silent) $('view').innerHTML = '<div class="spin">Loading…</div>';
   const [f, t] = sel(), edits = spamEdits, prev = S.D;
   let resp;
-  try { resp = await fetch(`/api/data?from=${f}&to=${t}&rep=${encodeURIComponent(S.reps.join('|'))}&country=${encodeURIComponent(S.countries.join('|'))}&source=${encodeURIComponent(S.tab === 'dashboard' ? S.source : '')}`); }
+  try { resp = await fetch(`/api/data?from=${f}&to=${t}&rep=${encodeURIComponent(S.reps.join('|'))}&country=${encodeURIComponent(S.countries.join('|'))}&source=${encodeURIComponent(S.tab === 'dashboard' ? S.source.join('|') : '')}`); }
   catch { $('view').innerHTML = '<div class="empty"><b>Can’t reach the server</b>Check that it is running, then reload.</div>'; return; }
   if (resp.status === 401) return authScreen(await resp.json().catch(() => ({})));
   const r = await resp.json();
@@ -692,16 +688,16 @@ function render() {
   const canSee = (t) => t.id !== 'feedback' || !!(D.me && D.me.feedback);
   if (!canSee({ id: S.tab })) S.tab = 'dashboard';
   $('rail').innerHTML = TABS.filter(canSee).map((x) => `<button class="person nav-item" data-t="${x.id}" ${x.id === S.tab ? 'aria-current="true"' : ''}><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[x.id] || ''}</svg><span class="nm">${x.label}</span>${ic(x.tip).replace(' tabindex="0"', '')}</button>`).join('');
-  $('rail').querySelectorAll('.nav-item').forEach((b) => (b.onclick = () => { const was = S.tab; S.tab = b.dataset.t; store.set('sp.tab', S.tab); document.body.classList.remove('nav'); if (S.source && (was === 'dashboard') !== (S.tab === 'dashboard')) load(); else render(); window.scrollTo(0, 0); })); // the lead source filter applies to the Dashboard only
+  $('rail').querySelectorAll('.nav-item').forEach((b) => (b.onclick = () => { const was = S.tab; S.tab = b.dataset.t; store.set('sp.tab', S.tab); document.body.classList.remove('nav'); if (S.source.length && (was === 'dashboard') !== (S.tab === 'dashboard')) load(); else render(); window.scrollTo(0, 0); })); // the lead source filter applies to the Dashboard only
 
   msRender('repMs', 'Team member', [{ t: 'Regions', items: (D.groups || []).map((g) => ({ v: g, t: g })) }, { t: 'People', items: D.reps.map((r) => ({ v: r, t: r })) }], S.reps, (v) => { S.reps = v; reload(); }, 'All');
   msRender('ctryMs', 'Lead country', [{ t: '', items: (D.countries || []).map((c) => ({ v: c.name, t: c.name, n: c.n.toLocaleString() })) }], S.countries, (v) => { S.countries = v; reload(); }, 'All');
 
-  $('srcWrap').style.display = S.tab === 'dashboard' ? '' : 'none';
-  $('srcSel').value = S.source;
+  msRender('srcMs', 'Lead source', [{ t: '', items: ['Google', 'Meta', 'HOSA', 'NSHSS', 'Natural', 'Other'].map((s) => ({ v: s, t: s })) }], S.source, (v) => { S.source = v; reload(); }, 'All');
+  $('srcMs').style.display = S.tab === 'dashboard' ? '' : 'none';
   const cur = TABS.find((x) => x.id === S.tab) || TABS[0];
   $('scopeName').textContent = cur.label;
-  $('scopeTip').dataset.tip = 'Filters apply to every view. Team member and Lead country both allow several choices; a person’s rows are listed separately in the tables. Overdue Tasks are not split by country.' + (S.tab === 'dashboard' ? '\nLead source (Dashboard only), from the lead’s “partner” in Airtable (Parent Discovery Call): Google = contains “google” or is “Rise Website”; Meta = contains “meta”; Natural = no partner entry. A lead not in that Airtable table uses its HubSpot “partner” field instead. Overdue Tasks are not split by source.' : '');
+  $('scopeTip').dataset.tip = 'Filters apply to every view. Team member, Lead country and Lead source allow several choices; a person’s rows are listed separately in the tables. Overdue Tasks are not split by country.' + (S.tab === 'dashboard' ? '\nLead source (Dashboard only), from the lead’s “partner” in Airtable (Parent Discovery Call): Google = contains “google” or is “Rise Website”; Meta = contains “meta”; HOSA = contains “hosa”; NSHSS = contains “nshss”; Natural = no partner entry; Other = any other partner. Several sources can be chosen. A lead not in that Airtable table uses its HubSpot “partner” field instead. Overdue Tasks are not split by source.' : '');
   $('scopeTip').textContent = 'i';
   $('scopeSub').textContent = COPY[cur.id][0];
   $('hint').textContent = COPY[cur.id][1];
@@ -737,7 +733,7 @@ function render() {
     v.querySelectorAll('[data-dispf]').forEach((btn) => (btn.onclick = () => { S.dispFilter = btn.dataset.dispf; render(); }));
     v.querySelectorAll('th[data-c]').forEach((th) => (th.onclick = (e) => { if (e.target.closest('.i')) return; const s = S.sort[S.tab]; S.sort[S.tab] = { col: th.dataset.c, dir: s && s.col === th.dataset.c && s.dir === 1 ? -1 : 1 }; render(); }));
     const vv = D.verify || [], nOk = vv.filter((r) => r.Status === 'Verified' || r.Status.startsWith('Accepted')).length;
-    const txt = { verify: `${vv.length} Closed Won deals · ${nOk} verified · ${vv.length - nOk} missing proof`, commission: 'Commission resets every month and counts verified wins by their Airtable Client Date. Ramya’s meetings = meetings taken that month (Granola-recorded or post-call sent).', disputes: `${(D.disputes || []).filter((d) => d.Status === 'Open').length} open`, tracker: `${rows ? rows.length : 0} meetings`, metrics: 'Contacts = HubSpot contacts created in the range · Overdue Tasks is the current count and ignores the dates.', pipeline: 'A new deal counts as entering its first stage.', compliance: 'Chip colours follow the sheet’s targets: green at target, amber within 30%, red below.' }[S.tab];
+    const txt = { verify: `${vv.length} Closed Won deals · ${nOk} verified · ${vv.length - nOk} missing proof`, disputes: `${(D.disputes || []).filter((d) => d.Status === 'Open').length} open`, tracker: `${rows ? rows.length : 0} meetings`, metrics: 'Contacts = HubSpot contacts created in the range · Overdue Tasks is the current count and ignores the dates.', pipeline: 'A new deal counts as entering its first stage.', compliance: 'Chip colours follow the sheet’s targets: green at target, amber within 30%, red below.' }[S.tab];
     if (txt) { note.textContent = txt; note.hidden = false; }
   }
 }
@@ -1205,7 +1201,7 @@ function threadDlg(id, editing = null) {
   const me = S.D.me || {}, open = t.status === 'open', linked = !!t.dealId;
   const editBtn = (k) => (editing === k ? '' : `<button type="button" class="lnk end" data-tedit="${esc(k)}">Edit</button>`);
   const editBtns = '<div class="err" id="eErr" role="alert"></div><div class="btns"><button type="button" id="eCancel">Cancel</button><button type="button" class="go" id="eSave">Save changes</button></div>';
-  const can = me.resolver || t.raisedByEmail === me.email || (t.rep && t.rep === me.name);
+  const can = t.canResolve || t.raisedByEmail === me.email || (t.rep && t.rep === me.name);
   const pill = `<span class="pill ${open ? 'warn' : t.status === 'accepted' ? 'good' : 'bad'}">${open ? 'Open' : t.status === 'accepted' ? 'Accepted' : 'Rejected'}</span>`;
   const d = $('dlg'); d.classList.add('wide');
   d.innerHTML = `<div class="body"><h3>${esc(t.client || 'Discrepancy')} ${pill}</h3>
@@ -1222,8 +1218,8 @@ function threadDlg(id, editing = null) {
     ${can ? `<div class="box"><h4>Add a comment</h4><textarea id="cMsg" maxlength="4000" placeholder="Write a reply…"></textarea>
       <input id="cFiles" type="file" multiple accept="${FILE_ACCEPT}" aria-label="Attach screenshots or files (images or PDF, up to 3, 3 MB in total)">
       <div class="err" id="cErr" role="alert"></div><div class="btns"><button class="go" id="cGo">Post comment</button></div></div>`
-    : '<p class="sub">Only Yash, Shreyans, the deal’s rep and the person who raised it can comment here.</p>'}
-    ${me.resolver ? `<div class="box"><h4>${open ? 'Resolve' : 'Change status'}</h4>
+    : '<p class="sub">Only the people who can resolve this discrepancy, the deal’s rep and the person who raised it can comment here.</p>'}
+    ${t.canResolve ? `<div class="box"><h4>${open ? 'Resolve' : 'Change status'}</h4>
       ${open ? '' : `<p class="sub">Currently <b>${t.status === 'accepted' ? 'Accepted' : 'Rejected'}</b>. You can switch the decision or reopen it; the rep and the person who raised it are e-mailed.</p>`}
       <textarea id="rNote" maxlength="1000" placeholder="Note for the rep (optional)"></textarea>
       ${linked ? '' : '<p class="sub">Not linked to a Closed Won deal (raised with “Raise a discrepancy”), so accepting or rejecting closes it without changing any commission. Fix the deal in HubSpot, or raise it again from the deal’s row, for it to count.</p>'}
@@ -1247,7 +1243,7 @@ function threadDlg(id, editing = null) {
     };
   }
   if (can) $('cGo').onclick = () => { const msg = $('cMsg').value, input = $('cFiles'); act($('cGo'), 'Posting…', 'cErr', async () => ({ action: 'comment', message: msg, files: await readFiles(input) })); };
-  if (me.resolver) {
+  if (t.canResolve) {
     const wasAcc = t.status === 'accepted' && linked;
     if ($('rYes')) $('rYes').onclick = () => { const note = $('rNote').value; act($('rYes'), 'Accepting…', 'rErr', async () => ({ action: 'resolve', decision: 'accepted', note })); };
     if ($('rNo')) $('rNo').onclick = () => { if (!confirm(linked ? `Reject this discrepancy? The deal ${wasAcc ? 'goes back to unverified' : 'stays unverified'}.` : 'Reject this discrepancy?')) return; const note = $('rNote').value; act($('rNo'), 'Rejecting…', 'rErr', async () => ({ action: 'resolve', decision: 'rejected', note })); };
