@@ -217,6 +217,14 @@
   .hv { font-family:"Red Hat Display", Inter, sans-serif; font-size:40px; font-weight:700; letter-spacing:-.02em; line-height:1.1; margin:6px 0 4px }
   .hs { color:var(--mute); font-size:13px }
   .dgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:14px }
+  .unc { background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); padding:24px 24px 8px; margin-top:32px }
+  .unc th, .unc td { padding-left:20px; padding-right:20px } .unc td { padding-top:18px; padding-bottom:18px }
+  .unc > h3 { display:flex; align-items:center; margin:0 0 8px; font:600 16px/1.3 "Red Hat Display", Inter, sans-serif; color:var(--ink) }
+  .unc > p { margin:0 0 20px; color:var(--mute); font-size:13px }
+  .unc .seg { margin:0 0 20px; display:flex; flex-wrap:wrap; gap:10px }
+  .unc .scroller { max-height:none; border:1px solid var(--line); border-radius:12px; margin-bottom:20px }
+  .unc .empty { margin:0 0 20px; padding:36px 20px }
+  .ucl b { display:block; font-weight:600; color:var(--ink) } .ucl small { display:block; color:var(--mute); font-size:12px; line-height:1.5; font-weight:400 }
   .sec { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px 20px }
   .sec > h3 { display:flex; align-items:center; margin:0 0 4px; font:600 16px/1.3 "Red Hat Display", Inter, sans-serif; color:var(--ink) }
   .sec > p { margin:0 0 16px; color:var(--mute); font-size:13px }
@@ -355,6 +363,7 @@
     </div>
     <p class="hint" id="hint"></p>
     <div class="card"><div id="view"></div><div class="foot" id="note" hidden></div></div>
+    <div id="uncWrap"></div>
   </main>
 </div>
 
@@ -435,6 +444,7 @@ const HINTS = {
   'Resolution': 'Who resolved it, and their note.', 'Comments': 'Messages in the discrepancy’s conversation.', 'Files': 'Screenshots and files attached to it and its comments.', 'Thread': 'Open the discrepancy: details, attachments and the conversation (and Accept / Reject for Yash).',
 };
 Object.assign(HINTS, { Emails: 'Works = this person’s e-mails were delivered normally that day; Spam = they landed in spam / were flagged. Not checked = not looked at yet.', 'Phone Calls': 'Works = calls from this person’s number came through normally that day; Spam = they showed as “Spam risk” or were blocked.', Texts: 'Works = texts from this person’s number were delivered normally that day; Spam = they were filtered or flagged.', 'Spam Notes': 'What the check found: which carrier or inbox flagged it, screenshots taken, next steps.', Notes: 'What the check found (hover for the full text).', 'Sales People': 'The sales people in this check-in.', 'Granola Link': 'Opens the check-in’s Granola note.', 'Check-in Summary': 'What was discussed (hover for the full text).' });
+Object.assign(HINTS, { 'Days Unclaimed': 'Days since the Airtable Client Date (the day they paid) with still no Closed Won deal in HubSpot. The longer it is, the more urgent it is to give them a rep.', 'Student Email': 'The student’s e-mail on the Airtable client record.', 'Parent Email': 'The parent’s e-mail on the Airtable client record.', 'Package': 'The research package on the Airtable client record.', 'Counsellor / Direct': 'The counsellor the client came through (Airtable Counselor Source), or Direct when there is none.', 'Airtable': 'Open this client record in Airtable.' });
 const hint = (c) => HINTS[c] || (c.startsWith('Moved to ') ? `Deals that entered the “${c.slice(9)}” stage in the selected dates (a new deal counts as entering its first stage).` : c.startsWith('Open now: ') ? `Deals currently sitting in the “${c.slice(10)}” stage, whatever the dates.` : '');
 const KPI_TIPS = {
   'Closed Won': 'Deals in the Sales Pipeline’s Closed Won stage, dated in the selected dates by their Airtable Client Date (the day the client was confirmed).\nA deal with no Airtable client record is dated by its HubSpot close date, in the deal owner’s time zone.\nThis matches Closed Won Check, so both tabs count a deal on the same day. It is still HubSpot’s list of won deals: a win still needs proof of call and payment (see Closed Won Check) before it earns commission.',
@@ -714,7 +724,7 @@ function render() {
   }
   document.querySelector('.card').classList.toggle('bare', S.tab === 'dashboard' || S.tab === 'feedback' || (S.tab === 'checkin' && S.mode === 'day'));
 
-  const note = $('note'); note.hidden = true;
+  const note = $('note'); note.hidden = true; $('uncWrap').innerHTML = '';
   const v = $('view');
   if (S.tab === 'dashboard') v.innerHTML = dashboard();
   else if (S.tab === 'spam') spamView(v, note);
@@ -730,8 +740,14 @@ function render() {
       if (f !== 'All') rows = D.disputes.filter((d) => d.Status === f);
     }
     v.innerHTML = bar + (rows && rows.length ? table(S.tab, rows) : S.tab === 'disputes' ? (bar ? `<div class="empty"><b>No ${esc(S.dispFilter.toLowerCase())} discrepancies</b>Pick another filter above to see the rest.</div>` : '<div class="empty"><b>No discrepancies raised</b>Raise one from a deal in Closed Won Check, or with “Raise a discrepancy”.</div>') : '<div class="empty"><b>No activity for this selection</b>Try another day, or choose a wider date range.</div>');
+    if (S.tab === 'commission') { // Unclaimed Deals: its own box below the commission table
+      const u = $('uncWrap'); u.innerHTML = unclaimedSection(D.unclaimed || []);
+      u.querySelectorAll('[data-unf]').forEach((btn) => (btn.onclick = () => { S.unFilter = btn.dataset.unf; render(); }));
+      const csv = u.querySelector('[data-uncsv]'); if (csv) csv.onclick = unclaimedCsv;
+      u.querySelectorAll('th[data-c]').forEach((th) => (th.onclick = (e) => { if (e.target.closest('.i')) return; const s = S.sort.unclaimed; S.sort.unclaimed = { col: th.dataset.c, dir: s && s.col === th.dataset.c && s.dir === 1 ? -1 : 1 }; render(); }));
+    }
     v.querySelectorAll('[data-dispf]').forEach((btn) => (btn.onclick = () => { S.dispFilter = btn.dataset.dispf; render(); }));
-    v.querySelectorAll('th[data-c]').forEach((th) => (th.onclick = (e) => { if (e.target.closest('.i')) return; const s = S.sort[S.tab]; S.sort[S.tab] = { col: th.dataset.c, dir: s && s.col === th.dataset.c && s.dir === 1 ? -1 : 1 }; render(); }));
+    v.querySelectorAll('th[data-c]').forEach((th) => (th.onclick = (e) => { if (e.target.closest('.i')) return; const tid = th.closest('[data-tbl]').dataset.tbl, s = S.sort[tid]; S.sort[tid] = { col: th.dataset.c, dir: s && s.col === th.dataset.c && s.dir === 1 ? -1 : 1 }; render(); }));
     const vv = D.verify || [], nOk = vv.filter((r) => r.Status === 'Verified' || r.Status.startsWith('Accepted')).length;
     const txt = { verify: `${vv.length} Closed Won deals · ${nOk} verified · ${vv.length - nOk} missing proof`, disputes: `${(D.disputes || []).filter((d) => d.Status === 'Open').length} open`, tracker: `${rows ? rows.length : 0} meetings`, metrics: 'Contacts = HubSpot contacts created in the range · Overdue Tasks is the current count and ignores the dates.', pipeline: 'A new deal counts as entering its first stage.', compliance: 'Chip colours follow the sheet’s targets: green at target, amber within 30%, red below.' }[S.tab];
     if (txt) { note.textContent = txt; note.hidden = false; }
@@ -750,7 +766,7 @@ function cell(col, v, r = {}) {
     if (acc) return `<td class="l"><span class="pill ${STATUS(v)}" role="button" tabindex="0" data-thread="${esc(acc.id)}" style="cursor:pointer;text-decoration:underline dotted" title="Accepted by ${esc(acc.resolvedBy || '')}. Click to see the discrepancy.">${esc(v)}</span></td>`;
     return `<td class="l"><span class="pill ${STATUS(v)}">${esc(v)}</span></td>`;
   }
-  if (col === 'HubSpot' || col === 'Proof' || col === 'Possible Call') return `<td class="l">${v ? `<a class="open" href="${esc(v)}" target="_blank" rel="noopener">Open ↗</a>` : '<span class="dim">—</span>'}</td>`;
+  if (col === 'HubSpot' || col === 'Proof' || col === 'Possible Call' || col === 'Airtable') return `<td class="l">${v ? `<a class="open" href="${esc(v)}" target="_blank" rel="noopener">Open ↗</a>` : '<span class="dim">—</span>'}</td>`;
   if (col === 'Discrepancy') {
     const ds = (S.D.disputesRaw || []).filter((d) => d.dealId === v), open = ds.find((d) => d.status === 'open'), acc = ds.find((d) => d.status === 'accepted');
     if (open) return `<td class="l"><button class="mini" data-thread="${esc(open.id)}">Open · ${open.comments ? open.comments.length : 0} 💬</button></td>`;
@@ -761,6 +777,9 @@ function cell(col, v, r = {}) {
   if (col === 'Thread') return `<td class="l"><button class="mini" data-thread="${esc(v)}">Open</button></td>`;
   if (col === 'Unverified Wins' && typeof v === 'number' && v > 0) return `<td><button class="mini eye" data-unv="${esc(r.Month + '|' + r['Team Member'])}" aria-label="View the ${v} unverified wins">${EYE}${v}</button></td>`;
   if (col === 'Verified Wins' && typeof v === 'number' && v > 0) return `<td><button class="mini eye ok" data-ver="${esc(r.Month + '|' + r['Team Member'])}" aria-label="View the ${v} verified wins">${EYE}${v}</button></td>`;
+  if (col === 'Client' && 'Student Email' in r) return `<td class="l ucl"><b>${esc(v)}</b><small>Student: ${esc(r['Student Email'] || '—')}</small><small>Parent: ${esc(r['Parent Email'] || '—')}</small>${r.Airtable ? `<a class="open" href="${esc(r.Airtable)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;font-size:12px">Open in Airtable ↗</a>` : ''}</td>`;
+  if (col === 'Package' && 'Airtable' in r) return `<td class="l" style="white-space:normal;min-width:150px;max-width:240px;line-height:1.4">${esc(v) || '<span class="dim">—</span>'}</td>`;
+  if (col === 'Days Unclaimed' && typeof v === 'number') return `<td class="l"><span class="pill ${v >= 14 ? 'bad' : v >= 7 ? 'warn' : 'good'}" title="${v >= 14 ? 'Waiting two weeks or more' : v >= 7 ? 'Waiting a week or more' : 'Paid within the last week'}">${v} ${v === 1 ? 'day' : 'days'}</span></td>`;
   if (col === 'Details' || col === 'Resolution' || col === 'Reason' || col === 'Client') return `<td class="l txt"><div class="clamp" title="${esc(v)}">${esc(v) || '<span class="dim">—</span>'}</div></td>`;
   if (col === 'Granola Link') return `<td class="l">${v ? `<a class="open" href="${esc(v)}" target="_blank" rel="noopener">Open ↗</a>` : '<span class="dim">—</span>'}</td>`;
   if (col === 'Check-in Summary' || col === 'Summary') { const t = mdText(v); return `<td class="l txt"><div class="clamp" title="${esc(t)}">${esc(t) || '<span class="dim">—</span>'}</div></td>`; }
@@ -770,7 +789,7 @@ function cell(col, v, r = {}) {
   if (col === 'Notes') return `<td class="l txt"><div class="clamp" title="${esc(v)}">${esc(v) || '<span class="dim">—</span>'}</div></td>`;
   if (v === 'Yes' || v === 'No' || v === 'NA') return `<td><span class="pill ${v === 'Yes' ? 'good' : v === 'No' ? 'bad' : 'na'}">${v}</span></td>`;
   if (col === 'Attendees' || col === 'Summary' || col === 'Meeting') return `<td class="l txt"><div class="clamp" title="${esc(v)}">${esc(v) || '<span class="dim">—</span>'}</div></td>`;
-  if (['Team Member', 'Person', 'Owner', 'Metric', 'Source', 'Currency', 'Raised By'].includes(col)) return `<td class="l">${esc(v)}</td>`;
+  if (['Team Member', 'Person', 'Owner', 'Metric', 'Source', 'Currency', 'Raised By', 'Package', 'Counsellor / Direct'].includes(col)) return `<td class="l">${esc(v)}</td>`;
   const cc = chipClass(col, v);
   if (cc) return `<td><span class="pill ${cc}">${esc(v)}</span></td>`;
   if (v === '—' || v === '' || v == null) return '<td class="dim">—</td>';
@@ -778,18 +797,78 @@ function cell(col, v, r = {}) {
 }
 const num = (v) => { if (typeof v === 'number') return v; const x = parseFloat(String(v).replace('%', '')); return isNaN(x) || !/^[\d.\-]+%?$/.test(String(v).trim()) ? null : x; };
 
-function table(id, rows) {
-  const cols = Object.keys(rows[0]), s = S.sort[id];
+// Commission Calculator, below the commission table: paid Airtable clients that no HubSpot Closed Won deal accounts for
+// (e.g. the family filled in the application form and paid without a consultation call), so no rep claimed them.
+function unclaimedSection(all) {
+  const f = S.unFilter || 'All', n = (k) => (k === 'All' ? all.length : all.filter((r) => r.Source === k).length);
+  const rows = f === 'All' ? all : all.filter((r) => r.Source === f);
+  const oldest = all.reduce((m, r) => Math.max(m, r['Days Unclaimed']), 0);
+  const chips = all.length ? `<div class="seg" role="group" aria-label="Show unclaimed deals">${['All', 'Direct', 'Counsellor'].map((k) => `<button data-unf="${k}" aria-pressed="${f === k}">${k} <span class="n">${n(k)}</span></button>`).join('')}<button data-uncsv type="button" style="margin-left:auto" aria-label="Download the unclaimed deals as an Excel file">⬇ Download Excel</button></div>` : '';
+  return `<section class="unc"><h3>Unclaimed Deals <span class="pill ${all.length ? 'warn' : 'good'}" style="margin-left:10px">${all.length}</span>${ic('Paid clients in Airtable (Follow Up Status = Client, Client Date in the selected dates) that no Closed Won deal in HubSpot accounts for. For example a family that filled in the application form and paid without a consultation call, so no rep opened a deal. They are not counted for any rep’s commission. Direct / Counsellor comes from the client’s Counselor Source in Airtable. The Team member, Lead country and Lead source filters do not apply.')}</h3>
+    <p>${all.length ? `Paid in Airtable, but with no Closed Won deal in HubSpot: nobody has claimed ${all.length === 1 ? 'this client' : 'these clients'} yet. The longest has been waiting <b>${oldest} ${oldest === 1 ? 'day' : 'days'}</b>.` : 'Paid in Airtable, but with no Closed Won deal in HubSpot: nobody has claimed them yet.'}</p>
+    ${chips}${rows.length ? table('unclaimed', rows, ['Student Email', 'Parent Email', 'Source', 'Airtable']) : all.length ? `<div class="empty"><b>No ${esc(f.toLowerCase())} unclaimed deals</b>Pick another filter above to see the rest.</div>` : '<div class="empty"><b>No unclaimed deals</b>Every paid client in these dates has a Closed Won deal.</div>'}</section>`;
+}
+// the unclaimed deals as a real Excel file (.xlsx): real dates, wide-enough columns, bold frozen header, filter buttons.
+// Built by hand (an .xlsx is a zip of XML files) so the page needs no library.
+function xlsxBlob(cols, rows, dateCol) {
+  const enc = new TextEncoder(), xe = (s) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const letter = (i) => String.fromCharCode(65 + i); // up to 26 columns
+  const serial = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5 + 25569; };
+  const width = (c) => Math.min(60, Math.max(String(c).length, ...rows.map((r) => (c === dateCol ? 17 : String(r[c] ?? '').length))) + 3);
+  const head = cols.map((c, i) => `<c r="${letter(i)}1" t="inlineStr" s="1"><is><t>${xe(c)}</t></is></c>`).join('');
+  const body = rows.map((r, n) => `<row r="${n + 2}">${cols.map((c, i) => {
+    const v = r[c], ref = letter(i) + (n + 2);
+    if (v === '' || v == null) return '';
+    if (c === dateCol) return `<c r="${ref}" s="2"><v>${serial(v)}</v></c>`;
+    if (typeof v === 'number') return `<c r="${ref}"><v>${v}</v></c>`;
+    return `<c r="${ref}" t="inlineStr"><is><t>${xe(v)}</t></is></c>`;
+  }).join('')}</row>`).join('');
+  const last = letter(cols.length - 1) + (rows.length + 1);
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', PK = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const files = {
+    '[Content_Types].xml': `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    '_rels/.rels': `${XML}<Relationships xmlns="${PK}"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml': `${XML}<workbook xmlns="${NS}" xmlns:r="${REL}"><sheets><sheet name="Unclaimed Deals" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': `${XML}<Relationships xmlns="${PK}"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml': `${XML}<styleSheet xmlns="${NS}"><numFmts count="1"><numFmt numFmtId="164" formatCode="ddd, d mmm yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEFEBE3"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+    'xl/worksheets/sheet1.xml': `${XML}<worksheet xmlns="${NS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${width(c)}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${head}</row>${body}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`,
+  };
+  // minimal zip ("stored", no compression)
+  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (b) => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const u16 = (n) => [n & 255, (n >>> 8) & 255], u32 = (n) => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+  const parts = [], central = []; let offset = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const nb = enc.encode(name), data = enc.encode(text), c = crc(data);
+    const local = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0), ...nb]);
+    parts.push(local, data);
+    central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c), ...u32(data.length), ...u32(data.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset), ...nb]));
+    offset += local.length + data.length;
+  }
+  const cdSize = central.reduce((n, p) => n + p.length, 0);
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(central.length), ...u16(central.length), ...u32(cdSize), ...u32(offset), ...u16(0)]);
+  return new Blob([...parts, ...central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+// Download Excel: the table's rows (the filter chips apply), every column
+function unclaimedCsv() {
+  const f = S.unFilter || 'All', rows = (S.D.unclaimed || []).filter((r) => f === 'All' || r.Source === f);
+  if (!rows.length) return;
+  const blob = xlsxBlob(Object.keys(rows[0]), rows, 'Date');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `unclaimed-deals-${S.D.range[0]}-to-${S.D.range[1]}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function table(id, rows, hide = []) {
+  const cols = Object.keys(rows[0]).filter((c) => !hide.includes(c)), s = S.sort[id];
   const q = (S.q || '').trim().toLowerCase();
   const isTot = (r) => /^Team( |$)/.test(r['Team Member'] || '');
   let body = q ? rows.filter((r) => isTot(r) || cols.some((c) => String(r[c]).toLowerCase().includes(q))) : rows.slice(), tot = body.filter(isTot);
   body = body.filter((r) => !isTot(r));
   if (s) body.sort((a, b) => { const x = num(a[s.col]), y = num(b[s.col]); return (x != null && y != null ? x - y : String(a[s.col]).localeCompare(String(b[s.col]))) * s.dir; });
   body.push(...tot);
-  const left = ['Attendees', 'Summary', 'Meeting', 'Granola Note', 'Possible Call', 'Owner', 'Person', 'Date', 'Client', 'HubSpot Closed', 'Source', 'Status', 'Details', 'HubSpot', 'Discrepancy', 'Month', 'Currency', 'Rule', 'Raised', 'Reason', 'Proof', 'Raised By', 'Resolution', 'Thread', 'Sales People', 'Granola Link', 'Check-in Summary', 'Notes'];
+  const left = ['Days Unclaimed', 'Student Email', 'Parent Email', 'Package', 'Counsellor / Direct', 'Airtable', 'Attendees', 'Summary', 'Meeting', 'Granola Note', 'Possible Call', 'Owner', 'Person', 'Date', 'Client', 'HubSpot Closed', 'Source', 'Status', 'Details', 'HubSpot', 'Discrepancy', 'Month', 'Currency', 'Rule', 'Raised', 'Reason', 'Proof', 'Raised By', 'Resolution', 'Thread', 'Sales People', 'Granola Link', 'Check-in Summary', 'Notes'];
   const head = cols.map((c, i) => `<th data-c="${esc(c)}" class="${i === 0 || left.includes(c) ? 'l' : ''} ${s && s.col === c ? 'sorted' : ''}">${esc(c)}${ic(hint(c))}<span class="ar">${s && s.col === c ? (s.dir === 1 ? '↑' : '↓') : '↕'}</span>${TARGETS[c] != null ? `<small>target ${TARGETS[c]}${c === 'Average Call Duration' ? ' min' : '%'}+</small>` : ''}</th>`).join('');
   if (q && !body.some((r) => !isTot(r))) return '<div class="empty"><b>No matches</b>Nothing in this table matches “' + esc(S.q) + '”.</div>';
-  return `<div class="scroller"><table><thead><tr>${head}</tr></thead><tbody>${body.map((r) => `<tr class="${isTot(r) ? 'team' : ''}">${cols.map((c) => cell(c, r[c], r)).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="scroller" data-tbl="${esc(id)}"><table><thead><tr>${head}</tr></thead><tbody>${body.map((r) => `<tr class="${isTot(r) ? 'team' : ''}">${cols.map((c) => cell(c, r[c], r)).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 // ---------- Spam Check: Guillermo marks e-mails / calls / texts as Works or Spam per team member per day (+ notes) ----------
