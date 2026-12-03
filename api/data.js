@@ -13,13 +13,13 @@ module.exports = async (req, res) => {
     const q = query(req);
     const [data, spamChecks, checkinList, feedbackList] = await Promise.all([service.getData(q), spam.list(q.from, q.to), checkins.list(q.from, q.to), feedback.list(user)]);
     // discrepancies: computed from all of them (accepted ones verify deals for everyone), but each person is only sent
-    // the ones they may see - Yash / Shreyans all, everyone else only their own
+    // the ones they may see by rank - Yash / Shreyans all, Arth his own + the reps', everyone else only their own
     if (data.disputesRaw) {
       const mine = disputes.visibleTo(user, data.disputesRaw), ids = new Set(mine.map((d) => d.id));
       data.disputesRaw = mine;
       data.disputes = (data.disputes || []).filter((r) => ids.has(r.Thread));
-      // nor other reps' open-discrepancy counts in the Commission table
-      if (!disputes.seesAll(user)) data.commission = (data.commission || []).map((r) => (r['Team Member'] === user.name ? r : { ...r, 'Open Discrepancies': '' }));
+      // nor the open-discrepancy counts of people they may not see in the Commission table (own row, or a rank they outrank)
+      data.commission = (data.commission || []).map((r) => (r['Team Member'] === user.name || disputes.canResolve(user, { rep: r['Team Member'] }) ? r : { ...r, 'Open Discrepancies': '' }));
     }
     json(res, 200, { ...data, spam: spamChecks, checkins: checkinList, feedback: feedbackList, me: user, portalUrl: sso.enabled ? sso.portalUrl : null });
   }

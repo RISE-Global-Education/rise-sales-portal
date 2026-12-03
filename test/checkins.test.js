@@ -28,8 +28,8 @@ test('add, list by date, edit and delete a check-in', async () => {
   assert.deepEqual((await checkins.list('2026-11-16', '2026-11-16')).entries.map((e) => e.id), [a.id]);
   assert.deepEqual((await checkins.list()).entries.map((e) => e.date), ['2026-11-16', '2026-11-15']); // newest day first
 
-  const e = await checkins.save(GUILLERMO, { id: a.id, date: '2026-11-16', people: ['Reem AbouElenain'], link: LINK, summary: 'Edited' });
-  assert.deepEqual([e.id, e.people, e.summary, e.by, e.editedBy], [a.id, ['Reem AbouElenain'], 'Edited', 'Arth Agarwal', 'Guillermo Chavarria']);
+  const e = await checkins.save(GUILLERMO, { id: a.id, date: '2026-11-16', people: ['Lucas Moreno'], link: LINK, summary: 'Edited' });
+  assert.deepEqual([e.id, e.people, e.summary, e.by, e.editedBy], [a.id, ['Lucas Moreno'], 'Edited', 'Arth Agarwal', 'Guillermo Chavarria']);
   assert.equal((await checkins.list()).entries.length, 2);
 
   await checkins.remove(ARTH, a.id);
