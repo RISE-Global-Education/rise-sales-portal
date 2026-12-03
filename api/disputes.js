@@ -2,9 +2,11 @@ const { authorize } = require('../lib/auth');
 const { json, body } = require('../lib/http');
 const disputes = require('../lib/disputes');
 const notify = require('../lib/notify');
+const service = require('../lib/service');
+const { mayRaiseOn } = require('../lib/scope');
 
 // Signed-in users only.
-// GET -> the discrepancies this user may see (Yash / Shreyans: all; others: the ones they raised or about their deals).
+// GET -> every discrepancy, each with canResolve for this user (resolving is by rank, see lib/config.js).
 // POST { action: 'raise', ... }        any user          -> e-mails Yash (DISPUTE_NOTIFY_TO)
 // POST { action: 'comment', id, message, files }  Yash / the deal's rep / the raiser -> e-mails Yash
 // POST { action: 'edit', id, reason, details, link }  the raiser, while open;  { action: 'edit', id, comment, message }  the comment's author
@@ -29,6 +31,8 @@ module.exports = async (req, res) => {
       const dispute = await disputes.resolve(user, b);
       return json(res, 200, { dispute, notified: (await notify.send('resolved', dispute, user, {}, portal)).sent });
     }
+    // a rep can raise from a deal row only on their own deal (heads can raise on any)
+    if (b.dealId && !mayRaiseOn(user, b.dealId, (((await service.snapshot()) || {}).data || {}).wins)) return json(res, 403, { error: 'You can only raise a discrepancy on your own deals.' });
     const dispute = await disputes.raise(user, b);
     return json(res, 200, { dispute, notified: (await notify.send('raised', dispute, user, {}, portal)).sent });
   } catch (e) { json(res, e.status || 500, { error: e.message }); }
