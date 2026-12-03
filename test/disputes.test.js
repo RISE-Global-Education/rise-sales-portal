@@ -59,7 +59,7 @@ test('raise: the raiser is the signed-in user; validation; one open discrepancy 
   assert.equal(r.body.dispute.raisedByEmail, 'arth@riseresearch.com');
   assert.deepEqual(r.body.dispute.attachments.map((a) => a.name), ['shot.png']);
   assert.equal(sent.length, 1);
-  assert.equal(sent[0].to, 'yash@riseresearch.com');
+  assert.equal(sent[0].to, 'yash@riseresearch.com,shreyans@riseresearch.com');
   assert.match(sent[0].subject, /^Commission discrepancies raised on \d{1,2} \w{3} \d{4}$/);
   assert.match(sent[0].html, /raised on the Sales Portal for <b>Lisa Murayama \(Arth Agarwal\)<\/b>/);
   assert.match(sent[0].html, /1 file attached/);
@@ -72,10 +72,10 @@ test('conversation: Yash / Shreyans, the rep and the raiser can comment (with fi
   sent.length = 0;
   const y = await as(YASH, { action: 'comment', id: d.id, message: 'Can you share the Zoom recording?' });
   assert.equal(y.statusCode, 200);
-  assert.equal(sent.length, 0); // only Yash is e-mailed, and never about his own comment
+  assert.deepEqual(sent.map((m) => m.to), ['shreyans@riseresearch.com,arth@riseresearch.com']); // Shreyans and Arth (the owner) are told; never Yash about his own comment
   const a = await as(ARTH, { action: 'comment', id: d.id, message: 'Here it is', files: [PNG] });
   assert.equal(a.statusCode, 200);
-  assert.deepEqual(sent.at(-1).to.split(','), ['yash@riseresearch.com']);
+  assert.deepEqual(sent.at(-1).to.split(','), ['yash@riseresearch.com', 'shreyans@riseresearch.com']);
   assert.match(sent.at(-1).subject, /^Commission discrepancies raised on /); // same day thread as the "raised" mail
   assert.match(sent.at(-1).headers.inReplyTo, /^<discrepancies-\d{4}-\d{2}-\d{2}@/);
   assert.equal((await as(ARTH, { action: 'comment', id: d.id, message: '' })).statusCode, 400);
@@ -86,26 +86,26 @@ test('conversation: Yash / Shreyans, the rep and the raiser can comment (with fi
 
 test('resolve: Yash / Shreyans only; status can be changed again or reopened; only Yash is e-mailed', async () => {
   const [d] = await disputes.list();
-  assert.equal((await as(ARTH, { action: 'resolve', id: d.id, decision: 'accepted' })).statusCode, 403);
+  assert.equal((await as(DIEGO, { action: 'resolve', id: d.id, decision: 'accepted' })).statusCode, 403);
   assert.equal((await as(YASH, { action: 'resolve', id: d.id, decision: 'maybe' })).statusCode, 400);
   sent.length = 0;
   const r = await as(YASH, { action: 'resolve', id: d.id, decision: 'accepted', note: 'Recording confirms the call' });
   assert.equal(r.statusCode, 200);
   assert.equal(r.body.dispute.status, 'accepted');
   assert.equal(r.body.dispute.resolvedBy, 'Yash Mundada');
-  assert.equal(sent.length, 0); // Yash made the decision himself: nobody else is e-mailed
+  assert.deepEqual(sent.map((m) => m.to), ['shreyans@riseresearch.com,arth@riseresearch.com']); // Yash decided himself: Shreyans and Arth (the owner) are told
   assert.equal((await as(YASH, { action: 'resolve', id: d.id, decision: 'accepted' })).statusCode, 409); // no change
   // Shreyans can change the decision later, and reopen it; each change e-mails Yash in the same thread
   sent.length = 0;
   const ch = await as(SHREYANS, { action: 'resolve', id: d.id, decision: 'rejected', note: 'Payment bounced' });
   assert.equal(ch.statusCode, 200);
   assert.deepEqual([ch.body.dispute.status, ch.body.dispute.resolvedBy, ch.body.dispute.note], ['rejected', 'Shreyans Lodha', 'Payment bounced']);
-  assert.equal(sent[0].to, 'yash@riseresearch.com'); assert.match(sent[0].subject, /^Commission discrepancies raised on /);
+  assert.equal(sent[0].to, 'yash@riseresearch.com,arth@riseresearch.com') /* Shreyans acted: he is not told */; assert.match(sent[0].subject, /^Commission discrepancies raised on /);
   assert.match(sent[0].html, /was <b>rejected<\/b> \(changed from accepted\)/);
   const ro = await as(SHREYANS, { action: 'resolve', id: d.id, decision: 'open' });
   assert.equal(ro.statusCode, 200);
   assert.deepEqual([ro.body.dispute.status, ro.body.dispute.resolvedBy, ro.body.dispute.note], ['open', '', '']);
-  assert.match(sent[1].html, /was <b>reopened<\/b>/); assert.equal(sent[1].to, 'yash@riseresearch.com');
+  assert.match(sent[1].html, /was <b>reopened<\/b>/); assert.equal(sent[1].to, 'yash@riseresearch.com,arth@riseresearch.com');
   assert.equal((await as(DIEGO, { action: 'resolve', id: d.id, decision: 'accepted' })).statusCode, 403);
   assert.equal((await as(YASH, { action: 'resolve', id: d.id, decision: 'accepted' })).statusCode, 200);
   // a resolved deal can be raised again
@@ -116,7 +116,7 @@ test('a discrepancy raised by someone else for a rep: rep, raiser and Yash are a
   const r = await as(SHREYANS, { action: 'raise', dealId: 'D7', client: 'Raja Kukkadapu', rep: 'Arth Agarwal', reason: 'Deal belongs to another rep', details: 'I took this call' });
   sent.length = 0;
   assert.equal((await as(ARTH, { action: 'comment', id: r.body.dispute.id, message: 'Agreed' })).statusCode, 200);
-  assert.deepEqual(sent.at(-1).to.split(','), ['yash@riseresearch.com']);
+  assert.deepEqual(sent.at(-1).to.split(','), ['yash@riseresearch.com', 'shreyans@riseresearch.com']);
   assert.equal((await as(SHREYANS, { action: 'comment', id: r.body.dispute.id, message: 'thanks' })).statusCode, 200);
 });
 
@@ -164,13 +164,13 @@ test('Airtable backend: records, comment link, attachment uploads, Status set in
   } finally { global.fetch = realFetch; process.env.DISPUTES_STORE = 'local'; delete process.env.AIRTABLE_PERSONAL_ACCESS_TOKEN; }
 });
 
-test('notify.message: one subject per raised day, every mail only to Yash', () => {
+test('notify.message: one subject per raised day; every mail goes to Yash, Shreyans and Arth where he can resolve it', () => {
   const d = { client: 'C', rep: 'Arth Agarwal', reason: 'Other', raisedByEmail: 'shreyans@riseresearch.com', status: 'rejected', attachments: [], at: '2026-11-16T09:00:00Z' };
   const c = notify.message('comment', d, { comment: { author: 'Arth', message: 'm', attachments: [] } });
   const m = notify.message('resolved', d);
   for (const x of [notify.message('raised', d), c, m, notify.message('resolved', { ...d, status: 'open' })]) {
     assert.equal(x.subject, 'Commission discrepancies raised on 16 Nov 2026');
-    assert.deepEqual(x.to, ['yash@riseresearch.com']);
+    assert.deepEqual(x.to, ['yash@riseresearch.com', 'shreyans@riseresearch.com', 'arth@riseresearch.com']);
   }
   assert.match(m.html, /discrepancy for <b>C \(Arth Agarwal\)<\/b> was <b>rejected<\/b>/);
   assert.equal(notify.message('raised', { ...d, at: '2026-11-17T09:00:00Z' }).subject, 'Commission discrepancies raised on 17 Nov 2026');
@@ -194,18 +194,43 @@ test('e-mails only promise "counts as verified" for discrepancies linked to a de
   assert.match(notify.message('raised', { ...base, dealId: null }).html, /not linked to a Closed Won deal/);
 });
 
-test('visibility: Yash and Shreyans see every discrepancy; anyone else only theirs', () => {
+test('rank hierarchy: Yash / Shreyans (3) > Arth (2) > everyone else (1): who sees and resolves what', () => {
   const list = [
     { id: 'a', rep: 'Arth Agarwal', raisedByEmail: 'arth@riseresearch.com' },
     { id: 'b', rep: 'Paula Jimenez', raisedByEmail: 'paula@riseresearch.com' },
     { id: 'c', rep: 'Arth Agarwal', raisedByEmail: 'ramya@riseresearch.com' }, // about Arth's deal, raised by someone else
     { id: 'd', rep: 'Diego Alvarez', raisedByEmail: 'arth@riseresearch.com' }, // raised by Arth about another rep's deal
+    { id: 'e', rep: '', raisedByEmail: 'yash@riseresearch.com' },              // Yash's own, no rep
+    { id: 'f', rep: '', raisedByEmail: 'shreyans@riseresearch.com' },          // Shreyans's own
   ];
-  const ids = (u) => disputes.visibleTo(u, list).map((d) => d.id);
-  assert.deepEqual(ids(YASH), ['a', 'b', 'c', 'd']);
-  assert.deepEqual(ids(SHREYANS), ['a', 'b', 'c', 'd']);
-  assert.deepEqual(ids(ARTH), ['a', 'c', 'd']);
-  assert.deepEqual(ids({ email: 'paula@riseresearch.com', name: 'Paula Jimenez' }), ['b']);
-  assert.deepEqual(ids({ email: 'nobody@riseresearch.com', name: 'Nobody' }), []);
-  assert.deepEqual(ids(null), []);
+  const seen = (u) => disputes.visibleTo(u, list).map((d) => d.id);
+  const mayResolve = (u) => disputes.visibleTo(u, list).filter((d) => d.canResolve).map((d) => d.id);
+  assert.deepEqual(seen(YASH), ['a', 'b', 'c', 'd', 'e', 'f']);
+  assert.deepEqual(mayResolve(YASH), ['a', 'b', 'c', 'd', 'e', 'f']);
+  assert.deepEqual(seen(SHREYANS), ['a', 'b', 'c', 'd', 'e', 'f']);
+  assert.deepEqual(mayResolve(SHREYANS), ['a', 'b', 'c', 'd', 'e', 'f']);
+  assert.deepEqual(seen(ARTH), ['a', 'b', 'c', 'd']);          // his own + every rep's, never Yash's / Shreyans's
+  assert.deepEqual(mayResolve(ARTH), ['a', 'b', 'c', 'd']);
+  const paula = { email: 'paula@riseresearch.com', name: 'Paula Jimenez' };
+  assert.deepEqual(seen(paula), ['b']);
+  assert.deepEqual(mayResolve(paula), []);                      // a rep never resolves, not even their own
+  assert.deepEqual(seen({ email: 'nobody@riseresearch.com', name: 'Nobody' }), []);
+  assert.deepEqual(seen(null), []);
+});
+
+test('rank hierarchy: resolve over the API - Arth resolves reps and his own, never Yash; a rep never resolves', async () => {
+  const mine = await as(ARTH, { action: 'raise', client: 'Arth own', rep: 'Arth Agarwal', details: 'x' });
+  const reps = await as(DIEGO, { action: 'raise', client: 'Diego deal', rep: 'Diego Alvarez', details: 'x' });
+  const yash = await as(YASH, { action: 'raise', client: 'Yash own', details: 'x' });
+  const resolve = (u, r) => as(u, { action: 'resolve', id: r.body.dispute.id, decision: 'accepted' });
+  assert.equal((await resolve(ARTH, reps)).statusCode, 200);   // a rep's
+  assert.equal((await resolve(ARTH, mine)).statusCode, 200);   // his own
+  assert.equal((await resolve(ARTH, yash)).statusCode, 403);   // Yash's
+  assert.equal((await as(ARTH, { action: 'comment', id: yash.body.dispute.id, message: 'hi' })).statusCode, 403);
+  assert.equal((await resolve(DIEGO, { body: { dispute: { id: mine.body.dispute.id } } })).statusCode, 403);
+  assert.equal((await resolve(SHREYANS, yash)).statusCode, 200); // same level as Yash
+  const list = (await as(ARTH, null, 'GET')).body.disputes;
+  assert.ok(!list.some((d) => d.client === 'Yash own'));         // not even visible to Arth
+  assert.ok(list.find((d) => d.client === 'Diego deal').canResolve);
+  assert.equal((await as(DIEGO, null, 'GET')).body.disputes.find((d) => d.client === 'Diego deal').canResolve, false);
 });

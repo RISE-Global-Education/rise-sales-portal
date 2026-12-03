@@ -70,7 +70,7 @@ The weekly report is posted there too; set `SLACK_WEEKLY=false` to stop that.
 - The whole portal needs a login. Users (e-mail = login ID) are listed in `USERS` in `lib/config.js`; add a line to add someone.
   Each person's password is their own e-mail address; Yash's is `YASH_PASSWORD` (changing it signs him out). There is no
   password change on the portal. `REQUIRE_LOGIN` / `PORTAL_PASSWORD` are no longer used.
-- Discrepancies: anyone signed in can raise one (with up to 3 screenshots/PDFs, 3 MB in total). Yash, the deal's rep and the person who
-  raised it can comment (also with attachments). Only `DISPUTE_RESOLVERS` (default yash@riseresearch.com) can Accept / Reject on the
-  portal; an accepted deal moves from Unverified to Verified Wins. Comments are in the Airtable table `Comments` (same base).
+- Discrepancies: anyone signed in can raise one (with up to 3 screenshots/PDFs, 3 MB in total). Whoever can resolve it, the deal's rep and the person who
+  raised it can comment (also with attachments). Who can Accept / Reject is decided by rank (`RANKS` in `lib/config.js`): Yash and Shreyans any discrepancy, Arth his own and every rep's, reps none. A person sees only what they may resolve, raised, or that is about their deals. An accepted deal moves from Unverified to Verified Wins.
+  (`DISPUTE_RESOLVERS` / `DISPUTE_VIEWERS` are no longer used.) Comments are in the Airtable table `Comments` (same base).
 - E-mails: raised -> `DISPUTE_NOTIFY_TO` (default Yash); each comment -> the other people in the conversation; resolved -> the rep and the raiser.
