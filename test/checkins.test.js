@@ -51,7 +51,7 @@ test('viewers cannot change check-ins; bad input is refused', async () => {
   await assert.rejects(checkins.save(ARTH, { ...ok, id: 'missing' }), { status: 404 });
 });
 
-test('a Granola link fills in that note’s full summary', async () => {
+test('a Granola link fills in that note’s summary', async () => {
   process.env.GRANOLA_API_KEY = 'test';
   const NEW = 'https://notes.granola.ai/d/4a1da9c8-fa2c-4a5d-a150-ca8469ff4e6f';
   const notes = {
