@@ -21,7 +21,7 @@ test('partner text -> source', () => {
   assert.equal(sourceOf('nhshs'), 'NSHSS');
   assert.equal(sourceOf('reddit'), 'Organic');
   assert.equal(sourceOf('', true), 'Counsellor Referrals'); // a counsellor's lead with no partner
-  assert.equal(sourceOf('Meta Ads', true), 'Meta');      // a known channel still wins
+  assert.equal(sourceOf('Meta Ads', true), 'Counsellor Referrals'); // a counsellor's kid is a referral even if a partner is filled in
 });
 
 test('source = Airtable partner; HubSpot partner only for contacts not in Airtable', () => {
