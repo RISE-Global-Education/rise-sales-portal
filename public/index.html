@@ -1142,7 +1142,10 @@ function checkinView(v) {
 const GRANOLA_LINK = /^https?:\/\/([\w-]+\.)*granola\.ai\/\S*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 let ckAsked = '', ckFilled = '';
 async function granolaSummary(draft, force = false, tries = 0) {
-  const link = ($('ckLink') || {}).value?.trim() || '', hint = (t, cls) => { const h = $('ckHint'); if (h) { h.textContent = t; h.className = 'ckhint ' + (cls || ''); } };
+  // people paste more than the bare link (a whole line, or "Granola: https://…"): use just the Granola link inside what was pasted
+  const box = $('ckLink'), found = box && (box.value.match(/https?:\/\/[^\s<>"']*granola\.ai\/[^\s<>"']*/i) || [])[0];
+  if (found && found !== box.value.trim()) box.value = found.replace(/[).,;]+$/, '');
+  const link = (box || {}).value?.trim() || '', hint = (t, cls) => { const h = $('ckHint'); if (h) { h.textContent = t; h.className = 'ckhint ' + (cls || ''); } };
   if (!link) { ckAsked = ''; return hint('Paste the check-in’s Granola link and its summary is filled in for you.'); }
   if (!GRANOLA_LINK.test(link)) { ckAsked = ''; return hint('That doesn’t look like a Granola note link (https://notes.granola.ai/d/…).', 'bad'); }
   if (link === ckAsked && !force) return;
