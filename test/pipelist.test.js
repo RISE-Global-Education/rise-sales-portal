@@ -1,0 +1,38 @@
+// The deals behind each Deal Pipeline number (eye buttons). Run: npm test
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { build } = require('../lib/build');
+const { compute } = require('../lib/views');
+const { scopeDeals } = require('../lib/scope');
+
+const OWNERS = { 2: { name: 'Muskaan Mir', email: 'muskaan@riseresearch.com' }, 3: { name: 'Arth Agarwal', email: 'arth@riseresearch.com' } };
+const ts = (d) => Date.parse(d + 'T10:00:00Z');
+const mv = (deal, owner, stage, d) => ({ deal, owner, stage, country: 'India', tsMs: ts(d), date: d });
+const data = () => build({
+  owners: OWNERS, postCallEmails: [], leads: [], meetings: [], meetingContacts: {}, deals: [], tasks: [], contactEmails: {}, clients: [], portalId: 99,
+  stages: [{ id: 's1', label: 'Application Sent' }, { id: 's2', label: 'Application Filled' }],
+  dealInfo: { D1: { name: 'Anna', created: ts('2026-11-01') }, D2: { name: 'Ben', created: ts('2026-11-02') } },
+  dealMoves: [mv('D1', 2, 's1', '2026-11-10'), mv('D1', 2, 's2', '2026-11-12'), mv('D2', 3, 's1', '2026-11-11')],
+  openDeals: [{ id: 'D1', owner: 2, stage: 's2', country: 'India' }, { id: 'D2', owner: 3, stage: 's1', country: 'India' }],
+}, []);
+const view = () => compute(data(), '2026-11-01', '2026-11-30', '2026-11-30', '', { overdue: {}, disputes: [] });
+
+test('each pipeline count has its deal list, with name, stage and history', () => {
+  const v = view();
+  assert.deepEqual(v.pipeLists['Moved to Application Filled|Muskaan Mir'], ['D1']);
+  assert.deepEqual(v.pipeLists['Open now: Application Sent|Arth Agarwal'], ['D2']);
+  assert.deepEqual(v.pipeLists['Moved to Application Sent|Team'].sort(), ['D1', 'D2']);
+  assert.equal(v.pipeLists['Open now: Application Sent|Muskaan Mir'], undefined); // a 0 has no list
+  const d = v.pipeDeals.D1;
+  assert.equal(d.name, 'Anna'); assert.equal(d.stage, 'Application Filled');
+  assert.deepEqual(d.history.map((h) => h.stage), ['Application Sent', 'Application Filled']);
+  assert.match(d.link, /\/99\/record\/0-3\/D1$/);
+});
+
+test('a rep sees only their own deals behind the numbers; the heads see all', () => {
+  const v = view();
+  const m = scopeDeals({ email: 'muskaan@riseresearch.com', name: 'Muskaan Mir' }, v);
+  assert.deepEqual(Object.keys(m.pipeDeals), ['D1']);
+  assert.ok(Object.keys(m.pipeLists).every((k) => k.endsWith('|Muskaan Mir')));
+  assert.deepEqual(Object.keys(scopeDeals({ email: 'arth@riseresearch.com', name: 'Arth Agarwal' }, v).pipeDeals).sort(), ['D1', 'D2']);
+});

@@ -261,6 +261,8 @@
   dialog.dlg.wide { width:min(760px,94vw) } .dlg .body { display:flex; flex-direction:column; gap:12px; padding:20px 22px; max-height:80vh; overflow:auto }
   .uv { border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:6px }
   .uv .top { display:flex; align-items:center; gap:10px; flex-wrap:wrap } .uv .top b { font-size:15px } .uv .top .dim { font-size:12.5px }
+  .uv.click { cursor:pointer; transition:border-color .12s, box-shadow .12s } .uv.click:hover { border-color:var(--accent,#4b6bfb); box-shadow:0 2px 10px rgba(0,0,0,.06) }
+  .tl { list-style:none; margin:4px 0 0; padding:0 0 0 4px } .tl li { display:flex; gap:10px; align-items:baseline; padding:5px 0; font-size:13.5px; border-left:2px solid var(--line); padding-left:12px; margin-left:4px } .tl li.now { border-left-color:var(--good); font-weight:600 } .tl .dim { font-size:12.5px }
   .uv .det { color:var(--ink2); font-size:13px; line-height:1.45 } .uv .acts { display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-size:13px }
   .authwrap { min-height:100vh; display:grid; place-items:center; padding:24px 16px; background:var(--bg) }
   .auth { width:min(400px,100%); background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); padding:28px 26px; display:flex; flex-direction:column; gap:12px }
@@ -767,6 +769,7 @@ function cell(col, v, r = {}) {
     return `<td class="l"><span class="pill ${STATUS(v)}">${esc(v)}</span></td>`;
   }
   if (col === 'HubSpot' || col === 'Proof' || col === 'Possible Call' || col === 'Airtable') return `<td class="l">${v ? `<a class="open" href="${esc(v)}" target="_blank" rel="noopener">Open ↗</a>` : '<span class="dim">—</span>'}</td>`;
+  if ((col.startsWith('Moved to ') || col.startsWith('Open now: ')) && typeof v === 'number' && v > 0 && ((S.D.pipeLists || {})[col + '|' + r['Team Member']] || []).length) return `<td><button class="mini eye ok" data-pipe="${esc(col + '|' + r['Team Member'])}" aria-label="View the ${v} deals">${EYE}${v}</button></td>`;
   if (col === 'Discrepancy') {
     const ds = (S.D.disputesRaw || []).filter((d) => d.dealId === v), open = ds.find((d) => d.status === 'open'), acc = ds.find((d) => d.status === 'accepted');
     if (open) return `<td class="l"><button class="mini" data-thread="${esc(open.id)}">Open · ${open.comments ? open.comments.length : 0} 💬</button></td>`;
@@ -1341,6 +1344,37 @@ function threadDlg(id, editing = null) {
 // every deal row the page knows (Closed Won Check + the lists behind "Unverified Wins"), for the Raise button
 const dealRow = (id) => (S.D.verify || []).concat(...Object.values(S.D.unverified || {})).find((w) => w.Discrepancy === id);
 // the deals behind a commission row's "Verified Wins" (ok = true) or "Unverified Wins" count
+// Deal Pipeline: the deals behind a count (key = '<column>|<Team Member>'), then one deal's detail with its stage history
+const fmtDT = (ms) => (ms ? new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
+const daysBetween = (a, b) => Math.max(0, Math.floor((b - a) / 864e5));
+function pipeDlg(key) {
+  const i = key.lastIndexOf('|'), col = key.slice(0, i), who = key.slice(i + 1);
+  const ids = (S.D.pipeLists || {})[key] || [], list = ids.map((id) => (S.D.pipeDeals || {})[id]).filter(Boolean);
+  const [a, b] = S.D.range || [], moved = col.startsWith('Moved to '), n = `${list.length} ${list.length === 1 ? 'deal' : 'deals'}`;
+  const d = $('dlg'); d.classList.add('wide');
+  d.innerHTML = `<div class="body"><h3>${esc(col)} · ${esc(who)}</h3><p class="sub">${moved ? `${n} that moved into this stage between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}.` : `${n} in this stage right now.`} Click a deal to see its details.</p>
+    ${list.map((w) => `<div class="uv click" role="button" tabindex="0" data-deal="${esc(w.id)}" data-back="${esc(key)}"><div class="top"><b>${esc(w.name || '(no name)')}</b><span class="pill">${esc(w.stage)}</span><span class="dim">${esc(w.rep)} · ${esc(w.country || 'Unknown')}</span></div></div>`).join('')}
+    <div class="row"><button type="button" id="dClose">Close</button></div></div>`;
+  $('dClose').onclick = () => d.close();
+  if (!d.open) d.showModal();
+}
+function dealDlg(id, back) {
+  const w = (S.D.pipeDeals || {})[id]; if (!w) return;
+  const h = w.history || [], last = h.length ? h[h.length - 1] : null, closed = /closed/i.test(w.stage);
+  const proof = (S.D.verify || []).find((x) => x.Discrepancy === id);
+  const d = $('dlg'); d.classList.add('wide');
+  d.innerHTML = `<div class="body"><h3>${esc(w.name || '(no name)')}</h3>
+    <p class="sub"><span class="pill ${closed ? 'good' : ''}">${esc(w.stage)}</span> · ${esc(w.rep)} · ${esc(w.country || 'Unknown')}</p>
+    <div class="uv"><div class="det">Created: <b>${esc(fmtDT(w.created))}</b>${last ? ` · In <b>${esc(w.stage)}</b> since <b>${esc(fmtDT(last.ts))}</b>${closed ? '' : ` (${daysBetween(last.ts, Date.now())} days)`}` : ''}</div>
+      ${proof ? `<div class="det">Commission check: <b>${esc(proof.Status)}</b> · Call proof: <b>${proof['Call Proof']}</b> · Payment proof: <b>${proof['Payment Proof']}</b></div>` : ''}
+      <div class="det"><b>Stage history</b></div>
+      <ul class="tl">${h.length ? h.map((x, k) => `<li class="${k === h.length - 1 ? 'now' : ''}"><span>${esc(x.stage)}</span><span class="dim">${esc(fmtDT(x.ts))}${k < h.length - 1 ? ` · ${daysBetween(x.ts, h[k + 1].ts)}d there` : ''}</span></li>`).join('') : '<li class="dim">No stage history recorded.</li>'}</ul>
+      <div class="acts">${w.link ? `<a class="open" href="${esc(w.link)}" target="_blank" rel="noopener">Open in HubSpot ↗</a>` : ''}</div></div>
+    <div class="row">${back ? `<button type="button" class="mini" id="dBack">← Back to the list</button>` : ''}<button type="button" id="dClose">Close</button></div></div>`;
+  $('dClose').onclick = () => d.close();
+  if (back) $('dBack').onclick = () => pipeDlg(back);
+  if (!d.open) d.showModal();
+}
 function winsDlg(key, ok) {
   const list = ((ok ? S.D.verified : S.D.unverified) || {})[key] || [], [mo, rep] = key.split('|');
   const monthTxt = esc(noon(mo + '-01').toLocaleDateString(undefined, { month: 'long', year: 'numeric' })), n = `${list.length} ${list.length === 1 ? 'deal' : 'deals'}`;
@@ -1360,13 +1394,16 @@ function winsDlg(key, ok) {
 }
 $('dlg').addEventListener('close', () => $('dlg').classList.remove('wide'));
 $('dlg').addEventListener('click', (e) => {
-  const r = e.target.closest('.body [data-raise]'), t = e.target.closest('.body [data-thread]');
+  const r = e.target.closest('.body [data-raise]'), t = e.target.closest('.body [data-thread]'), dl = e.target.closest('.body [data-deal]');
+  if (dl) return dealDlg(dl.dataset.deal, dl.dataset.back);
   if (r) { const row = dealRow(r.dataset.raise); $('dlg').close(); raiseDlg(row); }
   if (t) threadDlg(t.dataset.thread);
 });
+$('dlg').addEventListener('keydown', (e) => { const dl = e.key === 'Enter' && e.target.closest('[data-deal]'); if (dl) dealDlg(dl.dataset.deal, dl.dataset.back); });
 $('view').addEventListener('keydown', (e) => { const t = e.key === 'Enter' && e.target.closest('[role=button][data-thread]'); if (t) threadDlg(t.dataset.thread); });
 $('view').addEventListener('click', (e) => {
-  const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]');
+  const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]'), pp = e.target.closest('[data-pipe]');
+  if (pp) pipeDlg(pp.dataset.pipe);
   if (t) threadDlg(t.dataset.thread);
   if (r) raiseDlg(dealRow(r.dataset.raise));
   if (u) winsDlg(u.dataset.unv, false);
