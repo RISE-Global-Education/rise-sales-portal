@@ -38,3 +38,11 @@ test('a brand-new deal is picked up; an unknown owner is ignored; the snapshot i
   assert.equal(out.dealMoves.filter((m) => m.deal === 'D3').length, 0);
   assert.equal(JSON.stringify(d), before);
 });
+
+test('applyRecent: snapshot picture plus the recently modified deals on top', () => {
+  const { applyRecent } = require('../lib/livepipe');
+  const moves = [{ deal: 'D1', owner: 'o1', stage: 's1', tsMs: T, country: 'India' }, { deal: 'D1', owner: 'o1', stage: 's2', tsMs: T + 5, country: 'India' }, { deal: 'D2', owner: 'o1', stage: 's1', tsMs: T, country: 'India' }];
+  const out = applyRecent(moves, [{ id: 'D2', owner: 'o1', stage: 's3', country: 'India' }, { id: 'D9', owner: 'o1', stage: 's1', country: 'India' }]);
+  const by = Object.fromEntries(out.map((d) => [d.id, d.stage]));
+  assert.deepEqual(by, { D1: 's2', D2: 's3', D9: 's1' });
+});
