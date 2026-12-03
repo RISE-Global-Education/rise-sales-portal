@@ -623,7 +623,7 @@ async function load(silent = false) {
   if (!silent) $('view').innerHTML = '<div class="spin">Loading…</div>';
   const [f, t] = sel(), edits = spamEdits, prev = S.D;
   let resp;
-  try { resp = await fetch(`/api/data?from=${f}&to=${t}&rep=${encodeURIComponent(S.reps.join('|'))}&country=${encodeURIComponent(S.countries.join('|'))}&source=${encodeURIComponent(S.tab === 'dashboard' ? S.source.join('|') : '')}`); }
+  try { resp = await fetch(`/api/data?from=${f}&to=${t}&rep=${encodeURIComponent(S.reps.join('|'))}&country=${encodeURIComponent(S.countries.join('|'))}&source=${encodeURIComponent(S.tab === 'dashboard' ? S.source.join('|') : '')}${S.tab === 'pipeline' ? '&live=1' : ''}`); }
   catch { $('view').innerHTML = '<div class="empty"><b>Can’t reach the server</b>Check that it is running, then reload.</div>'; return; }
   if (resp.status === 401) return authScreen(await resp.json().catch(() => ({})));
   const r = await resp.json();
@@ -1379,6 +1379,7 @@ document.querySelectorAll('.controls .i').forEach((e) => (e.textContent = 'i'));
 document.querySelector('.stamp .i').textContent = 'i';
 syncControls();
 load();
+setInterval(() => { if (!document.hidden && S.D && S.tab === 'pipeline') load(true); }, 30 * 1000); // Deal Pipeline: re-read HubSpot every 30 s while it is open
 setInterval(() => { if (!document.hidden && S.D) load(true); }, 5 * 60 * 1000); // pick up newly refreshed data without a manual reload
 document.getElementById('q').addEventListener('input', (e) => { S.q = e.target.value; if (S.D) render(); });
 document.getElementById('refreshBtn').addEventListener('click', async (e) => { const b = e.currentTarget; b.textContent = 'Refreshing…'; b.disabled = true; try { await load(); } finally { b.textContent = 'Refresh'; b.disabled = false; } });
