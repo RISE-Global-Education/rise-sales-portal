@@ -619,7 +619,7 @@ $('mDay').onclick = () => { if (S.mode !== 'day') { S.mode = 'day'; syncControls
 $('mRange').onclick = () => { if (S.mode !== 'range') { S.mode = 'range'; syncControls(); load(); } };
 $('prev').onclick = () => { S.day = shift(S.day, -1); load(); };
 $('next').onclick = () => { if (S.day < today) { S.day = shift(S.day, 1); load(); } };
-// Lead source (Dashboard only; the dropdown is built in render): Google / Meta / HOSA / NSHSS = the Airtable Parent Discovery Call "partner" field contains it, Natural = empty
+// Lead source (Dashboard only; the dropdown is built in render): Google / Meta / HOSA / NSHSS = the Airtable Parent Discovery Call "partner" field contains it, Counsellor Referrals = came through a counsellor, Organic = the rest
 $('infoBtn').onclick = (e) => { e.stopPropagation(); $('pop').classList.toggle('show'); };
 
 // ---------- data ----------
@@ -708,11 +708,11 @@ function render() {
   msRender('repMs', 'Team member', [{ t: 'Regions', items: (D.groups || []).map((g) => ({ v: g, t: g })) }, { t: 'People', items: D.reps.map((r) => ({ v: r, t: r })) }], S.reps, (v) => { S.reps = v; reload(); }, 'All');
   msRender('ctryMs', 'Lead country', [{ t: '', items: (D.countries || []).map((c) => ({ v: c.name, t: c.name, n: c.n.toLocaleString() })) }], S.countries, (v) => { S.countries = v; reload(); }, 'All');
 
-  msRender('srcMs', 'Lead source', [{ t: '', items: ['Google', 'Meta', 'HOSA', 'NSHSS', 'Natural', 'Other'].map((s) => ({ v: s, t: s })) }], S.source, (v) => { S.source = v; reload(); }, 'All');
+  msRender('srcMs', 'Lead source', [{ t: '', items: ['Google', 'Meta', 'HOSA', 'NSHSS', 'Counsellor Referrals', 'Organic'].map((s) => ({ v: s, t: s })) }], S.source, (v) => { S.source = v; reload(); }, 'All');
   $('srcMs').style.display = S.tab === 'dashboard' ? '' : 'none';
   const cur = TABS.find((x) => x.id === S.tab) || TABS[0];
   $('scopeName').textContent = cur.label;
-  $('scopeTip').dataset.tip = 'Filters apply to every view. Team member, Lead country and Lead source allow several choices; a person’s rows are listed separately in the tables. Overdue Tasks are not split by country.' + (S.tab === 'dashboard' ? '\nLead source (Dashboard only), from the lead’s “partner” in Airtable (Parent Discovery Call): Google = contains “google” or is “Rise Website”; Meta = contains “meta”; HOSA = contains “hosa”; NSHSS = contains “nshss”; Natural = no partner entry; Other = any other partner. Several sources can be chosen. A lead not in that Airtable table uses its HubSpot “partner” field instead. Overdue Tasks are not split by source.' : '');
+  $('scopeTip').dataset.tip = 'Filters apply to every view. Team member, Lead country and Lead source allow several choices; a person’s rows are listed separately in the tables. Overdue Tasks are not split by country.' + (S.tab === 'dashboard' ? '\nLead source (Dashboard only), from the lead’s “partner” in Airtable (Parent Discovery Call): Google = contains “google” or is “Rise Website”; Meta = contains “meta”; HOSA = contains “hosa”; NSHSS = contains “nshss”; Counsellor Referrals = the lead came through a counsellor; Organic = everything else. Several sources can be chosen. A lead not in that Airtable table uses its HubSpot “partner” field instead. Overdue Tasks are not split by source.' : '');
   $('scopeTip').textContent = 'i';
   $('scopeSub').textContent = COPY[cur.id][0];
   $('hint').textContent = COPY[cur.id][1];
