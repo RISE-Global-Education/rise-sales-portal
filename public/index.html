@@ -787,6 +787,7 @@ function cell(col, v, r = {}) {
   if (col === 'Package' && 'Airtable' in r) return `<td class="l" style="white-space:normal;min-width:150px;max-width:240px;line-height:1.4">${esc(v) || '<span class="dim">—</span>'}</td>`;
   if (col === 'Days Unclaimed' && typeof v === 'number') return `<td class="l"><span class="pill ${v >= 14 ? 'bad' : v >= 7 ? 'warn' : 'good'}" title="${v >= 14 ? 'Waiting two weeks or more' : v >= 7 ? 'Waiting a week or more' : 'Paid within the last week'}">${v} ${v === 1 ? 'day' : 'days'}</span></td>`;
   if (col === 'Details' || col === 'Resolution' || col === 'Reason' || col === 'Client') return `<td class="l txt"><div class="clamp" title="${esc(v)}">${esc(v) || '<span class="dim">—</span>'}</div></td>`;
+  if (col === 'Actions') return `<td class="l" style="white-space:nowrap"><button class="mini" data-ckedit="${esc(v)}">Edit</button> <button class="mini bad" data-ckdel="${esc(v)}">Delete</button></td>`;
   if (col === 'Granola Link') return `<td class="l">${v ? `<a class="open" href="${esc(v)}" target="_blank" rel="noopener">Open ↗</a>` : '<span class="dim">—</span>'}</td>`;
   if (col === 'Check-in Summary' || col === 'Summary') { const t = mdText(v); return `<td class="l txt"><div class="clamp" title="${esc(t)}">${esc(t) || '<span class="dim">—</span>'}</div></td>`; }
   if (col === 'Sales People') return `<td class="l txt"><div class="clamp" title="${esc(v)}">${esc(v) || '<span class="dim">—</span>'}</div></td>`;
@@ -1075,7 +1076,15 @@ function checkinView(v) {
   const ck = S.D.checkins || { people: [], entries: [] }, edit = S.D.me && S.D.me.checkin === 'edit';
   if (S.mode !== 'day') {
     if (!ck.entries.length) { v.innerHTML = '<div class="empty"><b>No check-ins in these dates</b>Pick a single day to see (or add) that day’s check-ins.</div>'; return; }
-    v.innerHTML = table('checkin', ck.entries.map((e) => ({ Date: e.date, 'Sales People': e.people.join(', '), 'Granola Link': e.link, 'Check-in Summary': e.summary })));
+    v.innerHTML = table('checkin', ck.entries.map((e) => ({ Date: e.date, 'Sales People': e.people.join(', '), 'Granola Link': e.link, 'Check-in Summary': e.summary, ...(edit ? { Actions: e.id } : {}) })));
+    // Edit opens that entry on its own day; Delete removes it (Arth, Yash and Guillermo only: the buttons exist only for them)
+    v.querySelectorAll('[data-ckedit]').forEach((b) => (b.onclick = () => { const e = ck.entries.find((x) => x.id === b.dataset.ckedit); if (!e) return; S.ckEdit = e.id; S.ckDraft = null; S.mode = 'day'; S.day = e.date; syncControls(); load(); }));
+    v.querySelectorAll('[data-ckdel]').forEach((b) => (b.onclick = async () => {
+      if (!confirm('Delete this check-in? This cannot be undone.')) return;
+      const undo = busy(b, 'Deleting…');
+      try { await api('/api/checkins', { action: 'delete', id: b.dataset.ckdel }); undo(); ck.entries = ck.entries.filter((x) => x.id !== b.dataset.ckdel); render(); }
+      catch (err) { undo(); alert('Could not delete: ' + err.message); }
+    }));
     v.querySelectorAll('th[data-c]').forEach((th) => (th.onclick = (ev) => { if (ev.target.closest('.i')) return; const s = S.sort.checkin; S.sort.checkin = { col: th.dataset.c, dir: s && s.col === th.dataset.c && s.dir === 1 ? -1 : 1 }; render(); }));
     return;
   }
