@@ -147,6 +147,9 @@
   .msb .car { font-size:10px; margin-left:2px }
   .msp { display:none; position:absolute; top:calc(100% + 6px); left:0; z-index:45; width:260px; max-height:360px; overflow:auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--pop); padding:6px }
   .ms.open .msp { display:block }
+  /* the scrollbar sits inside the curve: a slim rounded bar with room above and below, so the dropdown's rounded corners stay visible */
+  .msp { overflow-x:hidden }
+  .msp::-webkit-scrollbar { width:10px } .msp::-webkit-scrollbar-track { background:transparent; margin:12px 0 } .msp::-webkit-scrollbar-thumb { background:var(--line); border-radius:999px; border:3px solid var(--surface) } .msp::-webkit-scrollbar-thumb:hover { background:var(--mute) }
   .msp h6 { margin:8px 10px 4px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); font-weight:600 }
   .msp label { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:8px; cursor:pointer; font-size:14px; color:var(--ink2) } .msp label:hover { background:var(--surface2) }
   .msp input { accent-color:var(--accent); width:16px; height:16px; margin:0 } .msp .n { margin-left:auto; color:var(--mute); font-size:12px }
