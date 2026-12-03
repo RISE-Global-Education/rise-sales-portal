@@ -1,4 +1,4 @@
-// Daily Checkin: Arth and Guillermo add / edit / delete; everyone else reads. Run: npm test
+// Daily Checkin: Arth, Yash and Guillermo add / edit / delete; everyone else reads. Run: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
@@ -13,10 +13,21 @@ const GUILLERMO = { name: 'Guillermo Chavarria', checkin: 'edit' };
 const PAULA = { name: 'Paula Jimenez', checkin: 'view' };
 const LINK = 'https://notes.granola.ai/d/59e9bd76-1426-454a-88cb-74abc6fc1614';
 
-test('Arth and Guillermo edit; everyone else views', () => {
+test('Arth, Yash and Guillermo edit; everyone else views', () => {
   assert.equal(checkinAccess('arth@riseresearch.com'), 'edit');
   assert.equal(checkinAccess('guillermo@riseresearch.com'), 'edit');
-  for (const e of ['yash@riseresearch.com', 'paula@riseresearch.com']) assert.equal(checkinAccess(e), 'view');
+  assert.equal(checkinAccess('yash@riseresearch.com'), 'edit');
+  for (const e of ['shreyans@riseresearch.com', 'paula@riseresearch.com']) assert.equal(checkinAccess(e), 'view');
+});
+
+test('Yash can edit and delete an entry Arth added; a viewer cannot', async () => {
+  const YASH = { email: 'yash@riseresearch.com', name: 'Yash Mundada', checkin: 'edit' };
+  const a = await checkins.save(ARTH, { date: '2026-11-17', people: ['Paula Jimenez'], link: LINK, summary: 'Original' });
+  const e = await checkins.save(YASH, { id: a.id, date: '2026-11-17', people: ['Paula Jimenez'], link: LINK, summary: 'Edited by Yash' });
+  assert.equal(e.summary, 'Edited by Yash');
+  await assert.rejects(() => checkins.remove({ email: 'paula@riseresearch.com', checkin: 'view' }, a.id), { status: 403 });
+  await checkins.remove(YASH, a.id);
+  assert.equal((await checkins.list('2026-11-17', '2026-11-17')).entries.length, 0);
 });
 
 test('add, list by date, edit and delete a check-in', async () => {
