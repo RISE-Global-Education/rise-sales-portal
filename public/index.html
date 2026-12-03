@@ -1088,7 +1088,7 @@ function checkinView(v) {
   const form = !edit ? '' : `<form class="ckform" id="ckForm" novalidate>
     <h3>${cur ? 'Edit check-in' : 'Add a check-in'} · ${esc(fmtLong(day))}</h3>
     <div class="fl">Sales people<div class="chips">${ck.people.map((p) => `<label class="spamcb green"><input type="checkbox" name="ckp" value="${esc(p)}" ${val.people.includes(p) ? 'checked' : ''}><span>${esc(p)}</span></label>`).join('')}</div></div>
-    <label><span>Granola link <span class="req">required</span></span><input type="url" id="ckLink" maxlength="500" required placeholder="https://notes.granola.ai/d/…" value="${esc(val.link)}"><span class="ckhint" id="ckHint" aria-live="polite">Paste the check-in’s Granola link and its summary is filled in for you.</span></label>
+    <label><span>Granola link <span class="req">required</span></span><input type="url" id="ckLink" maxlength="500" required placeholder="https://notes.granola.ai/d/…" value="${esc(val.link)}"><span class="ckhint" id="ckHint" aria-live="polite">Paste the check-in’s Granola link and its summary is filled in for you.</span><button type="button" class="mini" id="ckFetch" style="align-self:flex-start;margin-top:4px">Get summary from Granola</button></label>
     <div class="fl">Summary<div id="ckSum" class="ckedit md" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Filled in from Granola. You can edit it before saving.">${md(val.summary)}</div></div>
     <div class="row"><span class="err" id="ckErr" role="alert"></span>${cur ? '<button type="button" id="ckCancel">Cancel</button>' : ''}<button class="go" id="ckSave">${cur ? 'Save changes' : 'Save'}</button></div>
   </form>`;
@@ -1111,6 +1111,7 @@ function checkinView(v) {
   let timer;
   $('ckLink').oninput = () => { clearTimeout(timer); timer = setTimeout(() => granolaSummary(draft), 400); };
   $('ckLink').onchange = () => { clearTimeout(timer); granolaSummary(draft); };
+  $('ckFetch').onclick = () => { clearTimeout(timer); granolaSummary(draft, true); }; // fetch (or try again) on demand
   $('ckForm').onsubmit = async (ev) => {
     ev.preventDefault(); $('ckErr').textContent = '';
     const b = { action: 'save', id: S.ckEdit || undefined, date: day, people: [...v.querySelectorAll('input[name=ckp]:checked')].map((x) => x.value), link: $('ckLink').value.trim(), summary: htmlToMd($('ckSum')) };
@@ -1140,16 +1141,22 @@ function checkinView(v) {
 // Text the user typed themselves is only replaced after they confirm; a summary filled in earlier is just replaced.
 const GRANOLA_LINK = /^https?:\/\/([\w-]+\.)*granola\.ai\/\S*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 let ckAsked = '', ckFilled = '';
-async function granolaSummary(draft) {
+async function granolaSummary(draft, force = false, tries = 0) {
   const link = ($('ckLink') || {}).value?.trim() || '', hint = (t, cls) => { const h = $('ckHint'); if (h) { h.textContent = t; h.className = 'ckhint ' + (cls || ''); } };
   if (!link) { ckAsked = ''; return hint('Paste the check-in’s Granola link and its summary is filled in for you.'); }
   if (!GRANOLA_LINK.test(link)) { ckAsked = ''; return hint('That doesn’t look like a Granola note link (https://notes.granola.ai/d/…).', 'bad'); }
-  if (link === ckAsked) return;
+  if (link === ckAsked && !force) return;
   ckAsked = link; hint('Fetching the summary from Granola…', 'busy');
   try {
     const note = await api('/api/checkins', { action: 'granola', link });
     if (($('ckLink') || {}).value?.trim() !== link) return; // the link changed while we waited
-    if (!note.summary) return hint(`Found “${note.title || 'Untitled note'}”, but Granola has no summary for it yet. Write one below.`, 'bad');
+    if (!note.summary) {
+      // Granola writes the summary a little after the call ends: keep asking (every 15 s, for about 2 minutes) instead of giving up
+      ckAsked = '';
+      if (tries >= 8) return hint(`Found “${note.title || 'Untitled note'}”, but Granola has no summary for it yet. Press “Get summary from Granola” again in a bit, or write one below.`, 'bad');
+      hint(`Found “${note.title || 'Untitled note'}”. Granola is still writing its summary, checking again in a few seconds…`, 'busy');
+      return void setTimeout(() => { if (($('ckLink') || {}).value?.trim() === link && !$('ckSum').textContent.trim()) granolaSummary(draft, true, tries + 1); }, 15000);
+    }
     const sum = $('ckSum'), mine = htmlToMd(sum);
     if (mine && mine !== ckFilled.trim() && mine !== note.summary && !confirm('Replace the summary you wrote with the one from Granola?')) return hint(`Kept your summary. Granola note: “${note.title || 'Untitled note'}”.`);
     ckFilled = note.summary; sum.innerHTML = md(note.summary); draft();
