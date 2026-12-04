@@ -387,7 +387,7 @@ const TABS = [
   { id: 'daily', label: 'Daily Tracker', tip: 'One row per person per day with meeting activity, filled automatically (the sheet’s hand-filled daily tab).' },
   { id: 'tracker', label: 'Meeting Tracker', tip: 'Every recorded Granola meeting in the selected dates, with duration, portal mention, a link to the note and a short summary.' },
   { id: 'metrics', label: 'Metrics Summary', tip: 'Every metric in one table: closed deals, meetings, contacts and bookings, close rates, follow-ups and tasks.' },
-  { id: 'pipeline', label: 'Deal Pipeline', tip: 'Deals moving between Sales Pipeline stages in the selected dates, and how many deals are open in each stage right now.' },
+  { id: 'pipeline', label: 'Deal Pipeline', tip: 'Now in = how many deals are in each stage right now (live; a deal is in one stage only, so when it moves one number goes down and the next goes up). Moved into = moves into a stage within the selected dates (history).' },
   { id: 'verify', label: 'Closed Won Check', tip: 'Each Closed Won deal checked for proof of conversation (Granola) and proof of payment (Airtable Follow Up Status = Client).' },
   { id: 'commission', label: 'Commission Calculator', tip: 'Monthly commission per rep from verified wins only, using each rep’s commission rule.' },
   { id: 'feedback', label: 'Feedback', tip: 'Feedback from Yash and Shreyans to a sales person, with a comment thread. Each sales person sees only their own feedback; Yash and Shreyans see all of it.' },
@@ -450,7 +450,7 @@ const HINTS = {
 };
 Object.assign(HINTS, { Emails: 'Works = this person’s e-mails were delivered normally that day; Spam = they landed in spam / were flagged. Not checked = not looked at yet.', 'Phone Calls': 'Works = calls from this person’s number came through normally that day; Spam = they showed as “Spam risk” or were blocked.', Texts: 'Works = texts from this person’s number were delivered normally that day; Spam = they were filtered or flagged.', 'Spam Notes': 'What the check found: which carrier or inbox flagged it, screenshots taken, next steps.', Notes: 'What the check found (hover for the full text).', 'Sales People': 'The sales people in this check-in.', 'Granola Link': 'Opens the check-in’s Granola note.', 'Check-in Summary': 'What was discussed (hover for the full text).' });
 Object.assign(HINTS, { 'Days Unclaimed': 'Days since the Airtable Client Date (the day they paid) with still no Closed Won deal in HubSpot. The longer it is, the more urgent it is to give them a rep.', 'Student Email': 'The student’s e-mail on the Airtable client record.', 'Parent Email': 'The parent’s e-mail on the Airtable client record.', 'Package': 'The research package on the Airtable client record.', 'Counsellor / Direct': 'The counsellor the client came through (Airtable Counselor Source), or Direct when there is none.', 'Airtable': 'Open this client record in Airtable.' });
-const hint = (c) => HINTS[c] || (c.startsWith('Moved to ') ? `Deals that entered the “${c.slice(9)}” stage in the selected dates (a new deal counts as entering its first stage).` : c.startsWith('Open now: ') ? `Deals currently sitting in the “${c.slice(10)}” stage, whatever the dates.` : '');
+const hint = (c) => HINTS[c] || (c.startsWith('Moved into ') ? `Moves into the “${c.slice(11)}” stage within the selected dates. History, so a deal that passed through several stages is counted in each (a new deal counts as entering its first stage).` : c.startsWith('Now in ') ? `Deals sitting in the “${c.slice(7)}” stage right now, whatever the dates. Each deal is in one stage only; when it moves, this goes down by 1 and the next stage goes up by 1.` : '');
 const KPI_TIPS = {
   'Closed Won': 'Deals in the Sales Pipeline’s Closed Won stage, dated in the selected dates by their Airtable Client Date (the day the client was confirmed).\nA deal with no Airtable client record is dated by its HubSpot close date, in the deal owner’s time zone.\nThis matches Closed Won Check, so both tabs count a deal on the same day. It is still HubSpot’s list of won deals: a win still needs proof of call and payment (see Closed Won Check) before it earns commission.',
   'Meetings Taken': 'Discovery calls that actually happened in the selected dates.\nA meeting counts if it was recorded on Granola, or if the post-call sequence was sent through HubSpot within 7 days of it.\nCancelled, rescheduled and future meetings, interviews and internal calls are left out.\nSmall text: how many of them were recorded on Granola.',
@@ -772,7 +772,7 @@ function cell(col, v, r = {}) {
     return `<td class="l"><span class="pill ${STATUS(v)}">${esc(v)}</span></td>`;
   }
   if (col === 'HubSpot' || col === 'Proof' || col === 'Possible Call' || col === 'Airtable') return `<td class="l">${v ? `<a class="open" href="${esc(v)}" target="_blank" rel="noopener">Open ↗</a>` : '<span class="dim">—</span>'}</td>`;
-  if ((col.startsWith('Moved to ') || col.startsWith('Open now: ')) && typeof v === 'number' && v > 0 && ((S.D.pipeLists || {})[col + '|' + r['Team Member']] || []).length) return `<td><button class="mini eye ok" data-pipe="${esc(col + '|' + r['Team Member'])}" aria-label="View the ${v} deals">${EYE}${v}</button></td>`;
+  if ((col.startsWith('Moved into ') || col.startsWith('Now in ')) && typeof v === 'number' && v > 0 && ((S.D.pipeLists || {})[col + '|' + r['Team Member']] || []).length) return `<td><button class="mini eye ok" data-pipe="${esc(col + '|' + r['Team Member'])}" aria-label="View the ${v} deals">${EYE}${v}</button></td>`;
   if (col === 'Discrepancy') {
     const ds = (S.D.disputesRaw || []).filter((d) => d.dealId === v), open = ds.find((d) => d.status === 'open'), acc = ds.find((d) => d.status === 'accepted');
     if (open) return `<td class="l"><button class="mini" data-thread="${esc(open.id)}">Open · ${open.comments ? open.comments.length : 0} 💬</button></td>`;
@@ -1372,7 +1372,7 @@ const daysBetween = (a, b) => Math.max(0, Math.floor((b - a) / 864e5));
 function pipeDlg(key) {
   const i = key.lastIndexOf('|'), col = key.slice(0, i), who = key.slice(i + 1);
   const ids = (S.D.pipeLists || {})[key] || [], list = ids.map((id) => (S.D.pipeDeals || {})[id]).filter(Boolean);
-  const [a, b] = S.D.range || [], moved = col.startsWith('Moved to '), n = `${list.length} ${list.length === 1 ? 'deal' : 'deals'}`;
+  const [a, b] = S.D.range || [], moved = col.startsWith('Moved into '), n = `${list.length} ${list.length === 1 ? 'deal' : 'deals'}`;
   const d = $('dlg'); d.classList.add('wide');
   d.innerHTML = `<div class="body"><h3>${esc(col)} · ${esc(who)}</h3><p class="sub">${moved ? `${n} that moved into this stage between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}.` : `${n} in this stage right now.`} Click a deal to see its details.</p>
     ${list.map((w) => `<div class="uv click" role="button" tabindex="0" data-deal="${esc(w.id)}" data-back="${esc(key)}"><div class="top"><b>${esc(w.name || '(no name)')}</b><span class="pill">${esc(w.stage)}</span><span class="dim">${esc(w.rep)} · ${esc(w.country || 'Unknown')}</span></div></div>`).join('')}

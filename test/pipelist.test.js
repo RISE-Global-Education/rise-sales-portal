@@ -19,10 +19,10 @@ const view = () => compute(data(), '2026-11-01', '2026-11-30', '2026-11-30', '',
 
 test('each pipeline count has its deal list, with name, stage and history', () => {
   const v = view();
-  assert.deepEqual(v.pipeLists['Moved to Application Filled|Muskaan Mir'], ['D1']);
-  assert.deepEqual(v.pipeLists['Open now: Application Sent|Arth Agarwal'], ['D2']);
-  assert.deepEqual(v.pipeLists['Moved to Application Sent|Team'].sort(), ['D1', 'D2']);
-  assert.equal(v.pipeLists['Open now: Application Sent|Muskaan Mir'], undefined); // a 0 has no list
+  assert.deepEqual(v.pipeLists['Moved into Application Filled|Muskaan Mir'], ['D1']);
+  assert.deepEqual(v.pipeLists['Now in Application Sent|Arth Agarwal'], ['D2']);
+  assert.deepEqual(v.pipeLists['Moved into Application Sent|Team'].sort(), ['D1', 'D2']);
+  assert.equal(v.pipeLists['Now in Application Sent|Muskaan Mir'], undefined); // a 0 has no list
   const d = v.pipeDeals.D1;
   assert.equal(d.name, 'Anna'); assert.equal(d.stage, 'Application Filled');
   assert.deepEqual(d.history.map((h) => h.stage), ['Application Sent', 'Application Filled']);
@@ -35,4 +35,20 @@ test('a rep sees only their own deals behind the numbers; the heads see all', ()
   assert.deepEqual(Object.keys(m.pipeDeals), ['D1']);
   assert.ok(Object.keys(m.pipeLists).every((k) => k.endsWith('|Muskaan Mir')));
   assert.deepEqual(Object.keys(scopeDeals({ email: 'arth@riseresearch.com', name: 'Arth Agarwal' }, v).pipeDeals).sort(), ['D1', 'D2']);
+});
+
+test('"Now in" lists: every open deal is in exactly one stage; a move is -1 in the old stage and +1 in the new one', () => {
+  const stages = [{ id: 's1', label: 'Application Sent' }, { id: 's2', label: 'Application Filled' }];
+  const run = (stageOfD1) => compute(build({
+    owners: OWNERS, postCallEmails: [], leads: [], meetings: [], meetingContacts: {}, deals: [], tasks: [], contactEmails: {}, clients: [], stages,
+    dealMoves: [mv('D1', 2, 's1', '2026-11-10'), mv('D2', 2, 's1', '2026-11-11')],
+    openDeals: [{ id: 'D1', owner: 2, stage: stageOfD1, country: 'India' }, { id: 'D2', owner: 2, stage: 's1', country: 'India' }],
+  }, []), '2026-11-01', '2026-11-30', '2026-11-30', '', { overdue: {}, disputes: [] });
+  const team = (v) => v.pipeline.find((r) => r['Team Member'] === 'Team');
+  const before = run('s1'), after = run('s2');
+  assert.deepEqual([team(before)['Now in Application Sent'], team(before)['Now in Application Filled']], [2, 0]);
+  assert.deepEqual([team(after)['Now in Application Sent'], team(after)['Now in Application Filled']], [1, 1]);
+  const ids = Object.entries(after.pipeLists).filter(([k]) => k.startsWith('Now in ') && k.endsWith('|Team')).flatMap(([, v]) => v);
+  assert.equal(ids.length, new Set(ids).size); // no deal is listed twice
+  assert.equal(Object.keys(team(after)).findIndex((k) => k.startsWith('Now in ')), 1); // the live counts come first
 });
