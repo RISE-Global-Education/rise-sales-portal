@@ -36,3 +36,15 @@ test('a rep sees only their own deals behind the numbers; the heads see all', ()
   assert.ok(Object.keys(m.pipeLists).every((k) => k.endsWith('|Muskaan Mir')));
   assert.deepEqual(Object.keys(scopeDeals({ email: 'arth@riseresearch.com', name: 'Arth Agarwal' }, v).pipeDeals).sort(), ['D1', 'D2']);
 });
+
+test('dashboard Closed Won: the deals closed in the dates are listed per person and for the team', () => {
+  const d = data();
+  d.stages.push({ id: 's9', label: 'Closed Won' });
+  d.deals = [{ id: 'D1', name: 'Anna', owner: 'x', rep: 'Muskaan Mir', country: 'India', closedDate: '2026-11-15' }, { id: 'D3', name: 'Cy', owner: 'x', rep: 'Arth Agarwal', country: 'India', closedDate: '2026-10-01' }];
+  const v = compute(d, '2026-11-01', '2026-11-30', '2026-11-30', '', { overdue: {}, disputes: [] });
+  assert.deepEqual(v.pipeLists['Closed Won|Team'], ['D1']); // D3 closed outside the dates
+  assert.deepEqual(v.pipeLists['Closed Won|Muskaan Mir'], ['D1']);
+  assert.equal(v.pipeLists['Closed Won|Arth Agarwal'], undefined);
+  assert.equal(v.pipeDeals.D1.name, 'Anna');
+  assert.equal(scopeDeals({ email: 'muskaan@riseresearch.com', name: 'Muskaan Mir' }, v).pipeLists['Closed Won|Team'], undefined); // reps get no team list
+});

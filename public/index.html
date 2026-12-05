@@ -1214,7 +1214,7 @@ function dashboard() {
 
   // 1. headline: the three numbers that matter most
   const hero = `<div class="hero">
-    <div>${lbl('Closed Won', KPI_TIPS['Closed Won'])}<div class="hv">${n('Closed Won')}</div><div class="hs">deals closed in these dates</div></div>
+    <div>${lbl('Closed Won', KPI_TIPS['Closed Won'])}<div class="hv">${n('Closed Won')}${((S.D.pipeLists || {})['Closed Won|Team'] || []).length ? ` <button class="mini eye ok" data-pipe="Closed Won|Team" aria-label="View the closed won deals">${EYE}View</button>` : ''}</div><div class="hs">deals closed in these dates</div></div>
     <div>${lbl('Meetings Taken', KPI_TIPS['Meetings Taken'])}<div class="hv">${n('Meetings Taken')}</div><div class="hs">${(m['Post-Call Sent'] + m['Post-Call Pending']).toLocaleString()} recorded on Granola</div></div>
     <div>${lbl('Close Rate', KPI_TIPS['Close Rate'])}<div class="hv">${n('Close Rate (of meetings)')}</div><div class="hs">of meetings · ${n('Close Rate (of contacts)')} of new contacts</div></div>
   </div>`;
@@ -1372,9 +1372,9 @@ const daysBetween = (a, b) => Math.max(0, Math.floor((b - a) / 864e5));
 function pipeDlg(key) {
   const i = key.lastIndexOf('|'), col = key.slice(0, i), who = key.slice(i + 1);
   const ids = (S.D.pipeLists || {})[key] || [], list = ids.map((id) => (S.D.pipeDeals || {})[id]).filter(Boolean);
-  const [a, b] = S.D.range || [], moved = col.startsWith('Moved to '), n = `${list.length} ${list.length === 1 ? 'deal' : 'deals'}`;
+  const [a, b] = S.D.range || [], moved = col.startsWith('Moved to '), won = col === 'Closed Won', n = `${list.length} ${list.length === 1 ? 'deal' : 'deals'}`;
   const d = $('dlg'); d.classList.add('wide');
-  d.innerHTML = `<div class="body"><h3>${esc(col)} · ${esc(who)}</h3><p class="sub">${moved ? `${n} that moved into this stage between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}.` : `${n} in this stage right now.`} Click a deal to see its details.</p>
+  d.innerHTML = `<div class="body"><h3>${esc(col)} · ${esc(who)}</h3><p class="sub">${won ? `${n} closed between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}.` : moved ? `${n} that moved into this stage between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}.` : `${n} in this stage right now.`} Click a deal to see its details.</p>
     ${list.map((w) => `<div class="uv click" role="button" tabindex="0" data-deal="${esc(w.id)}" data-back="${esc(key)}"><div class="top"><b>${esc(w.name || '(no name)')}</b><span class="pill">${esc(w.stage)}</span><span class="dim">${esc(w.rep)} · ${esc(w.country || 'Unknown')}</span></div></div>`).join('')}
     <div class="row"><button type="button" id="dClose">Close</button></div></div>`;
   $('dClose').onclick = () => d.close();
