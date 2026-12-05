@@ -1215,7 +1215,7 @@ function dashboard() {
   // 1. headline: the three numbers that matter most
   const hero = `<div class="hero">
     <div><div class="hl">Closed Won${ic(KPI_TIPS['Closed Won'])}${((S.D.pipeLists || {})['Closed Won|Team'] || []).length ? `<button class="mini eye ok" style="margin-left:auto;text-transform:none;letter-spacing:0" data-pipe="Closed Won|Team" aria-label="View the closed won deals">${EYE}View</button>` : ''}</div><div class="hv">${n('Closed Won')}</div><div class="hs">deals closed in these dates</div></div>
-    <div>${lbl('Meetings Taken', KPI_TIPS['Meetings Taken'])}<div class="hv">${n('Meetings Taken')}</div><div class="hs">${(m['Post-Call Sent'] + m['Post-Call Pending']).toLocaleString()} recorded on Granola</div></div>
+    <div><div class="hl">Meetings Taken${ic(KPI_TIPS['Meetings Taken'])}${((S.D.meetLists || {}).Team || []).length ? `<button class="mini eye ok" style="margin-left:auto;text-transform:none;letter-spacing:0" data-meet="Team" aria-label="View the meetings taken">${EYE}View</button>` : ''}</div><div class="hv">${n('Meetings Taken')}</div><div class="hs">${(m['Post-Call Sent'] + m['Post-Call Pending']).toLocaleString()} recorded on Granola</div></div>
     <div>${lbl('Close Rate', KPI_TIPS['Close Rate'])}<div class="hv">${n('Close Rate (of meetings)')}</div><div class="hs">of meetings · ${n('Close Rate (of contacts)')} of new contacts</div></div>
   </div>`;
 
@@ -1380,6 +1380,16 @@ function pipeDlg(key) {
   $('dClose').onclick = () => d.close();
   if (!d.open) d.showModal();
 }
+// Dashboard: the meetings behind "Meetings Taken" (key = Team Member or 'Team')
+function meetDlg(who) {
+  const list = (S.D.meetLists || {})[who] || [], [a, b] = S.D.range || [], n = `${list.length} ${list.length === 1 ? 'meeting' : 'meetings'}`;
+  const d = $('dlg'); d.classList.add('wide');
+  d.innerHTML = `<div class="body"><h3>Meetings taken · ${esc(who)}</h3><p class="sub">${n} between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}, recorded on Granola or with the post-call sequence sent.</p>
+    ${list.map((m) => `<div class="uv"><div class="top"><b>${esc(m.title)}</b>${m.granola ? '<span class="pill good">On Granola</span>' : ''}${m.postCall ? '<span class="pill good">Post-call sent</span>' : ''}<span class="dim">${esc(fmtShort(m.date))} · ${esc(m.rep)} · ${esc(m.country)}${m.min != null ? ' · ' + esc(m.min) + ' min' : ''}</span></div></div>`).join('')}
+    <div class="row"><button type="button" id="dClose">Close</button></div></div>`;
+  $('dClose').onclick = () => d.close();
+  if (!d.open) d.showModal();
+}
 function dealDlg(id, back) {
   const w = (S.D.pipeDeals || {})[id]; if (!w) return;
   const h = w.history || [], last = h.length ? h[h.length - 1] : null, closed = /closed/i.test(w.stage);
@@ -1424,8 +1434,9 @@ $('dlg').addEventListener('click', (e) => {
 $('dlg').addEventListener('keydown', (e) => { const dl = e.key === 'Enter' && e.target.closest('[data-deal]'); if (dl) dealDlg(dl.dataset.deal, dl.dataset.back); });
 $('view').addEventListener('keydown', (e) => { const t = e.key === 'Enter' && e.target.closest('[role=button][data-thread]'); if (t) threadDlg(t.dataset.thread); });
 $('view').addEventListener('click', (e) => {
-  const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]'), pp = e.target.closest('[data-pipe]');
+  const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]'), pp = e.target.closest('[data-pipe]'), mt = e.target.closest('[data-meet]');
   if (pp) pipeDlg(pp.dataset.pipe);
+  if (mt) meetDlg(mt.dataset.meet);
   if (t) threadDlg(t.dataset.thread);
   if (r) raiseDlg(dealRow(r.dataset.raise));
   if (u) winsDlg(u.dataset.unv, false);

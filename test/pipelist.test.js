@@ -48,3 +48,17 @@ test('dashboard Closed Won: the deals closed in the dates are listed per person 
   assert.equal(v.pipeDeals.D1.name, 'Anna');
   assert.equal(scopeDeals({ email: 'muskaan@riseresearch.com', name: 'Muskaan Mir' }, v).pipeLists['Closed Won|Team'], undefined); // reps get no team list
 });
+
+test('dashboard Meetings Taken: the list matches the number, and a rep gets only their own', () => {
+  const d = data();
+  d.meetings = [
+    { id: 'm1', date: '2026-11-05', rep: 'Muskaan Mir', country: 'India', title: 'Anna intro', granola: true, durationMin: 25, postCallSent: true },
+    { id: 'm2', date: '2026-11-06', rep: 'Arth Agarwal', country: 'India', title: 'Ben intro', granola: false, postCallSent: true },
+    { id: 'm3', date: '2026-11-07', rep: 'Arth Agarwal', country: 'India', title: 'No show', granola: false, postCallSent: false },
+    { id: 'm4', date: '2026-10-07', rep: 'Arth Agarwal', country: 'India', title: 'Old', granola: true, postCallSent: false },
+  ];
+  const v = compute(d, '2026-11-01', '2026-11-30', '2026-11-30', '', { overdue: {}, disputes: [] });
+  assert.equal(v.meetLists.Team.length, v.metrics.find((m) => m['Team Member'] === 'Team')['Meetings Taken']);
+  assert.deepEqual(v.meetLists.Team.map((m) => m.title), ['Ben intro', 'Anna intro']);
+  assert.deepEqual(Object.keys(scopeDeals({ email: 'muskaan@riseresearch.com', name: 'Muskaan Mir' }, v).meetLists), ['Muskaan Mir']);
+});
