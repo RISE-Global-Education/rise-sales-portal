@@ -262,7 +262,9 @@
   .mini.eye.ok { border-color:var(--good); color:var(--good); background:var(--good-bg) } .mini.eye.ok:hover { background:var(--good); border-color:var(--good); color:#fff }
   .uv .pays { font-weight:600; color:var(--good) }
   dialog.dlg.wide { width:min(760px,94vw) } dialog.dlg.xwide { width:min(1040px,96vw) }
-  .mtab th, .mtab td { text-align:left; padding:11px 14px } .mtab td:first-child, .mtab th:first-child { position:static; background:transparent; white-space:normal; min-width:220px; color:var(--ink) } .mtab th, .mtab th:first-child { position:sticky; top:0; left:auto; z-index:2; background:var(--surface2); color:var(--mute); cursor:default } .mtw { overflow:auto; max-height:58vh; border:1px solid var(--line); border-radius:12px } .mtab tbody tr { cursor:pointer } .mtab tbody tr:hover td, .mtab tbody tr:focus td { background:var(--surface2) } .mtab .pill { margin-right:6px } .dlg .body { display:flex; flex-direction:column; gap:12px; padding:20px 22px; max-height:80vh; overflow:auto }
+  .mtab th, .mtab td { text-align:left; padding:11px 14px } .mtab td:first-child, .mtab th:first-child { position:static; background:transparent; white-space:normal; min-width:220px; color:var(--ink) } .mtab th, .mtab th:first-child { position:sticky; top:0; left:auto; z-index:2; background:var(--surface2); color:var(--mute); cursor:default } .mtw { overflow:auto; max-height:calc(80vh - 210px); min-height:120px; border:1px solid var(--line); border-radius:12px; scrollbar-width:thin; scrollbar-color:var(--line) transparent }
+  .mtw::-webkit-scrollbar, .dlg .body::-webkit-scrollbar { width:10px; height:10px } .mtw::-webkit-scrollbar-track, .dlg .body::-webkit-scrollbar-track { background:transparent; margin:10px 0 } .mtw::-webkit-scrollbar-thumb, .dlg .body::-webkit-scrollbar-thumb { background:var(--line); border-radius:999px; border:3px solid var(--surface) } .mtw::-webkit-scrollbar-thumb:hover, .dlg .body::-webkit-scrollbar-thumb:hover { background:var(--mute) }
+  .dtab { width:100%; border:1px solid var(--line); border-radius:12px; overflow:hidden } .dtab th, .dtab td { text-align:left; white-space:normal; padding:11px 14px; border-bottom:1px solid var(--line2); vertical-align:top } .dtab tr:last-child th, .dtab tr:last-child td { border-bottom:0 } .dtab th { position:static; width:190px; background:var(--surface2); color:var(--mute); font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; cursor:default } .dtab td, .dtab td:first-child { position:static; background:transparent; font-weight:400; color:var(--ink) } .dtab .pill { margin-right:6px } .dtab .sum { line-height:1.55; color:var(--ink2) } .dtab a.open { margin-right:14px } .mtab tbody tr { cursor:pointer } .mtab tbody tr:hover td, .mtab tbody tr:focus td { background:var(--surface2) } .mtab .pill { margin-right:6px } .dlg .body { display:flex; flex-direction:column; gap:12px; padding:20px 22px; max-height:80vh; overflow:auto }
   .uv { border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:6px }
   .uv .top { display:flex; align-items:center; gap:10px; flex-wrap:wrap } .uv .top b { font-size:15px } .uv .top .dim { font-size:12.5px }
   .uv.click { cursor:pointer; transition:border-color .12s, box-shadow .12s } .uv.click:hover { border-color:var(--accent,#4b6bfb); box-shadow:0 2px 10px rgba(0,0,0,.06) }
@@ -1395,15 +1397,26 @@ function meetDlg(who) {
 // one meeting's detail (from the Meetings Taken list)
 function meetDetailDlg(key) {
   const i = key.lastIndexOf('|'), who = key.slice(0, i), m = ((S.D.meetLists || {})[who] || [])[+key.slice(i + 1)]; if (!m) return;
-  const nt = m.note || {}, len = m.min != null ? `${m.min} min${nt.scheduledMin != null ? ` (scheduled ${nt.scheduledMin} min)` : ''}` : '—';
+  const nt = m.note || {};
   const d = $('dlg'); d.classList.remove('xwide'); d.classList.add('wide');
+  const yn = (v, yes, no) => `<span class="pill ${v ? 'good' : ''}">${v ? yes : no}</span>`;
+  const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
   d.innerHTML = `<div class="body"><h3>${esc(m.title)}</h3>
-    <p class="sub">${m.granola ? '<span class="pill good">On Granola</span> ' : ''}${m.postCall ? '<span class="pill good">Post-call sent</span> ' : ''}${m.granola ? `<span class="pill ${m.portal ? 'good' : ''}">Portal ${m.portal ? 'mentioned' : 'not mentioned'}</span> ` : ''}${m.min != null ? `<span class="pill ${m.min >= 20 ? 'good' : 'warn'}">${m.min >= 20 ? '20+ min' : 'Under 20 min'}</span>` : ''}</p>
-    <div class="uv"><div class="det">When: <b>${esc(m.startMs ? fmtDT(m.startMs) : fmtShort(m.date))}</b> · Rep: <b>${esc(m.rep)}</b> · Country: <b>${esc(ctry(m.country))}</b>${m.source ? ` · Source: <b>${esc(m.source)}</b>` : ''}</div>
-      <div class="det">Call length: <b>${esc(len)}</b></div>
-      ${nt.attendees ? `<div class="det">Attendees: <b>${esc(nt.attendees)}</b></div>` : ''}
-      ${nt.summary ? `<div class="det"><b>Summary</b></div><div class="det">${esc(nt.summary)}</div>` : m.granola ? '<div class="det dim">No summary saved for this call.</div>' : '<div class="det dim">Not recorded on Granola, counted because the post-call sequence was sent.</div>'}
-      <div class="acts">${nt.link ? `<a class="open" href="${esc(nt.link)}" target="_blank" rel="noopener">Open in Granola ↗</a>` : ''}${m.link ? `<a class="open" href="${esc(m.link)}" target="_blank" rel="noopener">Open in HubSpot ↗</a>` : ''}</div></div>
+    <p class="sub">Meeting details · ${esc(m.startMs ? fmtDT(m.startMs) : fmtShort(m.date))}</p>
+    <table class="dtab"><tbody>
+      ${row('Date and time', esc(m.startMs ? fmtDT(m.startMs) : fmtShort(m.date)))}
+      ${row('Sales rep', esc(m.rep))}
+      ${row('Country', esc(ctry(m.country)))}
+      ${row('Lead source', m.source ? esc(m.source) : '—')}
+      ${row('Recorded on Granola', yn(m.granola, 'Yes', 'No'))}
+      ${row('Post-call sequence', yn(m.postCall, 'Sent', 'Not sent'))}
+      ${row('Call length', m.min != null ? `${esc(m.min)} min ${m.min >= 20 ? '<span class="pill good">20+ min</span>' : '<span class="pill warn">Under 20 min</span>'}` : '—')}
+      ${row('Scheduled length', nt.scheduledMin != null ? esc(nt.scheduledMin) + ' min' : '—')}
+      ${row('Portal mentioned', m.granola ? yn(m.portal, 'Yes', 'No') : '—')}
+      ${row('Attendees', nt.attendees ? esc(nt.attendees) : '—')}
+      ${row('Summary', nt.summary ? `<div class="sum">${esc(nt.summary)}</div>` : `<span class="dim">${m.granola ? 'No summary saved for this call.' : 'Not recorded on Granola, counted because the post-call sequence was sent.'}</span>`)}
+      ${row('Links', `${nt.link ? `<a class="open" href="${esc(nt.link)}" target="_blank" rel="noopener">Open in Granola ↗</a>` : ''}${m.link ? `<a class="open" href="${esc(m.link)}" target="_blank" rel="noopener">Open in HubSpot ↗</a>` : ''}` || '—')}
+    </tbody></table>
     <div class="row"><button type="button" class="mini" id="dBack">← Back to the list</button><button type="button" id="dClose">Close</button></div></div>`;
   $('dClose').onclick = () => d.close();
   $('dBack').onclick = () => meetDlg(who);
