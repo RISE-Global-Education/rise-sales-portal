@@ -1367,6 +1367,7 @@ function threadDlg(id, editing = null) {
 const dealRow = (id) => (S.D.verify || []).concat(...Object.values(S.D.unverified || {})).find((w) => w.Discrepancy === id);
 // the deals behind a commission row's "Verified Wins" (ok = true) or "Unverified Wins" count
 // Deal Pipeline: the deals behind a count (key = '<column>|<Team Member>'), then one deal's detail with its stage history
+const ctry = (c) => (!c || c === 'Unknown' ? 'Country missing' : c); // shown in the deal and meeting popups
 const fmtDT = (ms) => (ms ? new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
 const daysBetween = (a, b) => Math.max(0, Math.floor((b - a) / 864e5));
 function pipeDlg(key) {
@@ -1375,7 +1376,7 @@ function pipeDlg(key) {
   const [a, b] = S.D.range || [], moved = col.startsWith('Moved to '), won = col === 'Closed Won', n = `${list.length} ${list.length === 1 ? 'deal' : 'deals'}`;
   const d = $('dlg'); d.classList.add('wide');
   d.innerHTML = `<div class="body"><h3>${esc(col)} · ${esc(who)}</h3><p class="sub">${won ? `${n} closed between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}.` : moved ? `${n} that moved into this stage between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}.` : `${n} in this stage right now.`} Click a deal to see its details.</p>
-    ${list.map((w) => `<div class="uv click" role="button" tabindex="0" data-deal="${esc(w.id)}" data-back="${esc(key)}"><div class="top"><b>${esc(w.name || '(no name)')}</b><span class="pill">${esc(w.stage)}</span><span class="dim">${esc(w.rep)} · ${esc(w.country || 'Unknown')}</span></div></div>`).join('')}
+    ${list.map((w) => `<div class="uv click" role="button" tabindex="0" data-deal="${esc(w.id)}" data-back="${esc(key)}"><div class="top"><b>${esc(w.name || '(no name)')}</b><span class="pill">${esc(w.stage)}</span><span class="dim">${esc(w.rep)} · ${esc(ctry(w.country))}</span></div></div>`).join('')}
     <div class="row"><button type="button" id="dClose">Close</button></div></div>`;
   $('dClose').onclick = () => d.close();
   if (!d.open) d.showModal();
@@ -1385,7 +1386,7 @@ function meetDlg(who) {
   const list = (S.D.meetLists || {})[who] || [], [a, b] = S.D.range || [], n = `${list.length} ${list.length === 1 ? 'meeting' : 'meetings'}`;
   const d = $('dlg'); d.classList.add('wide');
   d.innerHTML = `<div class="body"><h3>Meetings taken · ${esc(who)}</h3><p class="sub">${n} between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}, recorded on Granola or with the post-call sequence sent. Click a meeting to see its details.</p>
-    ${list.map((m, i) => `<div class="uv click" role="button" tabindex="0" data-meetd="${esc(who + '|' + i)}"><div class="top"><b>${esc(m.title)}</b>${m.granola ? '<span class="pill good">On Granola</span>' : ''}${m.postCall ? '<span class="pill good">Post-call sent</span>' : ''}<span class="dim">${esc(fmtShort(m.date))} · ${esc(m.rep)} · ${esc(m.country)}${m.min != null ? ' · ' + esc(m.min) + ' min' : ''}</span></div></div>`).join('')}
+    ${list.map((m, i) => `<div class="uv click" role="button" tabindex="0" data-meetd="${esc(who + '|' + i)}"><div class="top"><b>${esc(m.title)}</b>${m.granola ? '<span class="pill good">On Granola</span>' : ''}${m.postCall ? '<span class="pill good">Post-call sent</span>' : ''}<span class="dim">${esc(fmtShort(m.date))} · ${esc(m.rep)} · ${esc(ctry(m.country))}${m.min != null ? ' · ' + esc(m.min) + ' min' : ''}</span></div></div>`).join('')}
     <div class="row"><button type="button" id="dClose">Close</button></div></div>`;
   $('dClose').onclick = () => d.close();
   if (!d.open) d.showModal();
@@ -1397,7 +1398,7 @@ function meetDetailDlg(key) {
   const d = $('dlg'); d.classList.add('wide');
   d.innerHTML = `<div class="body"><h3>${esc(m.title)}</h3>
     <p class="sub">${m.granola ? '<span class="pill good">On Granola</span> ' : ''}${m.postCall ? '<span class="pill good">Post-call sent</span> ' : ''}${m.granola ? `<span class="pill ${m.portal ? 'good' : ''}">Portal ${m.portal ? 'mentioned' : 'not mentioned'}</span> ` : ''}${m.min != null ? `<span class="pill ${m.min >= 20 ? 'good' : 'warn'}">${m.min >= 20 ? '20+ min' : 'Under 20 min'}</span>` : ''}</p>
-    <div class="uv"><div class="det">When: <b>${esc(m.startMs ? fmtDT(m.startMs) : fmtShort(m.date))}</b> · Rep: <b>${esc(m.rep)}</b> · Country: <b>${esc(m.country)}</b>${m.source ? ` · Source: <b>${esc(m.source)}</b>` : ''}</div>
+    <div class="uv"><div class="det">When: <b>${esc(m.startMs ? fmtDT(m.startMs) : fmtShort(m.date))}</b> · Rep: <b>${esc(m.rep)}</b> · Country: <b>${esc(ctry(m.country))}</b>${m.source ? ` · Source: <b>${esc(m.source)}</b>` : ''}</div>
       <div class="det">Call length: <b>${esc(len)}</b></div>
       ${nt.attendees ? `<div class="det">Attendees: <b>${esc(nt.attendees)}</b></div>` : ''}
       ${nt.summary ? `<div class="det"><b>Summary</b></div><div class="det">${esc(nt.summary)}</div>` : m.granola ? '<div class="det dim">No summary saved for this call.</div>' : '<div class="det dim">Not recorded on Granola, counted because the post-call sequence was sent.</div>'}
@@ -1413,7 +1414,7 @@ function dealDlg(id, back) {
   const proof = (S.D.verify || []).find((x) => x.Discrepancy === id);
   const d = $('dlg'); d.classList.add('wide');
   d.innerHTML = `<div class="body"><h3>${esc(w.name || '(no name)')}</h3>
-    <p class="sub"><span class="pill ${closed ? 'good' : ''}">${esc(w.stage)}</span> · ${esc(w.rep)} · ${esc(w.country || 'Unknown')}</p>
+    <p class="sub"><span class="pill ${closed ? 'good' : ''}">${esc(w.stage)}</span> · ${esc(w.rep)} · ${esc(ctry(w.country))}</p>
     <div class="uv"><div class="det">Created: <b>${esc(fmtDT(w.created))}</b>${last ? ` · In <b>${esc(w.stage)}</b> since <b>${esc(fmtDT(last.ts))}</b>${closed ? '' : ` (${daysBetween(last.ts, Date.now())} days)`}` : ''}</div>
       ${proof ? `<div class="det">Commission check: <b>${esc(proof.Status)}</b> · Call proof: <b>${proof['Call Proof']}</b> · Payment proof: <b>${proof['Payment Proof']}</b></div>` : ''}
       <div class="det"><b>Stage history</b></div>
