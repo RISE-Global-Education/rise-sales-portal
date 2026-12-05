@@ -261,7 +261,8 @@
   .mini.eye { display:inline-flex; align-items:center; gap:6px; border-color:var(--warn); color:var(--warn); background:var(--warn-bg) } .mini.eye:hover { background:var(--warn); border-color:var(--warn); color:#fff } .mini.eye svg { width:14px; height:14px }
   .mini.eye.ok { border-color:var(--good); color:var(--good); background:var(--good-bg) } .mini.eye.ok:hover { background:var(--good); border-color:var(--good); color:#fff }
   .uv .pays { font-weight:600; color:var(--good) }
-  dialog.dlg.wide { width:min(760px,94vw) } .dlg .body { display:flex; flex-direction:column; gap:12px; padding:20px 22px; max-height:80vh; overflow:auto }
+  dialog.dlg.wide { width:min(760px,94vw) } dialog.dlg.xwide { width:min(1040px,96vw) }
+  .mtab th, .mtab td { text-align:left; padding:11px 14px } .mtab td:first-child, .mtab th:first-child { position:static; background:transparent; white-space:normal; min-width:220px; color:var(--ink) } .mtab th { background:var(--surface2); cursor:default } .mtab tbody tr { cursor:pointer } .mtab tbody tr:hover td, .mtab tbody tr:focus td { background:var(--surface2) } .mtab .pill { margin-right:6px } .dlg .body { display:flex; flex-direction:column; gap:12px; padding:20px 22px; max-height:80vh; overflow:auto }
   .uv { border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:6px }
   .uv .top { display:flex; align-items:center; gap:10px; flex-wrap:wrap } .uv .top b { font-size:15px } .uv .top .dim { font-size:12.5px }
   .uv.click { cursor:pointer; transition:border-color .12s, box-shadow .12s } .uv.click:hover { border-color:var(--accent,#4b6bfb); box-shadow:0 2px 10px rgba(0,0,0,.06) }
@@ -1384,9 +1385,9 @@ function pipeDlg(key) {
 // Dashboard: the meetings behind "Meetings Taken" (key = Team Member or 'Team')
 function meetDlg(who) {
   const list = (S.D.meetLists || {})[who] || [], [a, b] = S.D.range || [], n = `${list.length} ${list.length === 1 ? 'meeting' : 'meetings'}`;
-  const d = $('dlg'); d.classList.add('wide');
+  const d = $('dlg'); d.classList.add('wide', 'xwide');
   d.innerHTML = `<div class="body"><h3>Meetings taken · ${esc(who)}</h3><p class="sub">${n} between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}, recorded on Granola or with the post-call sequence sent. Click a meeting to see its details.</p>
-    ${list.map((m, i) => `<div class="uv click" role="button" tabindex="0" data-meetd="${esc(who + '|' + i)}"><div class="top"><b>${esc(m.title)}</b>${m.granola ? '<span class="pill good">On Granola</span>' : ''}${m.postCall ? '<span class="pill good">Post-call sent</span>' : ''}<span class="dim">${esc(fmtShort(m.date))} · ${esc(m.rep)} · ${esc(ctry(m.country))}${m.min != null ? ' · ' + esc(m.min) + ' min' : ''}</span></div></div>`).join('')}
+    <div class="scroller"><table class="mtab"><thead><tr><th>Meeting</th><th>Date</th><th>Rep</th><th>Country</th><th>Length</th><th>Status</th></tr></thead><tbody>${list.map((m, i) => `<tr role="button" tabindex="0" data-meetd="${esc(who + '|' + i)}"><td>${esc(m.title)}</td><td>${esc(fmtShort(m.date))}</td><td>${esc(m.rep)}</td><td>${esc(ctry(m.country))}</td><td>${m.min != null ? esc(m.min) + ' min' : '—'}</td><td>${m.granola ? '<span class="pill good">On Granola</span>' : ''}${m.postCall ? '<span class="pill good">Post-call sent</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
     <div class="row"><button type="button" id="dClose">Close</button></div></div>`;
   $('dClose').onclick = () => d.close();
   if (!d.open) d.showModal();
@@ -1395,7 +1396,7 @@ function meetDlg(who) {
 function meetDetailDlg(key) {
   const i = key.lastIndexOf('|'), who = key.slice(0, i), m = ((S.D.meetLists || {})[who] || [])[+key.slice(i + 1)]; if (!m) return;
   const nt = m.note || {}, len = m.min != null ? `${m.min} min${nt.scheduledMin != null ? ` (scheduled ${nt.scheduledMin} min)` : ''}` : '—';
-  const d = $('dlg'); d.classList.add('wide');
+  const d = $('dlg'); d.classList.remove('xwide'); d.classList.add('wide');
   d.innerHTML = `<div class="body"><h3>${esc(m.title)}</h3>
     <p class="sub">${m.granola ? '<span class="pill good">On Granola</span> ' : ''}${m.postCall ? '<span class="pill good">Post-call sent</span> ' : ''}${m.granola ? `<span class="pill ${m.portal ? 'good' : ''}">Portal ${m.portal ? 'mentioned' : 'not mentioned'}</span> ` : ''}${m.min != null ? `<span class="pill ${m.min >= 20 ? 'good' : 'warn'}">${m.min >= 20 ? '20+ min' : 'Under 20 min'}</span>` : ''}</p>
     <div class="uv"><div class="det">When: <b>${esc(m.startMs ? fmtDT(m.startMs) : fmtShort(m.date))}</b> · Rep: <b>${esc(m.rep)}</b> · Country: <b>${esc(ctry(m.country))}</b>${m.source ? ` · Source: <b>${esc(m.source)}</b>` : ''}</div>
@@ -1442,7 +1443,7 @@ function winsDlg(key, ok) {
   $('dClose').onclick = () => d.close();
   d.showModal();
 }
-$('dlg').addEventListener('close', () => $('dlg').classList.remove('wide'));
+$('dlg').addEventListener('close', () => $('dlg').classList.remove('wide', 'xwide'));
 $('dlg').addEventListener('click', (e) => {
   const r = e.target.closest('.body [data-raise]'), t = e.target.closest('.body [data-thread]'), dl = e.target.closest('.body [data-deal]'), md = e.target.closest('.body [data-meetd]');
   if (dl) return dealDlg(dl.dataset.deal, dl.dataset.back);
