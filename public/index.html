@@ -1214,7 +1214,7 @@ function dashboard() {
 
   // 1. headline: the three numbers that matter most
   const hero = `<div class="hero">
-    <div>${lbl('Closed Won', KPI_TIPS['Closed Won'])}<div class="hv">${n('Closed Won')}${((S.D.pipeLists || {})['Closed Won|Team'] || []).length ? ` <button class="mini eye ok" data-pipe="Closed Won|Team" aria-label="View the closed won deals">${EYE}View</button>` : ''}</div><div class="hs">deals closed in these dates</div></div>
+    <div><div class="hl">Closed Won${ic(KPI_TIPS['Closed Won'])}${((S.D.pipeLists || {})['Closed Won|Team'] || []).length ? `<button class="mini eye ok" style="margin-left:auto;text-transform:none;letter-spacing:0" data-pipe="Closed Won|Team" aria-label="View the closed won deals">${EYE}View</button>` : ''}</div><div class="hv">${n('Closed Won')}</div><div class="hs">deals closed in these dates</div></div>
     <div>${lbl('Meetings Taken', KPI_TIPS['Meetings Taken'])}<div class="hv">${n('Meetings Taken')}</div><div class="hs">${(m['Post-Call Sent'] + m['Post-Call Pending']).toLocaleString()} recorded on Granola</div></div>
     <div>${lbl('Close Rate', KPI_TIPS['Close Rate'])}<div class="hv">${n('Close Rate (of meetings)')}</div><div class="hs">of meetings · ${n('Close Rate (of contacts)')} of new contacts</div></div>
   </div>`;
