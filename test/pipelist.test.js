@@ -21,7 +21,7 @@ test('each pipeline count has its deal list, with name, stage and history', () =
   const v = view();
   assert.deepEqual(v.pipeLists['Moved to Application Filled|Muskaan Mir'], ['D1']);
   assert.deepEqual(v.pipeLists['Open now: Application Sent|Arth Agarwal'], ['D2']);
-  assert.deepEqual(v.pipeLists['Moved to Application Sent|Team'].sort(), ['D1', 'D2']);
+  assert.deepEqual(v.pipeLists['Moved to Application Sent|Team'], ['D2']); // D1 moved on, so it is listed only under the stage it is in now
   assert.equal(v.pipeLists['Open now: Application Sent|Muskaan Mir'], undefined); // a 0 has no list
   const d = v.pipeDeals.D1;
   assert.equal(d.name, 'Anna'); assert.equal(d.stage, 'Application Filled');
