@@ -1427,13 +1427,19 @@ function dealDlg(id, back) {
   const h = w.history || [], last = h.length ? h[h.length - 1] : null, closed = /closed/i.test(w.stage);
   const proof = (S.D.verify || []).find((x) => x.Discrepancy === id);
   const d = $('dlg'); d.classList.add('wide');
+  const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`;
   d.innerHTML = `<div class="body"><h3>${esc(w.name || '(no name)')}</h3>
-    <p class="sub"><span class="pill ${closed ? 'good' : ''}">${esc(w.stage)}</span> · ${esc(w.rep)} · ${esc(ctry(w.country))}</p>
-    <div class="uv"><div class="det">Created: <b>${esc(fmtDT(w.created))}</b>${last ? ` · In <b>${esc(w.stage)}</b> since <b>${esc(fmtDT(last.ts))}</b>${closed ? '' : ` (${daysBetween(last.ts, Date.now())} days)`}` : ''}</div>
-      ${proof ? `<div class="det">Commission check: <b>${esc(proof.Status)}</b> · Call proof: <b>${proof['Call Proof']}</b> · Payment proof: <b>${proof['Payment Proof']}</b></div>` : ''}
-      <div class="det"><b>Stage history</b></div>
-      <ul class="tl">${h.length ? h.map((x, k) => `<li class="${k === h.length - 1 ? 'now' : ''}"><span>${esc(x.stage)}</span><span class="dim">${esc(fmtDT(x.ts))}${k < h.length - 1 ? ` · ${daysBetween(x.ts, h[k + 1].ts)}d there` : ''}</span></li>`).join('') : '<li class="dim">No stage history recorded.</li>'}</ul>
-      <div class="acts">${w.link ? `<a class="open" href="${esc(w.link)}" target="_blank" rel="noopener">Open in HubSpot ↗</a>` : ''}</div></div>
+    <p class="sub">Deal details</p>
+    <table class="dtab"><tbody>
+      ${row('Stage now', `<span class="pill ${closed ? 'good' : ''}">${esc(w.stage)}</span>`)}
+      ${row('Sales rep', esc(w.rep))}
+      ${row('Country', esc(ctry(w.country)))}
+      ${row('Created', esc(fmtDT(w.created)))}
+      ${row(closed ? 'Closed on' : 'In this stage since', last ? `${esc(fmtDT(last.ts))}${closed ? '' : ` (${daysBetween(last.ts, Date.now())} days)`}` : '—')}
+      ${proof ? row('Commission check', `<b>${esc(proof.Status)}</b>`) + row('Call proof', `<span class="pill ${proof['Call Proof'] === 'Yes' ? 'good' : 'warn'}">${esc(proof['Call Proof'])}</span>`) + row('Payment proof', `<span class="pill ${proof['Payment Proof'] === 'Yes' ? 'good' : 'warn'}">${esc(proof['Payment Proof'])}</span>`) : ''}
+      ${row('Stage history', `<ul class="tl">${h.length ? h.map((x, k) => `<li class="${k === h.length - 1 ? 'now' : ''}"><span>${esc(x.stage)}</span><span class="dim">${esc(fmtDT(x.ts))}${k < h.length - 1 ? ` · ${daysBetween(x.ts, h[k + 1].ts)}d there` : ''}</span></li>`).join('') : '<li class="dim">No stage history recorded.</li>'}</ul>`)}
+      ${row('Link', w.link ? `<a class="open" href="${esc(w.link)}" target="_blank" rel="noopener">Open in HubSpot ↗</a>` : '—')}
+    </tbody></table>
     <div class="row">${back ? `<button type="button" class="mini" id="dBack">← Back to the list</button>` : ''}<button type="button" id="dClose">Close</button></div></div>`;
   $('dClose').onclick = () => d.close();
   if (back) $('dBack').onclick = () => pipeDlg(back);
