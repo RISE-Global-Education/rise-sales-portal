@@ -34,7 +34,7 @@ test('Arth, Yash and Shreyans see every deal', () => {
 });
 
 test('someone who is not a rep (no deals) sees no deal detail', () => {
-  const v = scopeDeals({ email: 'rahul1@riseresearch.com', name: 'Rahul' }, data());
+  const v = scopeDeals({ email: 'sanjay@riseresearch.com', name: 'Sanjay Kumar' }, data());
   assert.deepEqual([v.verify.length, Object.keys(v.verified).length, Object.keys(v.unverified).length], [0, 0, 0]);
 });
 

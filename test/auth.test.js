@@ -32,7 +32,7 @@ test('every rep signs in with their own e-mail as the password; nobody else can 
   for (const u of USERS.filter((x) => !x.passwordEnv)) {
     const r = await login(client(), u.email, u.email);
     assert.equal(r.statusCode, 200, u.email);
-    assert.deepEqual(r.body.user, { email: u.email, name: u.name, resolver: ['shreyans@riseresearch.com', 'arth@riseresearch.com'].includes(u.email), spam: u.email === 'guillermo@riseresearch.com' ? 'edit' : 'view', checkin: ['arth@riseresearch.com', 'yash@riseresearch.com', 'guillermo@riseresearch.com'].includes(u.email) ? 'edit' : 'view', feedback: u.email === 'shreyans@riseresearch.com' ? 'give' : ['sushanth@riseresearch.com', 'sanjay@riseresearch.com', 'rahul1@riseresearch.com'].includes(u.email) ? null : 'rep' });
+    assert.deepEqual(r.body.user, { email: u.email, name: u.name, resolver: ['shreyans@riseresearch.com', 'rahul1@riseresearch.com', 'arth@riseresearch.com'].includes(u.email), spam: u.email === 'guillermo@riseresearch.com' ? 'edit' : 'view', checkin: ['arth@riseresearch.com', 'yash@riseresearch.com', 'guillermo@riseresearch.com'].includes(u.email) ? 'edit' : 'view', feedback: u.email === 'shreyans@riseresearch.com' ? 'give' : ['sushanth@riseresearch.com', 'sanjay@riseresearch.com', 'rahul1@riseresearch.com'].includes(u.email) ? null : 'rep' });
   }
   assert.equal((await login(client(), ' ARTH@riseresearch.com ', 'Arth@RiseResearch.com')).statusCode, 200); // case / spaces do not matter
   assert.equal((await login(client(), 'arth@riseresearch.com', 'muskaan@riseresearch.com')).statusCode, 401); // someone else's e-mail
