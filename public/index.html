@@ -1443,18 +1443,18 @@ function winsDlg(key, ok) {
 }
 $('dlg').addEventListener('close', () => $('dlg').classList.remove('wide'));
 $('dlg').addEventListener('click', (e) => {
-  const r = e.target.closest('.body [data-raise]'), t = e.target.closest('.body [data-thread]'), dl = e.target.closest('.body [data-deal]');
+  const r = e.target.closest('.body [data-raise]'), t = e.target.closest('.body [data-thread]'), dl = e.target.closest('.body [data-deal]'), md = e.target.closest('.body [data-meetd]');
   if (dl) return dealDlg(dl.dataset.deal, dl.dataset.back);
+  if (md) return meetDetailDlg(md.dataset.meetd);
   if (r) { const row = dealRow(r.dataset.raise); $('dlg').close(); raiseDlg(row); }
   if (t) threadDlg(t.dataset.thread);
 });
-$('dlg').addEventListener('keydown', (e) => { const dl = e.key === 'Enter' && e.target.closest('[data-deal]'); if (dl) dealDlg(dl.dataset.deal, dl.dataset.back); });
+$('dlg').addEventListener('keydown', (e) => { const dl = e.key === 'Enter' && e.target.closest('[data-deal]'), md = e.key === 'Enter' && e.target.closest('[data-meetd]'); if (dl) dealDlg(dl.dataset.deal, dl.dataset.back); if (md) meetDetailDlg(md.dataset.meetd); });
 $('view').addEventListener('keydown', (e) => { const t = e.key === 'Enter' && e.target.closest('[role=button][data-thread]'); if (t) threadDlg(t.dataset.thread); });
 $('view').addEventListener('click', (e) => {
-  const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]'), pp = e.target.closest('[data-pipe]'), mt = e.target.closest('[data-meet]'), md = e.target.closest('[data-meetd]');
+  const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]'), pp = e.target.closest('[data-pipe]'), mt = e.target.closest('[data-meet]');
   if (pp) pipeDlg(pp.dataset.pipe);
   if (mt) meetDlg(mt.dataset.meet);
-  if (md) meetDetailDlg(md.dataset.meetd);
   if (t) threadDlg(t.dataset.thread);
   if (r) raiseDlg(dealRow(r.dataset.raise));
   if (u) winsDlg(u.dataset.unv, false);
