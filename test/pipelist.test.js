@@ -52,7 +52,7 @@ test('dashboard Closed Won: the deals closed in the dates are listed per person 
 test('dashboard Meetings Taken: the list matches the number, and a rep gets only their own', () => {
   const d = data();
   d.meetings = [
-    { id: 'm1', date: '2026-11-05', rep: 'Muskaan Mir', country: 'India', title: 'Anna intro', granola: true, durationMin: 25, postCallSent: true },
+    { id: '123', date: '2026-11-05', rep: 'Muskaan Mir', country: 'India', title: 'Anna intro', granola: true, durationMin: 25, postCallSent: true, startMs: ts('2026-11-05'), note: { link: 'https://g/1', summary: 'Went well', attendees: 'Anna', scheduledMin: 30 } },
     { id: 'm2', date: '2026-11-06', rep: 'Arth Agarwal', country: 'India', title: 'Ben intro', granola: false, postCallSent: true },
     { id: 'm3', date: '2026-11-07', rep: 'Arth Agarwal', country: 'India', title: 'No show', granola: false, postCallSent: false },
     { id: 'm4', date: '2026-10-07', rep: 'Arth Agarwal', country: 'India', title: 'Old', granola: true, postCallSent: false },
@@ -61,4 +61,6 @@ test('dashboard Meetings Taken: the list matches the number, and a rep gets only
   assert.equal(v.meetLists.Team.length, v.metrics.find((m) => m['Team Member'] === 'Team')['Meetings Taken']);
   assert.deepEqual(v.meetLists.Team.map((m) => m.title), ['Ben intro', 'Anna intro']);
   assert.deepEqual(Object.keys(scopeDeals({ email: 'muskaan@riseresearch.com', name: 'Muskaan Mir' }, v).meetLists), ['Muskaan Mir']);
+  const a = v.meetLists.Team.find((m) => m.title === 'Anna intro'); // the detail view needs the Granola note and a HubSpot link
+  assert.equal(a.note.summary, 'Went well'); assert.equal(a.startMs, ts('2026-11-05')); assert.match(a.link, /\/99\/record\/0-47\/123$/);
 });

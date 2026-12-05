@@ -1384,10 +1384,27 @@ function pipeDlg(key) {
 function meetDlg(who) {
   const list = (S.D.meetLists || {})[who] || [], [a, b] = S.D.range || [], n = `${list.length} ${list.length === 1 ? 'meeting' : 'meetings'}`;
   const d = $('dlg'); d.classList.add('wide');
-  d.innerHTML = `<div class="body"><h3>Meetings taken · ${esc(who)}</h3><p class="sub">${n} between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}, recorded on Granola or with the post-call sequence sent.</p>
-    ${list.map((m) => `<div class="uv"><div class="top"><b>${esc(m.title)}</b>${m.granola ? '<span class="pill good">On Granola</span>' : ''}${m.postCall ? '<span class="pill good">Post-call sent</span>' : ''}<span class="dim">${esc(fmtShort(m.date))} · ${esc(m.rep)} · ${esc(m.country)}${m.min != null ? ' · ' + esc(m.min) + ' min' : ''}</span></div></div>`).join('')}
+  d.innerHTML = `<div class="body"><h3>Meetings taken · ${esc(who)}</h3><p class="sub">${n} between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}, recorded on Granola or with the post-call sequence sent. Click a meeting to see its details.</p>
+    ${list.map((m, i) => `<div class="uv click" role="button" tabindex="0" data-meetd="${esc(who + '|' + i)}"><div class="top"><b>${esc(m.title)}</b>${m.granola ? '<span class="pill good">On Granola</span>' : ''}${m.postCall ? '<span class="pill good">Post-call sent</span>' : ''}<span class="dim">${esc(fmtShort(m.date))} · ${esc(m.rep)} · ${esc(m.country)}${m.min != null ? ' · ' + esc(m.min) + ' min' : ''}</span></div></div>`).join('')}
     <div class="row"><button type="button" id="dClose">Close</button></div></div>`;
   $('dClose').onclick = () => d.close();
+  if (!d.open) d.showModal();
+}
+// one meeting's detail (from the Meetings Taken list)
+function meetDetailDlg(key) {
+  const i = key.lastIndexOf('|'), who = key.slice(0, i), m = ((S.D.meetLists || {})[who] || [])[+key.slice(i + 1)]; if (!m) return;
+  const nt = m.note || {}, len = m.min != null ? `${m.min} min${nt.scheduledMin != null ? ` (scheduled ${nt.scheduledMin} min)` : ''}` : '—';
+  const d = $('dlg'); d.classList.add('wide');
+  d.innerHTML = `<div class="body"><h3>${esc(m.title)}</h3>
+    <p class="sub">${m.granola ? '<span class="pill good">On Granola</span> ' : ''}${m.postCall ? '<span class="pill good">Post-call sent</span> ' : ''}${m.granola ? `<span class="pill ${m.portal ? 'good' : ''}">Portal ${m.portal ? 'mentioned' : 'not mentioned'}</span> ` : ''}${m.min != null ? `<span class="pill ${m.min >= 20 ? 'good' : 'warn'}">${m.min >= 20 ? '20+ min' : 'Under 20 min'}</span>` : ''}</p>
+    <div class="uv"><div class="det">When: <b>${esc(m.startMs ? fmtDT(m.startMs) : fmtShort(m.date))}</b> · Rep: <b>${esc(m.rep)}</b> · Country: <b>${esc(m.country)}</b>${m.source ? ` · Source: <b>${esc(m.source)}</b>` : ''}</div>
+      <div class="det">Call length: <b>${esc(len)}</b></div>
+      ${nt.attendees ? `<div class="det">Attendees: <b>${esc(nt.attendees)}</b></div>` : ''}
+      ${nt.summary ? `<div class="det"><b>Summary</b></div><div class="det">${esc(nt.summary)}</div>` : m.granola ? '<div class="det dim">No summary saved for this call.</div>' : '<div class="det dim">Not recorded on Granola, counted because the post-call sequence was sent.</div>'}
+      <div class="acts">${nt.link ? `<a class="open" href="${esc(nt.link)}" target="_blank" rel="noopener">Open in Granola ↗</a>` : ''}${m.link ? `<a class="open" href="${esc(m.link)}" target="_blank" rel="noopener">Open in HubSpot ↗</a>` : ''}</div></div>
+    <div class="row"><button type="button" class="mini" id="dBack">← Back to the list</button><button type="button" id="dClose">Close</button></div></div>`;
+  $('dClose').onclick = () => d.close();
+  $('dBack').onclick = () => meetDlg(who);
   if (!d.open) d.showModal();
 }
 function dealDlg(id, back) {
@@ -1434,9 +1451,10 @@ $('dlg').addEventListener('click', (e) => {
 $('dlg').addEventListener('keydown', (e) => { const dl = e.key === 'Enter' && e.target.closest('[data-deal]'); if (dl) dealDlg(dl.dataset.deal, dl.dataset.back); });
 $('view').addEventListener('keydown', (e) => { const t = e.key === 'Enter' && e.target.closest('[role=button][data-thread]'); if (t) threadDlg(t.dataset.thread); });
 $('view').addEventListener('click', (e) => {
-  const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]'), pp = e.target.closest('[data-pipe]'), mt = e.target.closest('[data-meet]');
+  const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]'), pp = e.target.closest('[data-pipe]'), mt = e.target.closest('[data-meet]'), md = e.target.closest('[data-meetd]');
   if (pp) pipeDlg(pp.dataset.pipe);
   if (mt) meetDlg(mt.dataset.meet);
+  if (md) meetDetailDlg(md.dataset.meetd);
   if (t) threadDlg(t.dataset.thread);
   if (r) raiseDlg(dealRow(r.dataset.raise));
   if (u) winsDlg(u.dataset.unv, false);
