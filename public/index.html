@@ -424,7 +424,7 @@ const HINTS = {
   '20+ Minutes?': 'Yes if the transcript ran 20 minutes or more.', 'Portal Mentioned?': 'Yes if “portal” appears in the summary or transcript.',
   'Granola Note': 'Opens the full note in Granola.', 'Summary': 'First 300 characters of Granola’s summary (hover for the text).',
   // metrics
-  'Closed Won': 'Closed Won deals dated in the selected dates by their Airtable Client Date (HubSpot close date when there is no Airtable record), the same date Closed Won Check uses.', 'Meetings Taken': 'Meetings recorded on Granola, or where the post-call sequence was sent.',
+  'Closed Won': 'Paid clients in Airtable (Follow Up Status = Client) whose Client Date is in the selected dates. A client with no HubSpot deal owner counts for the team as No rep.', 'Meetings Taken': 'Meetings recorded on Granola, or where the post-call sequence was sent.',
   'Contacts': 'HubSpot contacts created in the selected dates and assigned to the rep.', 'Booked Call': 'Those contacts who booked a call through HubSpot’s meetings tool.',
   'Lead-to-Meeting %': 'Contacts who booked a call ÷ contacts.',
   'Leads Claimed': 'Contacts whose HubSpot “Owner assigned date” falls in the selected dates, i.e. leads assigned to (claimed by) the rep in that period. Dated in the rep’s own time zone.',
@@ -457,7 +457,7 @@ Object.assign(HINTS, { Emails: 'Works = this person’s e-mails were delivered n
 Object.assign(HINTS, { 'Days Unclaimed': 'Days since the Airtable Client Date (the day they paid) with still no Closed Won deal in HubSpot. The longer it is, the more urgent it is to give them a rep.', 'Student Email': 'The student’s e-mail on the Airtable client record.', 'Parent Email': 'The parent’s e-mail on the Airtable client record.', 'Package': 'The research package on the Airtable client record.', 'Counsellor / Direct': 'The counsellor the client came through (Airtable Counselor Source), or Direct when there is none.', 'Airtable': 'Open this client record in Airtable.' });
 const hint = (c) => HINTS[c] || (c.startsWith('Moved to ') ? `Deals that entered the “${c.slice(9)}” stage in the selected dates (a new deal counts as entering its first stage).` : c.startsWith('Open now: ') ? `Deals currently sitting in the “${c.slice(10)}” stage, whatever the dates.` : '');
 const KPI_TIPS = {
-  'Closed Won': 'Deals in the Sales Pipeline’s Closed Won stage, dated in the selected dates by their Airtable Client Date (the day the client was confirmed).\nA deal with no Airtable client record is dated by its HubSpot close date, in the deal owner’s time zone.\nThis matches Closed Won Check, so both tabs count a deal on the same day. It is still HubSpot’s list of won deals: a win still needs proof of call and payment (see Closed Won Check) before it earns commission.',
+  'Closed Won': 'Paid clients in Airtable (Follow Up Status = Client), dated in the selected dates by their Client Date (the day the client was confirmed).\nEach client takes the rep of the HubSpot deal that proves its payment. A client whose deal has no owner, or that has no deal, is counted for the whole team as “No rep”, so the team total can be higher than the rep rows added together.\nThis is Airtable’s list: a win still needs proof of call and payment (see Closed Won Check) before it earns commission.',
   'Meetings Taken': 'Discovery calls that actually happened in the selected dates.\nA meeting counts if it was recorded on Granola, or if the post-call sequence was sent through HubSpot within 7 days of it.\nCancelled, rescheduled and future meetings, interviews and internal calls are left out.\nSmall text: how many of them were recorded on Granola.',
   'Close Rate': 'Closed Won deals ÷ meetings taken in the selected dates.\nSmall text: Closed Won ÷ new contacts.\nDeals and meetings are counted by their own dates, so a deal closed today from last week’s call still counts; short ranges can look high or low.',
   'Overdue Tasks': 'HubSpot tasks that are overdue right now: not completed and past their due time.\nThis is a live count and does not change with the selected dates or the Lead country filter.',
@@ -1233,7 +1233,7 @@ function dashboard() {
 
   // 1. headline: the three numbers that matter most
   const hero = `<div class="hero">
-    <div><div class="hl">Closed Won${ic(KPI_TIPS['Closed Won'])}${((S.D.pipeLists || {})['Closed Won|Team'] || []).length ? `<button class="mini eye ok" style="margin-left:auto;text-transform:none;letter-spacing:0" data-pipe="Closed Won|Team" aria-label="View the closed won deals">${EYE}View</button>` : ''}</div><div class="hv">${n('Closed Won')}</div><div class="hs">deals closed in these dates</div></div>
+    <div><div class="hl">Closed Won${ic(KPI_TIPS['Closed Won'])}${((S.D.wonLists || {})['Team'] || []).length ? `<button class="mini eye ok" style="margin-left:auto;text-transform:none;letter-spacing:0" data-won="Team" aria-label="View the closed won clients">${EYE}View</button>` : ''}</div><div class="hv">${n('Closed Won')}</div><div class="hs">paid clients in these dates</div></div>
     <div><div class="hl">Meetings Taken${ic(KPI_TIPS['Meetings Taken'])}${((S.D.meetLists || {}).Team || []).length ? `<button class="mini eye ok" style="margin-left:auto;text-transform:none;letter-spacing:0" data-meet="Team" aria-label="View the meetings taken">${EYE}View</button>` : ''}</div><div class="hv">${n('Meetings Taken')}</div><div class="hs">${(m['Post-Call Sent'] + m['Post-Call Pending']).toLocaleString()} recorded on Granola</div></div>
     <div>${lbl('Close Rate', KPI_TIPS['Close Rate'])}<div class="hv">${n('Close Rate (of meetings)')}</div><div class="hs">of meetings · ${n('Close Rate (of contacts)')} of new contacts</div></div>
   </div>`;
@@ -1400,6 +1400,16 @@ function pipeDlg(key) {
   $('dClose').onclick = () => d.close();
   if (!d.open) d.showModal();
 }
+// Dashboard Closed Won: the paid Airtable clients behind the number
+function wonDlg(who) {
+  const list = (S.D.wonLists || {})[who] || [], [a, b] = S.D.range || [], norep = list.filter((c) => c.rep === 'No rep').length;
+  const d = $('dlg'); d.classList.add('wide', 'xwide');
+  d.innerHTML = `<div class="body"><h3>Closed Won · ${esc(who)}</h3><p class="sub">${list.length} paid ${list.length === 1 ? 'client' : 'clients'} in Airtable with a Client Date between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}.${norep ? ` ${norep} have no HubSpot deal owner (No rep).` : ''}</p>
+    <div class="mtw"><table class="mtab"><thead><tr><th>Client</th><th>Client date</th><th>Rep</th><th>Country</th><th>Package</th><th>Counsellor</th><th>HubSpot deal</th></tr></thead><tbody>${list.map((c) => `<tr><td>${esc(c.name || '(no name)')}</td><td>${esc(fmtShort(c.date))}</td><td>${c.rep === 'No rep' ? '<span class="pill warn">No rep</span>' : esc(c.rep)}</td><td>${esc(ctry(c.country))}</td><td>${esc(c.pkg || '—')}</td><td>${esc(c.counselor || '—')}</td><td>${c.link ? `<a class="open" href="${esc(c.link)}" target="_blank" rel="noopener">Open ↗</a>` : '—'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="row"><button type="button" id="dClose">Close</button></div></div>`;
+  $('dClose').onclick = () => d.close();
+  if (!d.open) d.showModal();
+}
 // Dashboard: the meetings behind "Meetings Taken" (key = Team Member or 'Team')
 function meetDlg(who) {
   const list = (S.D.meetLists || {})[who] || [], [a, b] = S.D.range || [], n = `${list.length} ${list.length === 1 ? 'meeting' : 'meetings'}`;
@@ -1489,8 +1499,9 @@ $('dlg').addEventListener('click', (e) => {
 $('dlg').addEventListener('keydown', (e) => { const dl = e.key === 'Enter' && e.target.closest('[data-deal]'), md = e.key === 'Enter' && e.target.closest('[data-meetd]'); if (dl) dealDlg(dl.dataset.deal, dl.dataset.back); if (md) meetDetailDlg(md.dataset.meetd); });
 $('view').addEventListener('keydown', (e) => { const t = e.key === 'Enter' && e.target.closest('[role=button][data-thread]'); if (t) threadDlg(t.dataset.thread); });
 $('view').addEventListener('click', (e) => {
-  const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]'), pp = e.target.closest('[data-pipe]'), mt = e.target.closest('[data-meet]');
+  const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]'), pp = e.target.closest('[data-pipe]'), mt = e.target.closest('[data-meet]'), wn = e.target.closest('[data-won]');
   if (pp) pipeDlg(pp.dataset.pipe);
+  if (wn) wonDlg(wn.dataset.won);
   if (mt) meetDlg(mt.dataset.meet);
   if (t) threadDlg(t.dataset.thread);
   if (r) raiseDlg(dealRow(r.dataset.raise));
