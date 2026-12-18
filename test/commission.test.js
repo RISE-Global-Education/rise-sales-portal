@@ -247,7 +247,7 @@ test('Metrics Summary dates Closed Won by the Airtable Client Date, like Closed 
   const won = (r) => r.metrics.find((m) => m['Team Member'] === 'Arth Agarwal')['Closed Won'];
   const oct = run(h, [], '2026-10-01', '2026-10-31'), nov = run(h, [], '2026-11-01', '2026-11-30');
   assert.equal(won(oct), 1); // S counts in October (Client Date)
-  assert.equal(won(nov), 1); // only F (no Airtable record -> HubSpot close date)
+  assert.equal(won(nov), 0); // F has no Airtable record, and Closed Won counts Airtable clients only
   assert.deepEqual(oct.verify.map((r) => r.Client), ['Client S']);
   assert.deepEqual(nov.verify.map((r) => r.Client), ['Client F']);
 });

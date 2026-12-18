@@ -37,16 +37,27 @@ test('a rep sees only their own deals behind the numbers; the heads see all', ()
   assert.deepEqual(Object.keys(scopeDeals({ email: 'arth@riseresearch.com', name: 'Arth Agarwal' }, v).pipeDeals).sort(), ['D1', 'D2']);
 });
 
-test('dashboard Closed Won: the deals closed in the dates are listed per person and for the team', () => {
-  const d = data();
-  d.stages.push({ id: 's9', label: 'Closed Won' });
-  d.deals = [{ id: 'D1', name: 'Anna', owner: 'x', rep: 'Muskaan Mir', country: 'India', closedDate: '2026-11-15' }, { id: 'D3', name: 'Cy', owner: 'x', rep: 'Arth Agarwal', country: 'India', closedDate: '2026-10-01' }];
-  const v = compute(d, '2026-11-01', '2026-11-30', '2026-11-30', '', { overdue: {}, disputes: [] });
-  assert.deepEqual(v.pipeLists['Closed Won|Team'], ['D1']); // D3 closed outside the dates
-  assert.deepEqual(v.pipeLists['Closed Won|Muskaan Mir'], ['D1']);
-  assert.equal(v.pipeLists['Closed Won|Arth Agarwal'], undefined);
-  assert.equal(v.pipeDeals.D1.name, 'Anna');
-  assert.equal(scopeDeals({ email: 'muskaan@riseresearch.com', name: 'Muskaan Mir' }, v).pipeLists['Closed Won|Team'], undefined); // reps get no team list
+test('dashboard Closed Won comes from Airtable: owned deals credit their rep, the rest count for the team as No rep', () => {
+  const T = (d) => Date.parse(d + 'T10:00:00Z');
+  const deal = (id, owner, email, d) => ({ id, name: 'Client ' + id, dealEmail: email, owner, country: 'India', closedDate: d, closedMs: T(d), contacts: [] });
+  const client = (id, e, d) => ({ id, name: 'Student ' + id, studentEmail: e, parentEmail: '', clientDate: d, status: 'Completed', pkg: 'Premium', counselor: 'Direct', source: 'Direct' });
+  const h = {
+    owners: OWNERS, postCallEmails: [], leads: [], meetings: [], meetingContacts: {}, dealMoves: [], openDeals: [], tasks: [], stages: [], contactEmails: {}, portalId: 99,
+    deals: [deal('D1', 2, 'a@x.com', '2026-11-15'), deal('D2', undefined, 'b@x.com', '2026-11-16')], // D2 has no owner
+    clients: [client('c1', 'a@x.com', '2026-11-15'), client('c2', 'b@x.com', '2026-11-16'), client('c3', 'nobody@x.com', '2026-11-20'), client('c4', 'old@x.com', '2026-10-02')],
+  };
+  const all = build(h, []), v = compute(all, '2026-11-01', '2026-11-30', '2026-11-30', '', { overdue: {}, disputes: [] });
+  const team = v.metrics.find((m) => m['Team Member'] === 'Team'), muskaan = v.metrics.find((m) => m['Team Member'] === 'Muskaan Mir');
+  assert.equal(team['Closed Won'], 3); // c1, c2, c3 (c4 is October)
+  assert.equal(muskaan['Closed Won'], 1); // only the client proven by her owned deal
+  assert.equal(v.compliance.find((r) => r['Team Member'] === 'Muskaan Mir')['Deals Closed'], 1); // Compliance Score uses the same count
+  assert.equal(v.wonLists.Team.length, 3);
+  assert.equal(v.wonLists.Team.filter((c) => c.rep === 'No rep').length, 2);
+  assert.deepEqual(v.wonLists['Muskaan Mir'].map((c) => c.name), ['Student c1']);
+  const mine = scopeDeals({ email: 'muskaan@riseresearch.com', name: 'Muskaan Mir' }, v);
+  assert.equal(mine.wonLists.Team, undefined); assert.equal(mine.wonLists['Muskaan Mir'].length, 1); // reps get no team list
+  const filtered = compute(all, '2026-11-01', '2026-11-30', '2026-11-30', 'Muskaan Mir', { overdue: {}, disputes: [] });
+  assert.equal(filtered.metrics.find((m) => m['Team Member'] === 'Team')['Closed Won'], 1); // a rep filter leaves out the No rep clients
 });
 
 test('dashboard Meetings Taken: the list matches the number, and a rep gets only their own', () => {
