@@ -21,3 +21,14 @@ test('lead status counts per source, for the leads created in the dates', () => 
   assert.equal(all.Leads, 5);
   assert.equal(v.slice(0, -1).reduce((a, r) => a + r.Leads, 0), all.Leads); // the sources add up to the total
 });
+
+test('lead lists behind each cell match the counts, and reps only get their own leads', () => {
+  const v = compute(data(), '2026-11-01', '2026-11-30', '2026-11-30', '', { overdue: {}, disputes: [] });
+  for (const r of v.leadStatus) for (const [k, n] of Object.entries(r)) if (k !== 'Source' && n > 0) assert.equal((v.leadLists[r.Source + '|' + k] || []).length, n, r.Source + '|' + k);
+  const id = v.leadLists['Meta|Unqualified'][0];
+  assert.equal(v.leadItems[id].status, 'Unqualified');
+  const { scopeDeals } = require('../lib/scope');
+  const mine = scopeDeals({ email: 'nobody@riseresearch.com', name: 'Muskaan Mir' }, v), other = scopeDeals({ email: 'nobody@riseresearch.com', name: 'Someone Else' }, v);
+  assert.equal(mine.leadLists['All sources|Leads'].length, 5);
+  assert.equal(Object.keys(other.leadItems).length, 0); assert.equal(Object.keys(other.leadLists).length, 0);
+});
