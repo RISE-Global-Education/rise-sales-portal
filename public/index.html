@@ -783,6 +783,7 @@ function cell(col, v, r = {}) {
   }
   if (col === 'HubSpot' || col === 'Proof' || col === 'Possible Call' || col === 'Airtable') return `<td class="l">${v ? `<a class="open" href="${esc(v)}" target="_blank" rel="noopener">Open ↗</a>` : '<span class="dim">—</span>'}</td>`;
   if ((col.startsWith('Moved to ') || col.startsWith('Open now: ')) && typeof v === 'number' && v > 0 && ((S.D.pipeLists || {})[col + '|' + r['Team Member']] || []).length) return `<td><button class="mini eye ok" data-pipe="${esc(col + '|' + r['Team Member'])}" aria-label="View the ${v} deals">${EYE}${v}</button></td>`;
+  if (S.tab === 'leadstatus' && col !== 'Source' && r.Source && ((S.D.leadLists || {})[r.Source + '|' + col] || []).length) return `<td><button class="mini eye ok" data-lead="${esc(r.Source + '|' + col)}" aria-label="View the leads">${EYE}${esc(v)}</button></td>`;
   if (col === 'Discrepancy') {
     const ds = (S.D.disputesRaw || []).filter((d) => d.dealId === v), open = ds.find((d) => d.status === 'open'), acc = ds.find((d) => d.status === 'accepted');
     if (open) return `<td class="l"><button class="mini" data-thread="${esc(open.id)}">Open · ${open.comments ? open.comments.length : 0} 💬</button></td>`;
@@ -1400,6 +1401,18 @@ function pipeDlg(key) {
   $('dClose').onclick = () => d.close();
   if (!d.open) d.showModal();
 }
+// Lead Status: the leads behind a cell (key = '<source>|<status column>')
+function leadDlg(key) {
+  const i = key.lastIndexOf('|'), src = key.slice(0, i), col = key.slice(i + 1), [a, b] = S.D.range || [];
+  const list = ((S.D.leadLists || {})[key] || []).map((id) => (S.D.leadItems || {})[id]).filter(Boolean).sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));
+  const n = `${list.length} ${list.length === 1 ? 'lead' : 'leads'}`, CAP = 1500, shown = list.slice(0, CAP);
+  const d = $('dlg'); d.classList.add('wide', 'xwide');
+  d.innerHTML = `<div class="body"><h3>${esc(src)} · ${esc(col === 'Leads' ? 'All leads' : col)}</h3><p class="sub">${n} created between ${esc(fmtShort(a))} and ${esc(fmtShort(b))}${col === 'Leads' || col === 'No status' || col === 'Other status' ? '' : ' with Lead Status ' + esc(col)}.${list.length > CAP ? ` Showing the latest ${CAP}.` : ''}</p>
+    <div class="mtw"><table class="mtab"><thead><tr><th>Name</th><th>Email</th><th>Created</th><th>Rep</th><th>Country</th><th>Lead status</th><th>HubSpot</th></tr></thead><tbody>${shown.map((l) => `<tr><td>${esc(l.name || '(no name)')}</td><td>${esc(l.email || '—')}</td><td>${esc(fmtShort(l.date))}</td><td>${esc(l.rep)}</td><td>${esc(ctry(l.country))}</td><td><span class="pill">${esc(l.status)}</span></td><td>${l.link ? `<a class="open" href="${esc(l.link)}" target="_blank" rel="noopener">Open ↗</a>` : '—'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="row"><button type="button" id="dClose">Close</button></div></div>`;
+  $('dClose').onclick = () => d.close();
+  if (!d.open) d.showModal();
+}
 // Dashboard: the meetings behind "Meetings Taken" (key = Team Member or 'Team')
 function meetDlg(who) {
   const list = (S.D.meetLists || {})[who] || [], [a, b] = S.D.range || [], n = `${list.length} ${list.length === 1 ? 'meeting' : 'meetings'}`;
@@ -1489,8 +1502,9 @@ $('dlg').addEventListener('click', (e) => {
 $('dlg').addEventListener('keydown', (e) => { const dl = e.key === 'Enter' && e.target.closest('[data-deal]'), md = e.key === 'Enter' && e.target.closest('[data-meetd]'); if (dl) dealDlg(dl.dataset.deal, dl.dataset.back); if (md) meetDetailDlg(md.dataset.meetd); });
 $('view').addEventListener('keydown', (e) => { const t = e.key === 'Enter' && e.target.closest('[role=button][data-thread]'); if (t) threadDlg(t.dataset.thread); });
 $('view').addEventListener('click', (e) => {
-  const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]'), pp = e.target.closest('[data-pipe]'), mt = e.target.closest('[data-meet]');
+  const r = e.target.closest('[data-raise]'), u = e.target.closest('[data-unv]'), v = e.target.closest('[data-ver]'), t = e.target.closest('[data-thread]'), pp = e.target.closest('[data-pipe]'), mt = e.target.closest('[data-meet]'), ld = e.target.closest('[data-lead]');
   if (pp) pipeDlg(pp.dataset.pipe);
+  if (ld) leadDlg(ld.dataset.lead);
   if (mt) meetDlg(mt.dataset.meet);
   if (t) threadDlg(t.dataset.thread);
   if (r) raiseDlg(dealRow(r.dataset.raise));
