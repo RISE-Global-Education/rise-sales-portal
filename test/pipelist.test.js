@@ -50,6 +50,7 @@ test('dashboard Closed Won comes from Airtable: owned deals credit their rep, th
   const team = v.metrics.find((m) => m['Team Member'] === 'Team'), muskaan = v.metrics.find((m) => m['Team Member'] === 'Muskaan Mir');
   assert.equal(team['Closed Won'], 3); // c1, c2, c3 (c4 is October)
   assert.equal(muskaan['Closed Won'], 1); // only the client proven by her owned deal
+  assert.equal(v.compliance.find((r) => r['Team Member'] === 'Muskaan Mir')['Deals Closed'], 1); // Compliance Score uses the same count
   assert.equal(v.wonLists.Team.length, 3);
   assert.equal(v.wonLists.Team.filter((c) => c.rep === 'No rep').length, 2);
   assert.deepEqual(v.wonLists['Muskaan Mir'].map((c) => c.name), ['Student c1']);
