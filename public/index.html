@@ -1483,10 +1483,10 @@ function pmView(v) {
   if (!P.data) { v.innerHTML = tabs + filters + '<div class="spin">Loading…</div>'; wire(); return; }
 
   const d = P.data, src = d.sources || {}, wk = d.weekly || [], g = d.granularity;
-  const fresh = `<div class="pm-fresh"><span><b>Ad tracker</b> updated ${esc(pmWhen(src.sheet && src.sheet.updatedAt))} · ${pmN(src.sheet && src.sheet.rows)} daily rows${src.sheetLastDay ? ' · data through ' + esc(src.sheetLastDay) : ''}</span><span><b>HubSpot</b> updated ${esc(pmWhen(src.hubspot && src.hubspot.updatedAt))} · ${pmN(src.hubspot && src.hubspot.contacts)} leads, ${pmN(src.hubspot && src.hubspot.won)} closed won, ${pmN(src.hubspot && src.hubspot.open)} open deals</span></div>`;
+  const fresh = `<div class="pm-fresh"><span><b>Ad tracker</b> data through ${esc(src.sheetLastDay ? pmDay(src.sheetLastDay, true) : '—')}</span><span><b>HubSpot</b> updated ${esc(pmWhen(src.hubspot && src.hubspot.updatedAt))}</span></div>`;
   const missing = (!src.sheet || !src.sheet.updatedAt ? '<div class="pm-warn">The ad tracker has not been loaded yet, so spend shows as $0.</div>' : '') + (!src.hubspot || !src.hubspot.updatedAt ? '<div class="pm-warn">HubSpot data has not been loaded yet. It loads once a day.</div>' : '');
   const names = plat === 'All' ? ['Meta', 'Google', 'OpenAI', 'Total'] : plat === 'Other' ? (d.platforms || []).filter((p) => p !== 'Meta' && p !== 'Google') : [plat];
-  const zoomBar = `<div class="pm-zoom">Drag across a chart to zoom just that chart (double-click or Reset to zoom back out). Click a line, or its name under the chart, to show only that platform.${d.chartFrom !== d.range[0] ? ` The range is short, so the charts show the 14 days up to ${esc(pmDay(d.range[1], true))}.` : ''}</div>`;
+  const zoomBar = d.chartFrom !== d.range[0] ? `<div class="pm-zoom">Short range: the charts show the 14 days up to ${esc(pmDay(d.range[1], true))}.</div>` : '';
   const chartsHtml = `<div class="pm-charts">${PM_CHARTS.map((c) => { const z = P.charts[c.id], use = z && z.data ? z.data : d; return pmChart({ ...c, wk: use.weekly || [], gran: use.granularity, names, sel: P.sel[c.id] || null, zoom: z ? z.zoom : null, loading: !!(z && z.loading) }); }).join('')}</div>`;
 
   let html = tabs + filters + fresh + missing;
