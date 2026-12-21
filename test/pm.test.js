@@ -130,3 +130,13 @@ test('Period toggle: day, week and month buckets cover the range exactly; a zoom
   assert.equal(z.zoomed, true); assert.equal(z.weekly.length, 11); assert.equal(z.weekly[5].Total.spend, 10); // 15 Nov
   assert.equal(z.cur.spend, compute(base).cur.spend); // the KPIs do not follow the zoom
 });
+
+test('On a platform tab the chart "Total" is that platform only, and daily numbers add up to the KPIs', () => {
+  const r2 = [{ ...rows[0], date: '2026-11-15', spend: 10, platform: 'Meta' }, { ...rows[0], date: '2026-11-15', spend: 7, platform: 'Google' }];
+  const base = { sheetRows: r2, hs, from: '2026-11-10', to: '2026-11-20', gran: 'day' };
+  const meta = compute({ ...base, platform: 'Meta' });
+  for (const w of meta.weekly) assert.equal(w.Total.spend, w.Meta.spend); // not Meta + Google
+  assert.equal(meta.weekly.reduce((a, w) => a + w.Total.spend, 0), meta.cur.spend);
+  const all = compute(base);
+  assert.equal(all.weekly.reduce((a, w) => a + w.Total.spend, 0), 17);
+});
