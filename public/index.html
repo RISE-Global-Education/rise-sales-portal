@@ -342,6 +342,12 @@
   .pm-gap { display:inline-flex; gap:6px; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font-size:12px } .pm-gap.late { background:var(--warn-bg); color:var(--warn); border-color:transparent } .pm-gap.ok { color:var(--good) }
   @media (max-width:900px) { .pm-ent-row, .pm-ent-row.nums { grid-template-columns:repeat(2, minmax(0, 1fr)) } }
   .pm-t-ent th, .pm-t-ent td { padding-left:10px; padding-right:10px } .pm-t-ent td:last-child { white-space:nowrap } .pm-t-ent td .mini { padding:3px 9px }
+  .pm-ent-row.chg { grid-template-columns:170px 160px minmax(220px, 1fr) 180px } .pm-ent-row.chg2 { grid-template-columns:1fr 1fr 220px }
+  .pm-t-chg th small { display:block; text-transform:none; letter-spacing:0; font-weight:500 } .pm-t-chg th, .pm-t-chg td { padding-left:10px; padding-right:10px; font-size:13px } .pm-t-chg td { vertical-align:top } .pm-t-chg td.txt { min-width:170px; max-width:230px; color:var(--ink) } .pm-sub { display:block; color:var(--mute); font-size:11.5px; font-weight:500; margin-top:3px } .pm-t-chg td:first-child, .pm-t-chg th:first-child { position:static; color:var(--ink); font-weight:500 } .pm-t-chg th:first-child { color:var(--mute) } .pm-t-chg td:nth-child(2) { font-weight:600; color:var(--accent); max-width:200px; overflow-wrap:anywhere; white-space:normal }
+  .pm-pct { color:var(--mute); font-size:12px } .good .pm-pct { color:var(--good) } .bad .pm-pct { color:var(--bad) } .pm-wait { display:block; color:var(--mute); font-size:11.5px }
+  .pm-acts { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px } .pm-acts .mini { padding:2px 8px }
+  .pm-void td { color:var(--mute); background:#FAF8F1 } .pm-void td.txt .st { text-decoration:line-through } .pm-void .pm-voidnote { text-decoration:none; color:var(--bad); font-size:12px; margin-top:4px } .pm-hist td { background:#F6F3EA; font-size:12.5px; color:var(--ink2); white-space:normal } .pm-hist div { margin-top:4px }
+  @media (max-width:900px) { .pm-ent-row.chg, .pm-ent-row.chg2 { grid-template-columns:repeat(2, minmax(0, 1fr)) } }
   .pm-warn { padding:10px 14px; margin:0 0 12px; border-radius:10px; background:var(--warn-bg); color:var(--warn); font-size:13px }
   .pm-zoom { font-size:12.5px; color:var(--mute); margin:0 0 12px; padding:8px 12px; border-left:3px solid var(--accent); background:#F6F3EA; border-radius:0 8px 8px 0 } .pm-zoom b { color:var(--ink2) } .pm-zoom .mini { margin-left:6px }
   .pm-lead { margin:0 0 10px; color:var(--mute); font-size:13px }
@@ -1327,7 +1333,7 @@ function dashboard() {
 
 // ---------- Performance Marketing Insights: ad spend (Daily Lead Tracker) joined with HubSpot leads and deals ----------
 const PM_FROM = '2026-10-06'; // tracking start (same as lib/pm-config.js)
-const PM_SUBS = [['overview', 'Overview'], ['meta', 'Meta'], ['google', 'Google'], ['openai', 'OpenAI'], ['campaigns', 'Campaigns'], ['funnel', 'Leads & Funnel'], ['closedwon', 'Closed Won & Acceptance Sent'], ['expected', 'Expected ROAS']];
+const PM_SUBS = [['overview', 'Overview'], ['meta', 'Meta'], ['google', 'Google'], ['openai', 'OpenAI'], ['campaigns', 'Campaigns'], ['funnel', 'Leads & Funnel'], ['closedwon', 'Closed Won & Acceptance Sent'], ['expected', 'Expected ROAS'], ['changes', 'Change Tracker']];
 const PM_PLATFORM_TAB = { meta: 'Meta', google: 'Google', openai: 'OpenAI' }; // these tabs are fixed to one platform
 const PM_COLORS = { Meta: '#1C7C54', Google: '#D9822B', OpenAI: '#7A6FF0', Total: '#1D1D1F' };
 const pmUsd = (v, d = 0) => (v == null ? '—' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -1414,12 +1420,15 @@ function pmChart(spec) {
     hit += `<path class="pm-hit" data-k="${esc(k)}" d="${path.trim()}" fill="none" stroke="transparent" stroke-width="16"><title>Click to show only ${esc(k)}</title></path>`;
     return `<path d="${path.trim()}" fill="none" stroke="${color}" stroke-width="${selK ? 3 : 2.2}" stroke-linejoin="round" ${k === 'Total' && !selK ? 'stroke-dasharray="5 4"' : ''}/>${dots}`;
   }).join('');
+  // recorded changes (Change Tracker) as markers on the bucket they fall in; when one line is selected, only that platform's
+  const perBucket = {}, marks = (spec.marks || []).filter((m) => !selK || selK === 'Total' || m.platform === selK).map((m) => { const i = wk.findIndex((w) => m.date >= w.from && m.date <= w.to); if (i < 0) return ''; const j = (perBucket[i] = (perBucket[i] || 0) + 1) - 1, cx = x(i), col = PM_COLORS[m.platform] || '#555';
+    return `<g class="pm-mark"><line x1="${cx}" x2="${cx}" y1="${PM_T}" y2="${PM_CH - PM_B}" stroke="${col}" stroke-opacity=".45" stroke-dasharray="2 3"/><path d="M${cx} ${PM_T + 2 + j * 11} l5 5 l-5 5 l-5 -5 z" fill="${col}" stroke="#fff" stroke-width="1"><title>${esc(pmDay(m.date, true) + ' · ' + m.platform + ' · ' + m.campaign + ' · ' + m.type + ': ' + m.what)}</title></path></g>`; }).join('');
   const hov = draw.map((k) => `<circle class="pm-hd" data-k="${esc(k)}" r="5" fill="${PM_COLORS[k] || '#555'}" stroke="#fff" stroke-width="1.5" visibility="hidden"/>`).join('');
   const xs = wk.map((w, i) => Math.round(x(i) * 10) / 10), ys = wk.map((w) => Object.fromEntries(draw.map((k) => { const v = pick(w[k]); return [k, v != null && isFinite(v) ? Math.round(y(v) * 10) / 10 : null]; })));
   const chips = wk.map((w) => { const main = selK || 'Total', m = w[main]; return `${pmBucketLabel(w, gran)} · ${main} ${spec.fmt(pick(m))} · ${spec.detail(m)}` + (!selK && shown.length > 2 ? ' | ' + shown.filter((k) => k !== 'Total').map((k) => `${k} ${spec.fmt(pick(w[k]))}`).join(' · ') : ''); });
   const ranges = wk.map((w) => [w.from, w.to]);
-  const leg = shown.map((k) => `<button class="pm-lg${selK && selK !== k ? ' off' : ''}" data-pmleg="${spec.id}|${esc(k)}" aria-pressed="${selK === k}" title="${selK === k ? 'Show all again' : 'Show only ' + esc(k)}"><i style="background:${PM_COLORS[k] || '#555'}"></i>${esc(k)}</button>`).join('') + (hidden.length ? `<span class="pm-hid">${esc(hidden.join(', '))} hidden: no spend in period</span>` : '') + (selK ? '<span class="pm-hid">Showing one line. Click it again to show all.</span>' : '');
-  return `<section class="sec pm-chart">${head}<svg class="pm-svg" viewBox="0 0 ${PM_CW} ${PM_CH}" role="img" aria-label="${esc(spec.title)}" data-id="${spec.id}" data-xs="${esc(JSON.stringify(xs))}" data-ys="${esc(JSON.stringify(ys))}" data-chips="${esc(JSON.stringify(chips))}" data-ranges="${esc(JSON.stringify(ranges))}" data-w0="${PM_CW}">${grid}${xl}${lines}<line class="pm-guide" y1="${PM_T}" y2="${PM_CH - PM_B}" stroke="#9A9A9A" stroke-dasharray="3 3" visibility="hidden"/>${hov}${hit}<rect class="pm-sel" y="${PM_T}" height="${PM_CH - PM_T - PM_B}" fill="rgba(28,124,84,.14)" visibility="hidden"/></svg><div class="pm-leg">${leg}</div><div class="pm-chip">${esc(chips[n - 1])}</div></section>`;
+  const leg = shown.map((k) => `<button class="pm-lg${selK && selK !== k ? ' off' : ''}" data-pmleg="${spec.id}|${esc(k)}" aria-pressed="${selK === k}" title="${selK === k ? 'Show all again' : 'Show only ' + esc(k)}"><i style="background:${PM_COLORS[k] || '#555'}"></i>${esc(k)}</button>`).join('') + (hidden.length ? `<span class="pm-hid">${esc(hidden.join(', '))} hidden: no spend in period</span>` : '') + (selK ? '<span class="pm-hid">Showing one line. Click it again to show all.</span>' : '') + (marks ? '<span class="pm-hid">◆ a recorded change (hover for details)</span>' : '');
+  return `<section class="sec pm-chart">${head}<svg class="pm-svg" viewBox="0 0 ${PM_CW} ${PM_CH}" role="img" aria-label="${esc(spec.title)}" data-id="${spec.id}" data-xs="${esc(JSON.stringify(xs))}" data-ys="${esc(JSON.stringify(ys))}" data-chips="${esc(JSON.stringify(chips))}" data-ranges="${esc(JSON.stringify(ranges))}" data-w0="${PM_CW}">${grid}${xl}${marks}${lines}<line class="pm-guide" y1="${PM_T}" y2="${PM_CH - PM_B}" stroke="#9A9A9A" stroke-dasharray="3 3" visibility="hidden"/>${hov}${hit}<rect class="pm-sel" y="${PM_T}" height="${PM_CH - PM_T - PM_B}" fill="rgba(28,124,84,.14)" visibility="hidden"/></svg><div class="pm-leg">${leg}</div><div class="pm-chip">${esc(chips[n - 1])}</div></section>`;
 }
 
 // sortable table: cols = [{ k, label, f (formatter), tip, left }]
@@ -1469,6 +1478,7 @@ function pmView(v) {
   };
 
   if (sub === 'entry' && canEnter) { pmEntry(v, P, tabs, wire); return; }
+  if (sub === 'changes') { pmChanges(v, P, tabs, wire, canEnter); return; }
   if (P.key !== key) {
     P.key = key; P.data = null; P.err = ''; P.charts = {};
     v.innerHTML = tabs + filters + '<div class="spin">Loading…</div>'; wire();
@@ -1490,7 +1500,7 @@ function pmView(v) {
   const missing = (!src.sheet || !src.sheet.updatedAt ? '<div class="pm-warn">No ad spend has been entered yet, so spend shows as $0.</div>' : '') + (!src.hubspot || !src.hubspot.updatedAt ? '<div class="pm-warn">HubSpot data has not been loaded yet. It loads once a day.</div>' : '');
   const names = plat === 'All' ? ['Meta', 'Google', 'OpenAI', 'Total'] : plat === 'Other' ? (d.platforms || []).filter((p) => p !== 'Meta' && p !== 'Google') : [plat];
   const zoomBar = d.chartFrom !== d.range[0] ? `<div class="pm-zoom">Short range: the charts show the 14 days up to ${esc(pmDay(d.range[1], true))}.</div>` : '';
-  const chartsHtml = `<div class="pm-charts">${PM_CHARTS.map((c) => { const z = P.charts[c.id], use = z && z.data ? z.data : d; return pmChart({ ...c, wk: use.weekly || [], gran: use.granularity, names, sel: P.sel[c.id] || null, zoom: z ? z.zoom : null, loading: !!(z && z.loading) }); }).join('')}</div>`;
+  const chartsHtml = `<div class="pm-charts">${PM_CHARTS.map((c) => { const z = P.charts[c.id], use = z && z.data ? z.data : d; return pmChart({ ...c, marks: use.changeMarkers || [], wk: use.weekly || [], gran: use.granularity, names, sel: P.sel[c.id] || null, zoom: z ? z.zoom : null, loading: !!(z && z.loading) }); }).join('')}</div>`;
 
   let html = tabs + filters + fresh + missing;
   if (sub === 'funnel' || sub === 'expected' || sub === 'closedwon') {
@@ -1593,6 +1603,62 @@ function pmEntry(v, P, tabs, wire) {
   };
   v.querySelectorAll('[data-pmedit]').forEach((b) => (b.onclick = () => { const r = D.rows[Number(b.dataset.pmedit)]; E.draft = { date: r.date, platform: r.platform, campaign: r.campaign, budget: String(r.budget ?? ''), spend: String(r.spend ?? ''), impressions: String(r.impressions ?? ''), reach: r.reach == null ? '' : String(r.reach), clicks: String(r.clicks ?? ''), leads: String(r.leads ?? '') }; E.msg = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
   v.querySelectorAll('[data-pmdel]').forEach((b) => (b.onclick = async () => { const r = D.rows[Number(b.dataset.pmdel)]; if (!confirm(`Delete the ${r.platform} entry for ${r.campaign} on ${r.date}? Every report will stop counting it.`)) return; if (await post({ action: 'delete', date: r.date, platform: r.platform, campaign: r.campaign }, () => 'Deleted.')) refresh(); }));
+}
+
+
+// ---------- Performance Marketing: Change Tracker (campaign changes, 7 days before vs after, markers on the graphs) ----------
+function pmChanges(v, P, tabs, wire, canEdit) {
+  const E = (P.chg = P.chg || { data: null, loading: false, err: '', msg: null, draft: null, editing: null, open: {} });
+  const me = (S.D && S.D.me && S.D.me.name) || '';
+  const blank = () => ({ date: today, platform: P.platform !== 'All' && ['Meta', 'Google', 'OpenAI'].includes(P.platform) ? P.platform : 'Meta', campaign: '', type: 'Budget', what: '', reason: '', by: me });
+  E.draft = E.draft || blank();
+  const reload = () => { E.loading = true; fetch('/api/pm-changes').then(async (r) => { if (r.status === 401) return authScreen(await r.json().catch(() => ({}))); const j = await r.json().catch(() => ({ error: 'Unexpected answer from the server.' })); E.loading = false; if (j.error) E.err = j.error; else { E.data = j; E.err = ''; } if (S.tab === 'pm' && P.sub === 'changes') pmView($('view')); }).catch(() => { E.loading = false; E.err = 'Can’t reach the server.'; if (S.tab === 'pm' && P.sub === 'changes') pmView($('view')); }); };
+  if (!E.data && !E.loading && !E.err) reload();
+  if (E.err) { v.innerHTML = tabs + `<div class="empty"><b>Couldn’t load the Change Tracker</b>${esc(E.err)}<br><button class="mini" data-pmchg="retry" style="margin-top:10px">Retry</button></div>`; wire(); v.querySelector('[data-pmchg=retry]').onclick = () => { E.err = ''; E.data = null; render(); }; return; }
+  if (!E.data) { v.innerHTML = tabs + '<div class="spin">Loading…</div>'; wire(); return; }
+
+  const D = E.data, d = E.draft, plats = ['All', 'Meta', 'Google', 'OpenAI'];
+  const filters = `<div class="pm-filters"><div class="pm-fg"><span>Platform</span><div class="pm-seg">${plats.map((p) => `<button data-pmplat="${p}" aria-pressed="${P.platform === p}">${p}</button>`).join('')}</div></div></div>`;
+  const camps = [D.ALL, ...(D.campaigns[d.platform] || [])];
+  const msg = E.msg ? `<div class="pm-msg ${E.msg.ok ? 'ok' : 'bad'}" role="alert">${esc(E.msg.text)}</div>` : '';
+  const form = !canEdit ? '' : `<section class="sec pm-ent"><h3>${E.editing ? 'Edit this change' : 'Record a change'}</h3>
+    <div class="pm-ent-row chg"><label class="pm-f"><span>Date</span><input type="date" data-cf="date" value="${esc(d.date)}" min="2026-10-06" max="${today}"></label>
+      <label class="pm-f"><span>Platform</span><select data-cf="platform">${D.platforms.map((p) => `<option${p === d.platform ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
+      <label class="pm-f"><span>Campaign</span><select data-cf="campaign"><option value="">Pick a campaign…</option>${camps.map((c) => `<option value="${esc(c)}"${c === d.campaign ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+      <label class="pm-f"><span>Change type</span><select data-cf="type">${D.types.map((t) => `<option${t === d.type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div>
+    <div class="pm-ent-row chg2"><label class="pm-f"><span>What changed</span><textarea data-cf="what" rows="3" placeholder="For example: daily budget raised from $100 to $150">${esc(d.what)}</textarea></label>
+      <label class="pm-f"><span>Reason / hypothesis</span><textarea data-cf="reason" rows="3" placeholder="Why we did it and what we expect to happen">${esc(d.reason)}</textarea></label>
+      <label class="pm-f"><span>Changed by</span><input type="text" data-cf="by" value="${esc(d.by)}" autocomplete="off"></label></div>
+    ${msg}<div class="pm-ent-actions"><button class="go" data-pmchg="save">${E.editing ? 'Save changes' : 'Save entry'}</button>${E.editing ? '<button data-pmchg="cancel">Cancel</button>' : '<button data-pmchg="clear">Clear</button>'}</div></section>`;
+
+  const list = D.entries.filter((e) => P.platform === 'All' || e.platform === P.platform);
+  const fp = (x) => (x == null ? '' : ` <small class="pm-pct">${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(0)}%</small>`);
+  const side = (a, b, f, c, lowerBetter) => { if (a == null && b == null) return '—'; const cls = c == null || !lowerBetter ? '' : c < 0 ? ' good' : c > 0 ? ' bad' : ''; return `${a == null ? '—' : f(a)} → ${b == null ? '—' : f(b)}<span class="${cls.trim()}">${fp(c)}</span>`; };
+  const row = (e) => {
+    const im = D.impact[e.id], vd = e.voided;
+    const cells = vd ? '<td colspan="3" class="txt">Not compared: this entry is void.</td>' : !im ? '<td colspan="3">—</td>' : `<td>${side(im.before.spendPerDay, im.after.spendPerDay, (x) => pmUsd(x, 0), im.change.spendPerDay, false)}</td><td>${side(im.before.leadsPerDay, im.after.leadsPerDay, (x) => (Math.round(x * 10) / 10).toString(), im.change.leadsPerDay, false)}</td><td>${side(im.before.cpql, im.after.cpql, (x) => pmUsd(x, 0), im.change.cpql, true)}${im.afterComplete ? '' : `<small class="pm-wait">after: ${im.afterDaysAvailable} of 7 days so far</small>`}</td>`;
+    const acts = canEdit && !vd ? `<button class="mini" data-pmchg-edit="${esc(e.id)}">Edit</button> <button class="mini" data-pmchg-void="${esc(e.id)}">Void</button>` : '';
+    const hist = (e.history || []).length ? `<button class="mini" data-pmchg-hist="${esc(e.id)}">History (${e.history.length})</button>` : '';
+    const main = `<tr class="${vd ? 'pm-void' : ''}"><td class="l">${esc(pmDay(e.date, true))}<small class="pm-sub">by ${esc(e.by)}</small><div class="pm-acts">${hist} ${acts}</div></td><td class="l">${esc(e.campaign)}<small class="pm-sub"><i class="pm-dot" style="background:${PM_COLORS[e.platform] || '#999'}"></i>${esc(e.platform)}</small></td><td class="l">${esc(e.type)}</td><td class="txt l"><span class="st">${esc(e.what)}</span>${vd ? `<div class="pm-voidnote">Void: ${esc(vd.reason)} (${esc(vd.by)}, ${esc(pmWhen(vd.at))})</div>` : ''}</td><td class="txt l"><span class="st">${esc(e.reason)}</span></td>${cells}</tr>`;
+    const open = E.open[e.id] ? `<tr class="pm-hist"><td colspan="8" class="l"><b>Earlier versions</b>${[...e.history].reverse().map((h2) => `<div>${esc(pmWhen(h2.at))} · edited by ${esc(h2.by)} · was: ${esc(pmDay(h2.before.date, true))}, ${esc(h2.before.platform)}, ${esc(h2.before.campaign)}, ${esc(h2.before.type)}, “${esc(h2.before.what)}”, reason “${esc(h2.before.reason)}”, by ${esc(h2.before.by)}</div>`).join('')}</td></tr>` : '';
+    return main + open;
+  };
+  const table = list.length ? `<div class="scroller pm-scroll pm-t-chg"><table><thead><tr><th class="l">Date</th><th class="l">Campaign</th><th class="l">Type</th><th class="l">What changed</th><th class="l">Reason / hypothesis</th><th>Spend / day<small>7 days before → after</small></th><th>Leads / day<small>7 days before → after</small></th><th>CPQL<small>7 days before → after</small></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`
+    : '<div class="empty"><b>No changes recorded</b>' + (canEdit ? 'Use the form above to record the first one.' : 'Nothing has been recorded for this platform yet.') + '</div>';
+  v.innerHTML = tabs + filters + form + `<section class="sec"><h3>Changes (${pmN(list.length)})</h3>${table}</section><p class="pm-foot">The change day itself is left out of both sides. Cost per meeting is not included yet: meetings are not part of this version. Recorded changes also appear as ◆ markers on the graphs.</p>`;
+  wire();
+
+  const read = () => v.querySelectorAll('[data-cf]').forEach((el) => { d[el.dataset.cf] = el.value; });
+  v.querySelectorAll('[data-cf]').forEach((el) => { el.onchange = () => { read(); E.msg = null; if (el.dataset.cf === 'platform') { d.campaign = ''; render(); } }; });
+  const post = async (payload, okText) => { try { await api('/api/pm-changes', payload); E.msg = { ok: true, text: okText }; return true; } catch (e) { E.msg = { ok: false, text: e.message }; render(); return false; } };
+  const done = () => { E.draft = null; E.editing = null; E.data = null; E.err = ''; P.key = ''; P.data = null; render(); }; // the graphs must pick up the new marker
+  const sv = v.querySelector('[data-pmchg=save]');
+  if (sv) sv.onclick = async () => { read(); if (await post({ action: 'save', id: E.editing || undefined, ...d }, E.editing ? 'Changes saved.' : 'Saved.')) done(); };
+  const cl = v.querySelector('[data-pmchg=clear]'); if (cl) cl.onclick = () => { E.draft = null; E.msg = null; render(); };
+  const ca = v.querySelector('[data-pmchg=cancel]'); if (ca) ca.onclick = () => { E.draft = null; E.editing = null; E.msg = null; render(); };
+  v.querySelectorAll('[data-pmchg-edit]').forEach((b) => (b.onclick = () => { const e = D.entries.find((x) => x.id === b.dataset.pmchgEdit); E.editing = e.id; E.draft = { date: e.date, platform: e.platform, campaign: e.campaign, type: e.type, what: e.what, reason: e.reason, by: e.by }; E.msg = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  v.querySelectorAll('[data-pmchg-hist]').forEach((b) => (b.onclick = () => { E.open[b.dataset.pmchgHist] = !E.open[b.dataset.pmchgHist]; render(); }));
+  v.querySelectorAll('[data-pmchg-void]').forEach((b) => (b.onclick = async () => { const e = D.entries.find((x) => x.id === b.dataset.pmchgVoid), reason = prompt(`Void this change (${e.platform}, ${e.campaign}, ${e.date})? It stays in the list, marked void. Why is it wrong?`); if (reason == null) return; if (await post({ action: 'void', id: e.id, reason }, 'Marked void.')) done(); }));
 }
 
 // hover (guide line + dark chip), drag to zoom THIS card, click a line to show only it, double-click to reset this card
