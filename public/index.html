@@ -349,6 +349,7 @@
   .pm-fs select:not([value=""]):focus { outline:2px solid var(--accent) }
   .pm-expw { margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--mute); padding-bottom:3px } .pm-exp { text-decoration:none; padding:5px 11px }
   .pm-more > .mini { margin-bottom:3px }
+  .pm-chart-empty { align-self:start; min-height:0 }
   .pm-note { font-size:12.5px; color:var(--mute); margin:6px 0 10px; line-height:1.5 } .pm-link { border:0; background:none; padding:0; font:inherit; color:var(--accent); cursor:pointer; text-align:left } .pm-link:hover { text-decoration:underline }
   .pm-fun { display:grid; gap:8px; margin:10px 0 } .pm-fr { display:grid; grid-template-columns:160px 1fr 70px 190px; gap:12px; align-items:center; font-size:13px } .pm-fl { color:var(--ink2) } .pm-fb { background:#F1EEE5; border-radius:6px; height:16px; overflow:hidden } .pm-fb i { display:block; height:100%; background:var(--accent); border-radius:6px } .pm-fr b { text-align:right } .pm-fr small { color:var(--mute); font-size:12px }
   @media (max-width:900px) { .pm-fr { grid-template-columns:110px 1fr 56px } .pm-fr small { display:none } }
@@ -1414,9 +1415,9 @@ const PM_CHARTS = [
   { id: 'cpl', title: 'Cost per lead', sub: (per) => `Paid spend ÷ tracker leads, by ${per}.`, metric: 'cpl', fmt: (x) => pmUsd(x, x != null && x < 100 ? 2 : 0), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.leads)} leads` },
   { id: 'spend', title: 'Spend', sub: (per) => `Advertising spend, by ${per}.`, metric: 'spend', fmt: (x) => pmUsd(x), detail: (m) => `${pmN(m.clicks)} clicks · ${pmN(m.leads)} leads` },
   { id: 'cpm', title: 'Cost per meeting', sub: (per) => `Paid spend ÷ meetings taken (from the Sales Portal), by ${per}.`, metric: 'cpMeeting', fmt: (x) => pmUsd(x), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.meetingsTaken)} meetings taken` },
-  { id: 'roas', title: 'ROAS by platform', sub: (per) => `Closed-won revenue ÷ spend for each platform, by ${per}.`, metric: 'roas', fmt: (x) => (x == null ? '—' : x.toFixed(2) + 'x'), detail: (m) => `revenue ${pmUsd(m.revenue)} ÷ spend ${pmUsd(m.spend)}` },
+  { id: 'roas', title: 'ROAS by platform', sub: (per) => `Closed-won revenue ÷ spend for each platform, by ${per}.`, metric: 'roas', zeroNote: 'No paid Closed Won deals in these dates, so ROAS is 0. Pick a longer range (for example from 1 Oct) to see it.', fmt: (x) => (x == null ? '—' : x.toFixed(2) + 'x'), detail: (m) => `revenue ${pmUsd(m.revenue)} ÷ spend ${pmUsd(m.spend)}` },
   { id: 'svr', title: 'Spend and revenue', sub: (per) => `What was spent and what Closed Won deals brought in, side by side, by ${per}.`, metric: 'spend', series: { Spend: 'spend', Revenue: 'revenue' }, fmt: (x) => pmUsd(x), detail: (m) => '' },
-  { id: 'rev', title: 'Closed-won revenue', sub: (per) => `Revenue on Closed Won deals, by the ${per} they closed.`, metric: 'revenue', fmt: (x) => pmUsd(x), detail: (m) => `${pmN(m.won)} closed won · spend ${pmUsd(m.spend)}` },
+  { id: 'rev', title: 'Closed-won revenue', sub: (per) => `Revenue on Closed Won deals, by the ${per} they closed.`, metric: 'revenue', zeroNote: 'No paid Closed Won deals in these dates. Pick a longer range (for example from 1 Oct) to see revenue.', fmt: (x) => pmUsd(x), detail: (m) => `${pmN(m.won)} closed won · spend ${pmUsd(m.spend)}` },
 ];
 // spec: a PM_CHARTS entry plus { wk, gran, names, sel (selected series or null), zoom ([from,to] or null), loading }
 function pmChart(spec) {
@@ -1427,7 +1428,7 @@ function pmChart(spec) {
   const zoomRow = spec.zoom ? `<div class="pm-czoom">Zoomed to <b>${esc(pmDay(wk[0] ? wk[0].from : spec.zoom[0], true))} – ${esc(pmDay(wk.length ? wk[n - 1].to : spec.zoom[1], true))}</b>${spec.loading ? ' …' : ''} <button class="mini" data-pmcreset="${spec.id}">Reset</button></div>` : '';
   const head = `<h3>${spec.title}</h3><p>${spec.sub(per)}</p>${zoomRow}`;
   const vals = wk.flatMap((w) => draw.map((k) => val(w, k))).filter((v) => v != null && isFinite(v));
-  if (!n || !vals.length || !Math.max(...vals)) return `<section class="sec pm-chart">${head}<div class="dempty">${vals.length ? 'Nothing to show: every value is zero in these dates.' : 'No data in these dates.'}</div>${selK ? `<div class="pm-leg"><button class="pm-lg" data-pmleg="${spec.id}|${selK}" aria-pressed="true">Show all</button></div>` : ''}</section>`;
+  if (!n || !vals.length || !Math.max(...vals)) return `<section class="sec pm-chart pm-chart-empty">${head}<div class="dempty">${vals.length ? (spec.zeroNote || 'Nothing to show: every value is zero in these dates.') : 'No data in these dates.'}</div>${selK ? `<div class="pm-leg"><button class="pm-lg" data-pmleg="${spec.id}|${selK}" aria-pressed="true">Show all</button></div>` : ''}</section>`;
   const max = Math.max(...vals) * 1.1, x = (i) => PM_L + (n === 1 ? (PM_CW - PM_L - PM_R) / 2 : (i * (PM_CW - PM_L - PM_R)) / (n - 1)), y = (v) => PM_T + (PM_CH - PM_T - PM_B) * (1 - v / max);
   const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => `<line x1="${PM_L}" x2="${PM_CW - PM_R}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="#ECE9E0"/><text x="${PM_L - 8}" y="${y(max * f) + 4}" text-anchor="end" font-size="11" fill="#6B6B6B">${esc(spec.fmt(max * f))}</text>`).join('');
   const step = Math.ceil(n / 7);
