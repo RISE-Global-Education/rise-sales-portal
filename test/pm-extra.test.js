@@ -59,9 +59,10 @@ test('refunds reduce net revenue; outstanding revenue is kept apart', () => {
   assert.equal(o.cur.refunds, 500); assert.equal(o.cur.netRevenue, 2000); assert.equal(o.cur.outstanding, 800); assert.equal(o.cur.netRoas, 20);
 });
 
-test('a country / owner filter narrows HubSpot counts and hides the cost metrics instead of guessing them', () => {
+test('a country / owner filter shares the spend out by the group\'s share of the platform\'s HubSpot leads and says it is an estimate', () => {
   const o = compute({ ...base, filters: { country: 'India' } });
-  assert.equal(o.cur.crmLeads, 1); assert.equal(o.cur.won, 1); assert.equal(o.cur.spend, 0); assert.equal(o.cur.cpl, null); assert.equal(o.cur.roas, null); assert.equal(o.spendless, true);
+  assert.equal(o.cur.crmLeads, 1); assert.equal(o.cur.won, 1); assert.equal(o.spendless, true);
+  assert.equal(o.cur.spend, 50); assert.equal(o.cur.cpl, 10); assert.equal(o.cur.roas, 50); // 1 of the platform's 2 leads, so half of the $100
   assert.equal(compute({ ...base, filters: { owner: 'Rep Two' } }).cur.crmLeads, 1);
   const camp = compute({ ...base, filters: { campaign: 'leads_a' } });
   assert.equal(camp.cur.spend, 100); assert.equal(camp.spendless, false); // the campaign filter is on the spend side too

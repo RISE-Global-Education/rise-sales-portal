@@ -315,8 +315,8 @@
     .cal { flex-direction:column; left:auto; right:0 } .presets { flex-direction:row; flex-wrap:wrap; border-right:0; border-bottom:1px solid var(--line) } .calbody { width:min(288px,calc(100vw - 40px)) }
   }
   /* Performance Marketing Insights */
-  .pm-tabs { display:flex; flex-wrap:wrap; gap:2px 22px; border-bottom:1px solid var(--line); margin:0 0 16px }
-  .pm-tabs button { padding:11px 2px; background:none; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; color:var(--ink2); font:500 14px Inter, sans-serif; cursor:pointer }
+  .pm-tabs { display:flex; flex-wrap:wrap; gap:2px 12px; border-bottom:1px solid var(--line); margin:0 0 16px }
+  .pm-tabs button { padding:11px 2px; background:none; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; color:var(--ink2); font:500 13px Inter, sans-serif; cursor:pointer }
   .pm-tabs button:hover { color:var(--accent) } .pm-tabs button[aria-selected="true"] { color:var(--accent); border-bottom-color:var(--accent); font-weight:600 }
   .pm-filters { display:flex; flex-wrap:wrap; gap:14px 28px; align-items:center; margin:0 0 10px; padding:12px 16px; background:var(--surface); border:1px solid var(--line); border-radius:14px }
   .pm-fg { display:flex; flex-wrap:wrap; align-items:center; gap:10px } .pm-fg > span:first-child { color:var(--mute); font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase }
@@ -343,8 +343,12 @@
   @media (max-width:900px) { .pm-ent-row, .pm-ent-row.nums { grid-template-columns:repeat(2, minmax(0, 1fr)) } }
   .pm-t-ent th, .pm-t-ent td { padding-left:10px; padding-right:10px } .pm-t-ent td:last-child { white-space:nowrap } .pm-t-ent td .mini { padding:3px 9px }
 
-  .pm-more { margin-top:-4px } .pm-fs { display:inline-flex; flex-direction:column; gap:3px; font-size:11.5px; color:var(--mute) } .pm-fs select { font:500 13px Inter, sans-serif; padding:6px 9px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink2); max-width:170px }
-  .pm-expw { margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--mute) } .pm-exp { text-decoration:none }
+  .pm-filters:has(+ .pm-more) { margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0; border-bottom-style:dashed }
+  .pm-more { margin-top:0; border-top:0; border-top-left-radius:0; border-top-right-radius:0; gap:12px 14px; align-items:flex-end; background:#FCFBF7 }
+  .pm-fs { display:flex; flex-direction:column; gap:4px; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--mute); flex:1 1 105px; min-width:100px; max-width:140px } .pm-fs select { font:500 13px Inter, sans-serif; letter-spacing:0; text-transform:none; padding:7px 9px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--ink2); width:100% }
+  .pm-fs select:not([value=""]):focus { outline:2px solid var(--accent) }
+  .pm-expw { margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--mute); padding-bottom:3px } .pm-exp { text-decoration:none; padding:5px 11px }
+  .pm-more > .mini { margin-bottom:3px }
   .pm-note { font-size:12.5px; color:var(--mute); margin:6px 0 10px; line-height:1.5 } .pm-link { border:0; background:none; padding:0; font:inherit; color:var(--accent); cursor:pointer; text-align:left } .pm-link:hover { text-decoration:underline }
   .pm-fun { display:grid; gap:8px; margin:10px 0 } .pm-fr { display:grid; grid-template-columns:160px 1fr 70px 190px; gap:12px; align-items:center; font-size:13px } .pm-fl { color:var(--ink2) } .pm-fb { background:#F1EEE5; border-radius:6px; height:16px; overflow:hidden } .pm-fb i { display:block; height:100%; background:var(--accent); border-radius:6px } .pm-fr b { text-align:right } .pm-fr small { color:var(--mute); font-size:12px }
   @media (max-width:900px) { .pm-fr { grid-template-columns:110px 1fr 56px } .pm-fr small { display:none } }
@@ -1343,7 +1347,7 @@ function dashboard() {
 
 // ---------- Performance Marketing Insights: ad spend (Daily Lead Tracker) joined with HubSpot leads and deals ----------
 const PM_FROM = '2026-10-06'; // tracking start (same as lib/pm-config.js)
-const PM_SUBS = [['overview', 'Overview'], ['meta', 'Meta'], ['google', 'Google'], ['openai', 'OpenAI'], ['campaigns', 'Campaigns'], ['funnel', 'Leads & Funnel'], ['closedwon', 'Closed Won & Acceptance Sent'], ['expected', 'Expected ROAS'], ['reports', 'Reports'], ['changes', 'Change Tracker'], ['health', 'Data Health']];
+const PM_SUBS = [['overview', 'Overview'], ['meta', 'Meta'], ['google', 'Google'], ['openai', 'OpenAI'], ['campaigns', 'Campaigns'], ['funnel', 'Leads & Funnel'], ['closedwon', 'Closed Won & Acceptance'], ['expected', 'Expected ROAS'], ['reports', 'Reports'], ['changes', 'Change Tracker'], ['health', 'Data Health']];
 const PM_PLATFORM_TAB = { meta: 'Meta', google: 'Google', openai: 'OpenAI' }; // these tabs are fixed to one platform
 const PM_COLORS = { Meta: '#1C7C54', Google: '#D9822B', OpenAI: '#7A6FF0', Total: '#1D1D1F', Spend: '#D9822B', Revenue: '#1C7C54' };
 const pmUsd = (v, d = 0) => (v == null ? '—' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -1376,7 +1380,7 @@ function pmChange(p, absDiff) {
 }
 const pmTile = (label, tip, value, change, hi, sub) => `<div class="pm-tile${hi ? ' hi' : ''}"><div class="pm-tl">${label}${ic(tip)}</div><div class="pm-tv">${value}</div><div class="pm-chg">${change}</div>${sub ? `<div class="pm-sub">${sub}</div>` : ''}</div>`;
 function pmTiles(d, extended) {
-  const c = d.cur, ch = d.change, nz = (x) => (c.spendless ? null : x), mt = (x) => (c.meetingsNA ? null : x), t = [
+  const c = d.cur, ch = d.change, nz = (x) => x, mt = (x) => (c.meetingsNA ? null : x), t = [
     pmTile('Total spend', PM_TIPS.spend, pmUsd(nz(c.spend)), pmChange(ch.spend)),
     pmTile('Leads', PM_TIPS.leads, pmN(nz(c.leads)), pmChange(ch.leads)),
     pmTile('Cost per lead', PM_TIPS.cpl, pmUsd(c.cpl, 2), pmChange(ch.cpl)),
@@ -1473,9 +1477,11 @@ const pmCampCol = { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => 
 // ----- the tab -----
 function pmView(v) {
   const P = (S.pm = S.pm || { sub: 'overview', platform: 'All', gran: 'week', key: '', data: null, err: '', sort: {} });
+  if (!P.restored) { P.restored = true; try { const z = JSON.parse(localStorage.getItem('pm.state') || '{}'); if (z.sub && PM_SUBS.some((x) => x[0] === z.sub)) P.sub = z.sub; if (z.platform) P.platform = z.platform; if (['day', 'week', 'month'].includes(z.gran)) P.gran = z.gran; if (z.f && typeof z.f === 'object') P.f = z.f; } catch {} }
   P.f = P.f || {};
   P.sort = P.sort || {}; P.charts = P.charts || {}; P.sel = P.sel || {}; // per-card zoom and per-card selected line
   if (!P.entered) { P.entered = true; S.mode = 'range'; S.from = today.slice(0, 8) + '01'; S.to = today; P.gran = 'day'; syncControls(); } // first visit: the current month, by day
+  try { localStorage.setItem('pm.state', JSON.stringify({ sub: P.sub === 'entry' ? 'overview' : P.sub, platform: P.platform, gran: P.gran, f: P.f })); } catch {}
   const [f, t] = sel(), sub = P.sub, forced = PM_PLATFORM_TAB[sub], plat = forced || P.platform;
   const gran = sub === 'reports' && P.gran === 'day' ? 'week' : P.gran, key = [f, t, plat, gran, JSON.stringify(P.f)].join('|');
 
@@ -1508,7 +1514,7 @@ function pmView(v) {
   if (sub === 'health') { pmHealth(v, P, tabs, wire); return; }
   if (P.key !== key) {
     P.key = key; P.data = null; P.err = ''; P.charts = {};
-    v.innerHTML = tabs + filters + '<div class="spin">Loading…</div>'; wire();
+    v.innerHTML = filters + tabs + '<div class="spin">Loading…</div>'; wire();
     const url = `/api/pm?from=${f}&to=${t}&platform=${encodeURIComponent(plat)}&gran=${gran}` + Object.entries(P.f).filter(([, x]) => x).map(([k, x]) => `&${k}=${encodeURIComponent(x)}`).join('');
     fetch(url).then(async (r) => {
       if (r.status === 401) return authScreen(await r.json().catch(() => ({})));
@@ -1519,8 +1525,8 @@ function pmView(v) {
     }).catch(() => { if (P.key === key) { P.err = 'Can’t reach the server. Check that it is running, then retry.'; if (S.tab === 'pm') pmView($('view')); } });
     return;
   }
-  if (P.err) { v.innerHTML = tabs + filters + `<div class="empty"><b>Couldn’t load Performance Marketing</b>${esc(P.err)}<br><button class="mini" data-pmretry style="margin-top:10px">Retry</button></div>`; wire(); return; }
-  if (!P.data) { v.innerHTML = tabs + filters + '<div class="spin">Loading…</div>'; wire(); return; }
+  if (P.err) { v.innerHTML = filters + tabs + `<div class="empty"><b>Couldn’t load Performance Marketing</b>${esc(P.err)}<br><button class="mini" data-pmretry style="margin-top:10px">Retry</button></div>`; wire(); return; }
+  if (!P.data) { v.innerHTML = filters + tabs + '<div class="spin">Loading…</div>'; wire(); return; }
 
   const d = P.data, src = d.sources || {}, wk = d.weekly || [], g = d.granularity;
   const fresh = `<div class="pm-fresh"><span><b>Ad spend</b> entered through ${esc(src.sheetLastDay ? pmDay(src.sheetLastDay, true) : '—')}</span><span><b>HubSpot</b> updated ${esc(pmWhen(src.hubspot && src.hubspot.updatedAt))}</span></div>`;
@@ -1529,7 +1535,7 @@ function pmView(v) {
   const zoomBar = d.chartFrom !== d.range[0] ? `<div class="pm-zoom">Short range: the charts show the 14 days up to ${esc(pmDay(d.range[1], true))}.</div>` : '';
   const chartsHtml = `<div class="pm-charts">${PM_CHARTS.map((c) => { const z = P.charts[c.id], use = z && z.data ? z.data : d; return pmChart({ ...c, marks: use.changeMarkers || [], wk: use.weekly || [], gran: use.granularity, names, sel: P.sel[c.id] || null, zoom: z ? z.zoom : null, loading: !!(z && z.loading) }); }).join('')}</div>`;
 
-  let html = tabs + filters + fresh + missing;
+  let html = filters + tabs + fresh + missing;
   if (sub === 'funnel' || sub === 'expected' || sub === 'closedwon') {
     const per = (sp, n) => (n ? sp / n : null), usd2 = (v) => pmUsd(v, 0);
     const rows = (d.byPlatform || []).filter((r) => r.spend > 0 || r.crmLeads > 0 || r.won > 0 || r.openDeals > 0).map((r) => ({ ...r, cpAcc: per(r.spend, r.accSent), cpWon: per(r.spend, r.won), avgOpen: r.openDeals ? r.expectedRevenue / r.openDeals : null }));
@@ -1581,7 +1587,7 @@ function pmView(v) {
   }
   const nc = d.paidNoCampaign || {};
   html += `<p class="pm-foot">Paid leads that cannot be tied to a campaign (auto-tagged or unknown keywords): ${pmN(nc.contacts)} leads, ${pmN(nc.won)} closed won. They are counted in the platform totals but not in any campaign row.</p>`;
-  if (d.spendless) html = html.replace(fresh, `<div class="pm-warn">Cost metrics (spend, cost per lead, ROAS and the like) are hidden while a country, grade, lead status or deal owner filter is on: ad spend cannot be split by those. The HubSpot counts are filtered.</div>` + fresh);
+  if (d.spendless) html = html.replace(fresh, `<div class="pm-warn">Estimate: ad spend is not recorded by country, grade, lead status or deal owner, so each platform’s spend is shared out by this group’s share of that platform’s HubSpot leads. Cost per lead, ROAS and the like are estimates while one of these filters is on. HubSpot counts are exact.</div>` + fresh);
   v.innerHTML = html; wire();
   const slot = $('pmSlot'); if (slot) { if (sub === 'expected') pmPayLater(slot, P, d); else if (sub === 'closedwon') pmRevenueTools(slot, P, d); }
 }
@@ -1681,7 +1687,7 @@ function pmChanges(v, P, tabs, wire, canEdit) {
   };
   const table = list.length ? `<div class="scroller pm-scroll pm-t-chg"><table><thead><tr><th class="l">Date</th><th class="l">Campaign</th><th class="l">Type</th><th class="l">What changed</th><th class="l">Reason / hypothesis</th><th>Spend / day<small>7 days before → after</small></th><th>Leads / day<small>7 days before → after</small></th><th>CPQL<small>7 days before → after</small></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`
     : '<div class="empty"><b>No changes recorded</b>' + (canEdit ? 'Use the form above to record the first one.' : 'Nothing has been recorded for this platform yet.') + '</div>';
-  v.innerHTML = tabs + filters + form + `<section class="sec"><h3>Changes (${pmN(list.length)})</h3>${table}</section><p class="pm-foot">The change day itself is left out of both sides. Cost per meeting is not included yet: meetings are not part of this version. Recorded changes also appear as ◆ markers on the graphs.</p>`;
+  v.innerHTML = filters + tabs + form + `<section class="sec"><h3>Changes (${pmN(list.length)})</h3>${table}</section><p class="pm-foot">The change day itself is left out of both sides. Cost per meeting is not included yet: meetings are not part of this version. Recorded changes also appear as ◆ markers on the graphs.</p>`;
   wire();
 
   const read = () => v.querySelectorAll('[data-cf]').forEach((el) => { d[el.dataset.cf] = el.value; });
@@ -1826,8 +1832,7 @@ function pmHealth(v, P, tabs, wire) {
     const adForm = !canEdit ? '' : `<div class="pm-ent-row chg"><label class="pm-f"><span>Platform</span><select data-hf="ad.platform">${j.platforms.map((p) => `<option${p === D.platform ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></label><label class="pm-f"><span>From</span><input type="date" data-hf="ad.from" value="${esc(D.from)}" min="2026-10-06" max="${today}"></label><label class="pm-f"><span>To</span><input type="date" data-hf="ad.to" value="${esc(D.to)}" min="2026-10-06" max="${today}"></label><label class="pm-f"><span>Spend in Ads Manager ($)</span><input type="text" inputmode="decimal" data-hf="ad.spend" value="${esc(D.spend)}" autocomplete="off"></label></div><div class="pm-ent-actions"><button class="go" data-hsave="ad">Add total</button></div>`;
     const adRows = ads.length ? `<div class="scroller pm-scroll"><table><thead><tr><th class="l">Platform</th><th class="l">Period</th><th>Ads Manager</th><th class="l">Entered by</th><th></th></tr></thead><tbody>${ads.map((a) => `<tr class="${a.voided ? 'pm-void' : ''}"><td class="l">${esc(a.platform)}</td><td class="l">${esc(pmDay(a.from, true))} – ${esc(pmDay(a.to, true))}</td><td>${pmUsd(a.spend, 2)}</td><td class="l">${esc(a.createdBy)}</td><td>${a.voided ? '<span class="pill na">void</span>' : canEdit ? `<button class="mini" data-havoid="${a.id}">Void</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '';
     const dsRows = j.discrepancies.slice().reverse().filter((x) => !x.voided).map((x) => `<tr><td class="l">${esc(pmDay(x.createdAt.slice(0, 10), true))}</td><td class="l">${esc(x.area)}${x.platform ? ' · ' + esc(x.platform) : ''}</td><td class="txt l"><span class="st">${esc(x.message)}</span>${x.resolution ? `<div class="pm-voidnote">Resolved: ${esc(x.resolution)} (${esc(x.resolvedBy)})</div>` : ''}</td><td class="l">${esc(x.createdBy)}</td><td class="l"><span class="pill ${x.status === 'Open' ? 'warn' : 'good'}">${x.status}</span>${canEdit ? (x.status === 'Open' ? ` <button class="mini" data-hres="${x.id}">Resolve</button>` : ` <button class="mini" data-hreopen="${x.id}">Reopen</button>`) : ''}</td></tr>`).join('');
-    v.innerHTML = tabs + `<div class="pm-fresh"><span><b>${bad ? pmN(bad) + ' to look at' : 'Everything agrees'}</b></span><span>Alerts go to: founders ${esc(j.recipients.founders.join(', '))} · marketing ${esc(j.recipients.marketing.join(', '))} · sales ${esc(j.recipients.sales.join(', '))}</span><span>Weekly ROAS target: ${j.roasTarget ? pmX(j.roasTarget) : 'not set yet'}</span></div>
-      <section class="sec"><h3>Alerts right now</h3><ul class="pm-alerts">${alerts}</ul></section>
+    v.innerHTML = tabs + `<section class="sec"><h3>Alerts right now</h3><ul class="pm-alerts">${alerts}</ul></section>
       <section class="sec"><h3>Checks</h3><div class="scroller pm-scroll"><table><thead><tr><th class="l">Area</th><th class="l">Check</th><th class="l">Status</th><th class="l">Detail</th></tr></thead><tbody>${checks.map((c) => `<tr><td class="l">${esc(c.area)}</td><td class="l">${esc(c.title)}</td><td class="l"><span class="pill ${lv[c.level]}">${lab[c.level]}</span></td><td class="txt l"><span class="st">${esc(c.detail)}</span></td></tr>`).join('')}</tbody></table></div></section>
       <section class="sec pm-ent"><h3>Ads Manager totals</h3><p class="pm-note">${canEdit ? 'Type what the ad platform’s own dashboard shows for a period. ' : ''}The tracker is checked against these and flagged when more than ${j.tolerance}% apart.</p>${adForm}${adRows}</section>
       <section class="sec pm-ent"><h3>Raise a discrepancy</h3><p class="pm-note">Something looks wrong? Tell the marketing team here.</p>
