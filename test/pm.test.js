@@ -116,3 +116,17 @@ test('charts: a short range (one day) shows the 14 days up to its end by day; a 
   assert.equal(long.granularity, 'week');
   assert.equal(long.weekly.at(-1).week, '2026-12-14');
 });
+
+test('Period toggle: day, week and month buckets cover the range exactly; a zoom window narrows it', () => {
+  const r2 = [{ ...rows[0], date: '2026-10-06' }, { ...rows[0], date: '2026-11-15', spend: 10 }, { ...rows[0], date: '2026-12-20', spend: 20 }];
+  const base = { sheetRows: r2, hs, from: '2026-10-06', to: '2026-12-20' };
+  const m = compute({ ...base, gran: 'month' });
+  assert.deepEqual(m.weekly.map((w) => [w.from, w.to]), [['2026-10-06', '2026-10-31'], ['2026-11-01', '2026-11-30'], ['2026-12-01', '2026-12-20']]);
+  assert.equal(m.weekly[1].Total.spend, 10);
+  const w = compute({ ...base, gran: 'week' });
+  assert.equal(w.weekly[0].week, '2026-10-05'); assert.equal(w.weekly[0].from, '2026-10-06'); // first week starts on the range, not the Monday before
+  assert.equal(w.weekly.reduce((a, x) => a + x.Total.spend, 0), compute(base).cur.spend); // buckets add up to the total
+  const z = compute({ ...base, gran: 'day', zoom: ['2026-11-10', '2026-11-20'] });
+  assert.equal(z.zoomed, true); assert.equal(z.weekly.length, 11); assert.equal(z.weekly[5].Total.spend, 10); // 15 Nov
+  assert.equal(z.cur.spend, compute(base).cur.spend); // the KPIs do not follow the zoom
+});

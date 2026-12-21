@@ -7,7 +7,7 @@ const cfg = require('../lib/pm-config');
 const { today } = require('../lib/tz');
 
 // Performance Marketing Insights. Every signed-in user can read (founders are read-only); editing arrives with the
-// editor-only actions in later steps. GET ?from=YYYY-MM-DD&to=YYYY-MM-DD&platform=All|Meta|Google|OpenAI|Other
+// editor-only actions in later steps. GET ?from=YYYY-MM-DD&to=YYYY-MM-DD&platform=All|Meta|Google|OpenAI|Other&gran=day|week|month&zf=&zt= (zoom window for the charts)
 module.exports = async (req, res) => {
   const user = await authorize(req, res);
   if (!user) return;
@@ -18,7 +18,7 @@ module.exports = async (req, res) => {
     if (from > to) return json(res, 400, { error: 'The start date is after the end date.' });
     const [s, h] = await Promise.all([sheet.load(), crm.load()]);
     const out = compute({
-      sheetRows: s.rows, hs: h, from, to, platform: q.platform || 'All',
+      sheetRows: s.rows, hs: h, from, to, platform: q.platform || 'All', gran: q.gran, zoom: isDay(q.zf) && isDay(q.zt) ? [q.zf, q.zt] : null,
       sources: { sheet: { updatedAt: s.updatedAt, via: s.source, rows: s.rows.length }, hubspot: { updatedAt: h.updatedAt, contacts: h.contacts.length, won: h.won.length, open: h.open.length } },
     });
     json(res, 200, { ...out, access: user.pm });

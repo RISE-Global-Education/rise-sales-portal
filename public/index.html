@@ -315,16 +315,31 @@
     .cal { flex-direction:column; left:auto; right:0 } .presets { flex-direction:row; flex-wrap:wrap; border-right:0; border-bottom:1px solid var(--line) } .calbody { width:min(288px,calc(100vw - 40px)) }
   }
   /* Performance Marketing Insights */
-  .pm-seg { margin:0 0 14px; flex-wrap:wrap } .pm-fresh { display:flex; flex-wrap:wrap; gap:6px 24px; font-size:12.5px; color:var(--mute); margin:0 0 14px } .pm-fresh b { color:var(--ink2) }
+  .pm-tabs { display:flex; flex-wrap:wrap; gap:2px 28px; border-bottom:1px solid var(--line); margin:0 0 16px }
+  .pm-tabs button { padding:11px 2px; background:none; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; color:var(--ink2); font:500 15px Inter, sans-serif; cursor:pointer }
+  .pm-tabs button:hover { color:var(--accent) } .pm-tabs button[aria-selected="true"] { color:var(--accent); border-bottom-color:var(--accent); font-weight:600 }
+  .pm-filters { display:flex; flex-wrap:wrap; gap:10px 36px; align-items:center; margin:0 0 16px }
+  .pm-fg { display:flex; flex-wrap:wrap; align-items:center; gap:8px } .pm-fg > span:first-child { color:var(--mute); margin-right:2px }
+  .pm-fg button { border:1px solid var(--line); background:var(--surface); padding:7px 18px; border-radius:10px; font:500 14px Inter, sans-serif; color:var(--ink2); cursor:pointer }
+  .pm-fg button:hover { border-color:var(--accent) } .pm-fg button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff }
+  .pm-range { color:var(--mute); margin-left:8px } .pm-hint { color:var(--mute); font-size:12px; margin-left:10px }
+  .pm-fresh { display:flex; flex-wrap:wrap; gap:6px 24px; font-size:12.5px; color:var(--mute); margin:0 0 12px } .pm-fresh b { color:var(--ink2) }
   .pm-warn { padding:10px 14px; margin:0 0 12px; border-radius:10px; background:var(--warn-bg); color:var(--warn); font-size:13px }
+  .pm-zoom { font-size:12.5px; color:var(--mute); margin:0 0 10px } .pm-zoom b { color:var(--ink2) } .pm-zoom .mini { margin-left:6px }
   .pm-lead { margin:0 0 10px; color:var(--mute); font-size:13px }
-  .pm-tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; margin:0 0 16px }
-  .pm-tile { padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--surface) } .pm-tv { font:700 26px/1.1 "Red Hat Display", Inter, sans-serif; margin:6px 0 4px }
-  .pm-chg { font-size:12px; color:var(--mute) } .pm-chg.good { color:var(--good) } .pm-chg.bad { color:var(--bad) } .pm-sub { margin-top:4px; font-size:12px; color:var(--mute) }
-  .pm-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:14px; margin:0 0 16px } .pm-charts svg { width:100%; height:auto; display:block }
-  .pm-leg { display:flex; flex-wrap:wrap; gap:14px; margin-top:6px; font-size:12px; color:var(--mute) } .pm-leg i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px }
+  .pm-charts { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin:0 0 18px }
+  .pm-chart { padding:20px 22px } .pm-chart > h3 { font-size:19px } .pm-chart > p { margin:2px 0 10px }
+  .pm-svg { width:100%; height:auto; display:block; cursor:crosshair; touch-action:pan-y; user-select:none; -webkit-user-select:none }
+  .pm-leg { display:flex; flex-wrap:wrap; gap:4px 18px; margin:4px 0 12px 50px; font-size:12px; color:var(--ink2) } .pm-leg i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px } .pm-hid { color:var(--mute) }
+  .pm-chip { display:inline-block; max-width:100%; background:#1D2B25; color:#fff; border-radius:6px; padding:7px 12px; font-size:12px; line-height:1.45 }
+  .pm-tiles { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:14px; margin:0 0 18px }
+  .pm-tile { padding:18px 20px; border-radius:14px; background:var(--surface); box-shadow:var(--shadow) } .pm-tile.hi { background:#E3F1EA }
+  .pm-tl { display:flex; align-items:center; color:var(--ink2); font-size:14px } .pm-tv { font:600 32px/1.15 "Red Hat Display", Inter, sans-serif; margin:8px 0 6px }
+  .pm-chg { font-size:12px; color:var(--mute) } .pm-sub { margin-top:3px; font-size:12px; color:var(--mute) }
   .pm-scroll { max-height:none; border:1px solid var(--line); border-radius:12px } .pm-foot { margin:16px 0 0; font-size:12.5px; color:var(--mute); line-height:1.6 }
-  .dboard + .pm-foot, #view > .sec { margin-bottom:16px }
+  #view > .sec { margin-bottom:16px }
+  @media (max-width:1100px) { .pm-tiles { grid-template-columns:repeat(3, minmax(0, 1fr)) } }
+  @media (max-width:900px) { .pm-charts { grid-template-columns:1fr } .pm-tiles { grid-template-columns:repeat(2, minmax(0, 1fr)) } }
 </style>
 </head>
 <body>
@@ -1289,13 +1304,22 @@ function dashboard() {
 }
 
 // ---------- Performance Marketing Insights: ad spend (Daily Lead Tracker) joined with HubSpot leads and deals ----------
-const PM_SUBS = [['overview', 'Overview', 'All'], ['meta', 'Meta Ads', 'Meta'], ['google', 'Google Ads', 'Google'], ['other', 'OpenAI / Other', 'Other'], ['campaigns', 'Campaign Performance', 'All']];
+const PM_FROM = '2026-10-06'; // tracking start (same as lib/pm-config.js)
+const PM_SUBS = [['overview', 'Overview'], ['meta', 'Meta'], ['google', 'Google'], ['openai', 'OpenAI'], ['campaigns', 'Campaigns'], ['funnel', 'Leads & Funnel'], ['closedwon', 'Closed Won & Acceptance Sent'], ['expected', 'Expected ROAS']];
+const PM_PLATFORM_TAB = { meta: 'Meta', google: 'Google', openai: 'OpenAI' }; // these tabs are fixed to one platform
+const PM_COMING = {
+  funnel: ['Leads & Funnel', 'Leads → qualified leads → meetings → applications → acceptance sent → closed won, with the count and the cost at every step, by platform.'],
+  closedwon: ['Closed Won & Acceptance Sent', 'A student-by-student table (name, country, grade, platform, campaign, lead, meeting, acceptance and closed-won dates, owner, amount, time to convert). Click a student for the deal and its status history.'],
+  expected: ['Expected ROAS', 'Open deals at Application Filled and Acceptance Sent, leads tagged "Will Pay Later" or "Might Be Interested Later", the expected value of each, and the cumulative expected revenue.'],
+};
 const PM_COLORS = { Meta: '#1C7C54', Google: '#D9822B', OpenAI: '#7A6FF0', Total: '#1D1D1F' };
 const pmUsd = (v, d = 0) => (v == null ? '—' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
 const pmN = (v) => (v == null ? '—' : Math.round(v).toLocaleString('en-US'));
 const pmX = (v) => (v == null ? '—' : v.toFixed(2) + 'x');
 const pmP = (v) => (v == null ? '—' : (v * 100).toFixed(2) + '%');
 const pmWhen = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'never');
+const pmDay = (iso, withYear) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+const pmDays = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5) + 1;
 const PM_TIPS = {
   spend: 'Total advertising spend in the selected dates, from the Daily Lead Tracker.',
   leads: 'Leads reported by the ad platform in the Daily Lead Tracker (form submits / conversions).',
@@ -1305,61 +1329,67 @@ const PM_TIPS = {
   won: 'Closed Won deals closed in the selected dates, attributed to the lead’s original traffic source (Paid Social = Meta, Paid Search = Google).',
   revenue: 'Amount on those Closed Won deals in HubSpot.',
   roas: 'Return on ad spend = Closed Won revenue ÷ spend.',
-  expectedRoas: 'Expected ROAS = expected revenue of the open paid deals at Application Filled and Acceptance Sent ÷ spend. Each deal counts as $2,500 (India, Pakistan) or $3,250 (everywhere else). Open deals are as of now, not dated.',
+  expectedRoas: 'Expected ROAS = expected revenue of the open paid deals at Application Filled and Acceptance Sent ÷ spend. Each deal counts as $2,500 (India, Pakistan) or $3,250 (everywhere else). Open deals are as of now, not dated, so this is only meaningful over a week or more.',
   cac: 'Cost per closed won deal = spend ÷ Closed Won deals.',
   clicks: 'Clicks reported by the ad platform.', cpc: 'Cost per click = spend ÷ clicks.', ctr: 'Click-through rate = clicks ÷ impressions.', impressions: 'Times the ads were shown.', reach: 'People reached (Meta only).',
 };
 
-function pmChange(p, lowerBetter) {
-  if (p == null) return '<span class="pm-chg">no earlier data</span>';
-  if (Math.abs(p) < 0.5) return '<span class="pm-chg">▬ 0% vs previous</span>';
-  const up = p > 0, good = lowerBetter ? !up : up;
-  return `<span class="pm-chg ${good ? 'good' : 'bad'}">${up ? '▲' : '▼'} ${Math.abs(p).toFixed(0)}% vs previous</span>`;
+// ----- KPI tiles -----
+function pmChange(p, absDiff) {
+  if (absDiff != null) return `vs previous period ${absDiff > 0 ? '+' : absDiff < 0 ? '−' : ''}${pmN(Math.abs(absDiff))}`;
+  if (p == null) return 'no earlier data to compare';
+  return `vs previous period ${p > 0.5 ? '+' : p < -0.5 ? '−' : ''}${Math.abs(p) < 0.5 ? '0' : Math.abs(p).toFixed(0)}%`;
 }
-function pmTile(label, tip, value, change, lowerBetter, sub) {
-  return `<div class="pm-tile"><div class="hl">${label}${ic(tip)}</div><div class="pm-tv">${value}</div><div>${pmChange(change, lowerBetter)}</div>${sub ? `<div class="pm-sub">${sub}</div>` : ''}</div>`;
-}
+const pmTile = (label, tip, value, change, hi, sub) => `<div class="pm-tile${hi ? ' hi' : ''}"><div class="pm-tl">${label}${ic(tip)}</div><div class="pm-tv">${value}</div><div class="pm-chg">${change}</div>${sub ? `<div class="pm-sub">${sub}</div>` : ''}</div>`;
 function pmTiles(d, extended) {
-  const c = d.cur, ch = d.change;
-  const t = [
-    pmTile('Total spend', PM_TIPS.spend, pmUsd(c.spend), ch.spend, false),
-    pmTile('Leads', PM_TIPS.leads, pmN(c.leads), ch.leads, false),
-    pmTile('Cost per lead', PM_TIPS.cpl, pmUsd(c.cpl, 2), ch.cpl, true),
-    pmTile('Qualified leads', PM_TIPS.qualified, pmN(c.qualified), ch.qualified, false, `${pmN(c.crmLeads)} leads in HubSpot`),
-    pmTile('Cost per qualified lead', PM_TIPS.cpql, pmUsd(c.cpql, 2), ch.cpql, true),
-    pmTile('Closed won', PM_TIPS.won, pmN(c.won), ch.won, false),
-    pmTile('Revenue', PM_TIPS.revenue, pmUsd(c.revenue), ch.revenue, false),
-    pmTile('ROAS', PM_TIPS.roas, pmX(c.roas), ch.roas, false, 'revenue ÷ spend'),
-    pmTile('Expected ROAS', PM_TIPS.expectedRoas, pmX(c.expectedRoas), ch.expectedRoas, false, `${pmN(c.openDeals)} open deals · ${pmUsd(c.expectedRevenue)}`),
-    pmTile('Cost per closed won (CAC)', PM_TIPS.cac, pmUsd(c.cac), ch.cac, true),
+  const c = d.cur, ch = d.change, t = [
+    pmTile('Total spend', PM_TIPS.spend, pmUsd(c.spend), pmChange(ch.spend)),
+    pmTile('Leads', PM_TIPS.leads, pmN(c.leads), pmChange(ch.leads)),
+    pmTile('Cost per lead', PM_TIPS.cpl, pmUsd(c.cpl, 2), pmChange(ch.cpl)),
+    pmTile('Qualified leads', PM_TIPS.qualified, pmN(c.qualified), pmChange(ch.qualified), false, `${pmN(c.crmLeads)} leads in HubSpot`),
+    pmTile('Cost per qualified lead', PM_TIPS.cpql, pmUsd(c.cpql, 2), pmChange(ch.cpql)),
+    pmTile('Closed-won deals', PM_TIPS.won, pmN(c.won), pmChange(null, c.won - d.prev.won)),
+    pmTile('Revenue', PM_TIPS.revenue, pmUsd(c.revenue), pmChange(ch.revenue)),
+    pmTile('ROAS', PM_TIPS.roas, pmX(c.roas), 'revenue ÷ spend', true),
+    pmTile('Expected ROAS', PM_TIPS.expectedRoas, pmX(c.expectedRoas), `${pmN(c.openDeals)} open deals · ${pmUsd(c.expectedRevenue)}`, true),
+    pmTile('Cost per closed-won (CAC)', PM_TIPS.cac, pmUsd(c.cac), pmChange(ch.cac)),
   ];
   if (extended) t.push(
-    pmTile('Impressions', PM_TIPS.impressions, pmN(c.impressions), ch.impressions, false),
-    pmTile('Clicks', PM_TIPS.clicks, pmN(c.clicks), ch.clicks, false),
-    pmTile('CTR', PM_TIPS.ctr, pmP(c.ctr), ch.ctr, false),
-    pmTile('CPC', PM_TIPS.cpc, pmUsd(c.cpc, 2), ch.cpc, true));
-  if (extended && c.reach) t.push(pmTile('Reach', PM_TIPS.reach, pmN(c.reach), ch.reach, false));
+    pmTile('Impressions', PM_TIPS.impressions, pmN(c.impressions), pmChange(ch.impressions)),
+    pmTile('Clicks', PM_TIPS.clicks, pmN(c.clicks), pmChange(ch.clicks)),
+    pmTile('CTR', PM_TIPS.ctr, pmP(c.ctr), pmChange(ch.ctr)),
+    pmTile('CPC', PM_TIPS.cpc, pmUsd(c.cpc, 2), pmChange(ch.cpc)));
+  if (extended && c.reach) t.push(pmTile('Reach', PM_TIPS.reach, pmN(c.reach), pmChange(ch.reach)));
   return `<div class="pm-tiles">${t.join('')}</div>`;
 }
 
-// weekly line chart. Hover a point for the spend, the lead counts and the arithmetic behind it.
-function pmChart(title, sub, weekly, names, pick, fmt, tipOf) {
-  const W = 620, H = 230, L = 54, R = 14, T = 12, B = 34, n = weekly.length;
-  const vals = weekly.flatMap((w) => names.map((k) => pick(w[k]))).filter((v) => v != null && isFinite(v));
-  if (!n || !vals.length || !Math.max(...vals)) return `<section class="sec"><h3>${title}</h3><p>${sub}</p><div class="dempty">${vals.length ? 'Nothing to show: every value is zero in these dates.' : 'No data in these dates.'}</div></section>`;
-  const max = Math.max(...vals) * 1.1 || 1, x = (i) => L + (n === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (n - 1)), y = (v) => T + (H - T - B) * (1 - v / max);
-  const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => `<line x1="${L}" x2="${W - R}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="#E5E2D9"/><text x="${L - 6}" y="${y(max * f) + 4}" text-anchor="end" font-size="10" fill="#6B6B6B">${esc(fmt(max * f))}</text>`).join('');
-  const xl = weekly.map((w, i) => (n <= 8 || i % Math.ceil(n / 8) === 0 ? `<text x="${x(i)}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#6B6B6B">${esc(new Date(w.from + 'T00:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }))}</text>` : '')).join('');
-  const lines = names.map((k) => {
-    let path = '', pts = '';
-    weekly.forEach((w, i) => { const v = pick(w[k]); if (v == null || !isFinite(v)) { path += ' '; return; } path += (path.endsWith(' ') || !path ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pts += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" fill="${PM_COLORS[k] || '#555'}"><title>${esc(tipOf(w, k))}</title></circle>`; });
-    return `<path d="${path.trim()}" fill="none" stroke="${PM_COLORS[k] || '#555'}" stroke-width="2" ${k === 'Total' ? 'stroke-dasharray="5 4"' : ''}/>${pts}`;
+// ----- trend charts: hover for the numbers behind a point, drag across to zoom, double-click to reset -----
+const PM_CW = 640, PM_CH = 250, PM_L = 50, PM_R = 14, PM_T = 14, PM_B = 30;
+function pmBucketLabel(w, gran) { return gran === 'month' ? new Date(w.from + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : gran === 'week' && w.from !== w.to ? pmDay(w.from) + ' – ' + pmDay(w.to) : pmDay(w.from); }
+// spec: { title, sub, pick(m), fmt(v), chip(w) -> text for the dark chip, names, wk, gran }
+function pmChart(spec) {
+  const { wk, gran } = spec, n = wk.length;
+  const shown = spec.names.filter((k) => k === 'Total' || wk.some((w) => (w[k].spend || 0) > 0));
+  const hidden = spec.names.filter((k) => !shown.includes(k));
+  const vals = wk.flatMap((w) => shown.map((k) => spec.pick(w[k]))).filter((v) => v != null && isFinite(v));
+  const head = `<h3>${spec.title}</h3><p>${spec.sub}</p>`;
+  if (!n || !vals.length || !Math.max(...vals)) return `<section class="sec pm-chart">${head}<div class="dempty">${vals.length ? 'Nothing to show: every value is zero in these dates.' : 'No data in these dates.'}</div></section>`;
+  const max = Math.max(...vals) * 1.1, x = (i) => PM_L + (n === 1 ? (PM_CW - PM_L - PM_R) / 2 : (i * (PM_CW - PM_L - PM_R)) / (n - 1)), y = (v) => PM_T + (PM_CH - PM_T - PM_B) * (1 - v / max);
+  const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => `<line x1="${PM_L}" x2="${PM_CW - PM_R}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="#ECE9E0"/><text x="${PM_L - 8}" y="${y(max * f) + 4}" text-anchor="end" font-size="11" fill="#6B6B6B">${esc(spec.fmt(max * f))}</text>`).join('');
+  const step = Math.ceil(n / 7);
+  const xl = wk.map((w, i) => (i % step === 0 ? `<text x="${x(i)}" y="${PM_CH - 10}" text-anchor="middle" font-size="11" fill="#6B6B6B">${esc(gran === 'month' ? pmBucketLabel(w, gran) : pmDay(w.from))}</text>` : '')).join('');
+  const lines = shown.map((k) => {
+    let path = '', last = -1;
+    wk.forEach((w, i) => { const v = spec.pick(w[k]); if (v == null || !isFinite(v)) { path += ' '; return; } path += (path === '' || path.endsWith(' ') ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); last = i; });
+    const dot = last >= 0 && (k === 'Total' || n <= 14) ? wk.map((w, i) => { const v = spec.pick(w[k]); return v != null && isFinite(v) && (n <= 14 || i === last) ? `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i === last && k === 'Total' ? 4.5 : 3}" fill="${PM_COLORS[k] || '#555'}"/>` : ''; }).join('') : '';
+    return `<path d="${path.trim()}" fill="none" stroke="${PM_COLORS[k] || '#555'}" stroke-width="2.2" stroke-linejoin="round" ${k === 'Total' ? 'stroke-dasharray="5 4"' : ''}/>${dot}`;
   }).join('');
-  const leg = names.map((k) => `<span><i style="background:${PM_COLORS[k] || '#555'}"></i>${esc(k)}</span>`).join('');
-  return `<section class="sec"><h3>${title}</h3><p>${sub}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">${grid}${xl}${lines}</svg><div class="pm-leg">${leg}</div></section>`;
+  const hov = shown.map((k) => `<circle class="pm-hd" data-k="${k}" r="4.5" fill="${PM_COLORS[k] || '#555'}" stroke="#fff" stroke-width="1.5" visibility="hidden"/>`).join('');
+  const xs = wk.map((w, i) => Math.round(x(i) * 10) / 10), ys = wk.map((w) => Object.fromEntries(shown.map((k) => { const v = spec.pick(w[k]); return [k, v != null && isFinite(v) ? Math.round(y(v) * 10) / 10 : null]; })));
+  const chips = wk.map((w) => spec.chip(w, shown));
+  const leg = shown.map((k) => `<span><i style="background:${PM_COLORS[k] || '#555'}"></i>${esc(k)}</span>`).join('') + (hidden.length ? `<span class="pm-hid">${esc(hidden.join(', '))} hidden: no spend in period</span>` : '');
+  return `<section class="sec pm-chart">${head}<svg class="pm-svg" viewBox="0 0 ${PM_CW} ${PM_CH}" role="img" aria-label="${esc(spec.title)}" data-xs="${esc(JSON.stringify(xs))}" data-ys="${esc(JSON.stringify(ys))}" data-chips="${esc(JSON.stringify(chips))}" data-w0="${PM_CW}">${grid}${xl}${lines}<line class="pm-guide" y1="${PM_T}" y2="${PM_CH - PM_B}" stroke="#9A9A9A" stroke-dasharray="3 3" visibility="hidden"/>${hov}<rect class="pm-sel" y="${PM_T}" height="${PM_CH - PM_T - PM_B}" fill="rgba(28,124,84,.14)" visibility="hidden"/></svg><div class="pm-leg">${leg}</div><div class="pm-chip">${esc(chips[n - 1])}</div></section>`;
 }
-const pmWeekTip = (w, k) => { const m = w[k]; return `${k}, ${w.from === w.to ? w.from : 'week of ' + w.from + ' to ' + w.to}\nSpend ${pmUsd(m.spend)} · leads ${pmN(m.leads)} · qualified ${pmN(m.qualified)}\nCPL = ${pmUsd(m.spend)} ÷ ${pmN(m.leads)} = ${pmUsd(m.cpl, 2)}\nCPQL = ${pmUsd(m.spend)} ÷ ${pmN(m.qualified)} = ${pmUsd(m.cpql, 2)}`; };
-
 // sortable table: cols = [{ k, label, f (formatter), tip, left }]
 function pmTable(id, cols, rows) {
   const s = S.pm.sort[id], q = (S.q || '').trim().toLowerCase();
@@ -1379,21 +1409,41 @@ const PM_COLS = {
   cac: { k: 'cac', label: 'CAC', f: (v) => pmUsd(v), tip: PM_TIPS.cac }, roas: { k: 'roas', label: 'ROAS', f: pmX, tip: PM_TIPS.roas },
   eroas: { k: 'expectedRoas', label: 'Expected ROAS', f: pmX, tip: PM_TIPS.expectedRoas },
 };
+const pmCampCol = { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => esc(v2) + (r.inTracker ? '' : ' <span class="pill na" title="Seen on HubSpot leads but not in the ad tracker">not in tracker</span>') };
 
+// ----- the tab -----
 function pmView(v) {
-  const P = (S.pm = S.pm || { sub: 'overview', key: '', data: null, err: '', sort: {} });
+  const P = (S.pm = S.pm || { sub: 'overview', platform: 'All', gran: 'week', zoom: null, key: '', data: null, err: '', sort: {} });
   P.sort = P.sort || {};
-  const [f, t] = sel(), sub = PM_SUBS.find((x) => x[0] === P.sub) || PM_SUBS[0], key = `${f}|${t}|${sub[2]}`;
-  const seg = `<div class="seg pm-seg" role="group" aria-label="Section">${PM_SUBS.map(([id, lab]) => `<button data-pmsub="${id}" aria-pressed="${id === sub[0]}">${lab}</button>`).join('')}</div>`;
+  if (!P.entered) { P.entered = true; S.mode = 'range'; S.from = PM_FROM; S.to = today; syncControls(); } // first visit: the whole tracked period
+  const [f, t] = sel(), sub = P.sub, forced = PM_PLATFORM_TAB[sub], plat = forced || P.platform;
+  const zoomDays = P.zoom ? pmDays(P.zoom[0], P.zoom[1]) : 0, gran = P.zoom && zoomDays <= 35 ? 'day' : P.gran;
+  const key = [f, t, plat, gran, P.zoom ? P.zoom.join('~') : ''].join('|');
+
+  const tabs = `<div class="pm-tabs" role="tablist">${PM_SUBS.map(([id, lab]) => `<button role="tab" data-pmsub="${id}" aria-selected="${id === sub}">${lab}</button>`).join('')}</div>`;
+  const hasFilters = !PM_COMING[sub];
+  const platforms = ['All', 'Meta', 'Google', 'OpenAI', ...(P.data ? (P.data.platforms || []).filter((p) => !['Meta', 'Google', 'OpenAI'].includes(p)) : [])];
+  const filters = !hasFilters ? '' : `<div class="pm-filters"><div class="pm-fg"><span>Period:</span>${[['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly']].map(([id, lab]) => `<button data-pmgran="${id}" aria-pressed="${P.gran === id}">${lab}</button>`).join('')}<span class="pm-range">${esc(pmDay(f, true))} – ${esc(pmDay(t, true))}</span><span class="pm-hint">change the dates with the date picker above</span></div>${forced ? '' : `<div class="pm-fg"><span>Platform:</span>${platforms.map((p) => `<button data-pmplat="${p}" aria-pressed="${P.platform === p}">${p}</button>`).join('')}</div>`}</div>`;
   const wire = () => {
-    v.querySelectorAll('[data-pmsub]').forEach((b) => (b.onclick = () => { P.sub = b.dataset.pmsub; render(); }));
+    v.querySelectorAll('[data-pmsub]').forEach((b) => (b.onclick = () => { P.sub = b.dataset.pmsub; P.zoom = null; render(); }));
+    v.querySelectorAll('[data-pmgran]').forEach((b) => (b.onclick = () => { P.gran = b.dataset.pmgran; P.zoom = null; render(); }));
+    v.querySelectorAll('[data-pmplat]').forEach((b) => (b.onclick = () => { P.platform = b.dataset.pmplat; P.zoom = null; render(); }));
     v.querySelectorAll('th[data-pmc]').forEach((th) => (th.onclick = (e) => { if (e.target.closest('.i')) return; const id = th.dataset.pmt, s = P.sort[id]; P.sort[id] = { col: th.dataset.pmc, dir: s && s.col === th.dataset.pmc && s.dir === 1 ? -1 : 1 }; render(); }));
     const rt = v.querySelector('[data-pmretry]'); if (rt) rt.onclick = () => { P.key = ''; P.err = ''; render(); };
+    const rz = v.querySelector('[data-pmreset]'); if (rz) rz.onclick = () => { P.zoom = null; render(); };
+    v.querySelectorAll('.pm-svg').forEach((svg) => pmWireChart(svg, P));
   };
+
+  if (PM_COMING[sub]) {
+    const [title, text] = PM_COMING[sub];
+    v.innerHTML = tabs + `<section class="sec"><h3>${esc(title)}</h3><p>Planned for the next step of this tab.</p><div class="dempty" style="text-align:left;padding:22px">${esc(text)}<br><br>It needs the Sales Portal’s meeting logic joined to each lead’s source, which is not in this first version.</div></section>`;
+    wire(); return;
+  }
   if (P.key !== key) {
     P.key = key; P.data = null; P.err = '';
-    v.innerHTML = seg + '<div class="spin">Loading…</div>'; wire();
-    fetch(`/api/pm?from=${f}&to=${t}&platform=${encodeURIComponent(sub[2])}`).then(async (r) => {
+    v.innerHTML = tabs + filters + '<div class="spin">Loading…</div>'; wire();
+    const url = `/api/pm?from=${f}&to=${t}&platform=${encodeURIComponent(plat)}&gran=${gran}${P.zoom ? `&zf=${P.zoom[0]}&zt=${P.zoom[1]}` : ''}`;
+    fetch(url).then(async (r) => {
       if (r.status === 401) return authScreen(await r.json().catch(() => ({})));
       const j = await r.json().catch(() => ({ error: 'Unexpected answer from the server.' }));
       if (P.key !== key) return;
@@ -1402,33 +1452,67 @@ function pmView(v) {
     }).catch(() => { if (P.key === key) { P.err = 'Can’t reach the server. Check that it is running, then retry.'; if (S.tab === 'pm') pmView($('view')); } });
     return;
   }
-  if (P.err) { v.innerHTML = seg + `<div class="empty"><b>Couldn’t load Performance Marketing</b>${esc(P.err)}<br><button class="mini" data-pmretry style="margin-top:10px">Retry</button></div>`; wire(); return; }
-  if (!P.data) { v.innerHTML = seg + '<div class="spin">Loading…</div>'; wire(); return; }
+  if (P.err) { v.innerHTML = tabs + filters + `<div class="empty"><b>Couldn’t load Performance Marketing</b>${esc(P.err)}<br><button class="mini" data-pmretry style="margin-top:10px">Retry</button></div>`; wire(); return; }
+  if (!P.data) { v.innerHTML = tabs + filters + '<div class="spin">Loading…</div>'; wire(); return; }
 
-  const d = P.data, src = d.sources || {};
+  const d = P.data, src = d.sources || {}, wk = d.weekly || [], g = d.granularity;
   const fresh = `<div class="pm-fresh"><span><b>Ad tracker</b> updated ${esc(pmWhen(src.sheet && src.sheet.updatedAt))} · ${pmN(src.sheet && src.sheet.rows)} daily rows${src.sheetLastDay ? ' · data through ' + esc(src.sheetLastDay) : ''}</span><span><b>HubSpot</b> updated ${esc(pmWhen(src.hubspot && src.hubspot.updatedAt))} · ${pmN(src.hubspot && src.hubspot.contacts)} leads, ${pmN(src.hubspot && src.hubspot.won)} closed won, ${pmN(src.hubspot && src.hubspot.open)} open deals</span></div>`;
   const missing = (!src.sheet || !src.sheet.updatedAt ? '<div class="pm-warn">The ad tracker has not been loaded yet, so spend shows as $0.</div>' : '') + (!src.hubspot || !src.hubspot.updatedAt ? '<div class="pm-warn">HubSpot data has not been loaded yet. It loads once a day.</div>' : '');
-  const names = sub[0] === 'overview' || sub[0] === 'campaigns' ? ['Meta', 'Google', 'OpenAI', 'Total'] : sub[2] === 'Other' ? (d.platforms || []).filter((p) => p !== 'Meta' && p !== 'Google') : [sub[2]];
-  const wk = d.weekly || [];
-  const lead = `The percentage under each number compares with the ${d.prevRange[0]} to ${d.prevRange[1]} period.`;
-  let html = seg + fresh + missing;
+  const names = plat === 'All' ? ['Meta', 'Google', 'OpenAI', 'Total'] : plat === 'Other' ? (d.platforms || []).filter((p) => p !== 'Meta' && p !== 'Google') : [plat];
+  const per = g === 'month' ? 'month' : g === 'week' ? 'week' : 'day';
+  const zoomBar = `<div class="pm-zoom">${d.zoomed ? `Zoomed to <b>${esc(pmDay(d.chartFrom, true))} – ${esc(pmDay(d.chartTo, true))}</b>${gran !== P.gran ? ' (shown by day)' : ''}. <button class="mini" data-pmreset>Reset zoom</button>` : 'Drag across any chart to zoom in on a period. Double-click a chart to zoom back out.'}${d.chartFrom !== d.range[0] && !d.zoomed ? ` Charts show the 14 days up to ${esc(pmDay(d.range[1], true))} because the range is short.` : ''}</div>`;
+  const chartsHtml = `<div class="pm-charts">${[
+    { title: 'Cost per qualified lead', sub: `Paid spend ÷ qualified leads (agreed HubSpot statuses), by ${per}.`, pick: (m) => m && m.cpql, fmt: (x) => pmUsd(x), chip: (w, sh) => `${pmBucketLabel(w, g)} · Total ${pmUsd(w.Total.cpql)} · spend ${pmUsd(w.Total.spend)} ÷ ${pmN(w.Total.qualified)} qualified leads${sh.length > 2 ? ' | ' + sh.filter((k) => k !== 'Total').map((k) => `${k} ${pmUsd(w[k].cpql)}`).join(' · ') : ''}` },
+    { title: 'Cost per lead', sub: `Paid spend ÷ tracker leads, by ${per}.`, pick: (m) => m && m.cpl, fmt: (x) => pmUsd(x), chip: (w, sh) => `${pmBucketLabel(w, g)} · Total ${pmUsd(w.Total.cpl, 2)} · spend ${pmUsd(w.Total.spend)} ÷ ${pmN(w.Total.leads)} leads${sh.length > 2 ? ' | ' + sh.filter((k) => k !== 'Total').map((k) => `${k} ${pmUsd(w[k].cpl, 2)}`).join(' · ') : ''}` },
+    { title: 'Spend', sub: `Advertising spend, by ${per}.`, pick: (m) => m && m.spend, fmt: (x) => pmUsd(x), chip: (w, sh) => `${pmBucketLabel(w, g)} · Total ${pmUsd(w.Total.spend)} · ${pmN(w.Total.clicks)} clicks · ${pmN(w.Total.leads)} leads${sh.length > 2 ? ' | ' + sh.filter((k) => k !== 'Total').map((k) => `${k} ${pmUsd(w[k].spend)}`).join(' · ') : ''}` },
+    { title: 'Closed-won revenue', sub: `Revenue on Closed Won deals, by the ${per} they closed.`, pick: (m) => m && m.revenue, fmt: (x) => pmUsd(x), chip: (w, sh) => `${pmBucketLabel(w, g)} · Total ${pmUsd(w.Total.revenue)} · ${pmN(w.Total.won)} closed won · spend ${pmUsd(w.Total.spend)}${sh.length > 2 ? ' | ' + sh.filter((k) => k !== 'Total').map((k) => `${k} ${pmUsd(w[k].revenue)}`).join(' · ') : ''}` },
+  ].map((c) => pmChart({ ...c, wk, names, gran: g })).join('')}</div>`;
 
-  if (sub[0] === 'campaigns') {
-    html += `<section class="sec"><h3>Campaigns</h3><p>Every campaign in the ad tracker or seen on a HubSpot lead. Click a column to sort. Use the search box above to filter by name.</p>${pmTable('camp', [PM_COLS.platform, { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => esc(v2) + (r.inTracker ? '' : ' <span class="pill na" title="Seen on HubSpot leads but not in the ad tracker">not in tracker</span>') }, PM_COLS.spend, PM_COLS.clicks, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas], d.campaigns)}</section>`;
+  let html = tabs + filters + fresh + missing;
+  if (sub === 'campaigns') {
+    html += `<section class="sec"><h3>Campaigns</h3><p>Every campaign in the ad tracker or seen on a HubSpot lead. Click a column to sort. Use the search box above to filter by name.</p>${pmTable('camp', [PM_COLS.platform, pmCampCol, PM_COLS.spend, PM_COLS.clicks, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas], d.campaigns)}</section>`;
   } else {
-    const by = d.granularity === 'day' ? 'day' : 'week', trendNote = d.chartFrom !== d.range[0] ? ` Showing the 14 days up to ${d.range[1]} so there is a trend to see.` : '';
-    html += `<div class="pm-charts">${pmChart('Spend by ' + by, 'Advertising spend per ' + by + '.' + trendNote, wk, names, (m) => m && m.spend, (x) => pmUsd(x), pmWeekTip)}${pmChart('Cost per lead by ' + by, 'Spend ÷ tracker leads. Lower is better.', wk, names, (m) => m && m.cpl, (x) => pmUsd(x, 0), pmWeekTip)}${pmChart('Cost per qualified lead by ' + by, 'Spend ÷ HubSpot qualified leads. Lower is better.', wk, names, (m) => m && m.cpql, (x) => pmUsd(x, 0), pmWeekTip)}${pmChart('Closed won revenue by ' + by, 'Revenue on Closed Won deals, by the ' + by + ' they closed.', wk, names, (m) => m && m.revenue, (x) => pmUsd(x), (w, k) => `${k}, ${w.from === w.to ? w.from : 'week of ' + w.from}\nRevenue ${pmUsd(w[k].revenue)} from ${pmN(w[k].won)} closed won deals\nSpend ${pmUsd(w[k].spend)}`)}</div>`;
-    html += `<p class="pm-lead">${lead}</p>${pmTiles(d, sub[0] !== 'overview')}`;
-    if (sub[0] === 'overview') {
+    html += zoomBar + chartsHtml + `<p class="pm-lead">${esc(pmDay(d.range[0], true))} – ${esc(pmDay(d.range[1], true))}. The note under each number compares with ${esc(pmDay(d.prevRange[0], true))} – ${esc(pmDay(d.prevRange[1], true))}.</p>` + pmTiles(d, sub !== 'overview');
+    if (sub === 'overview') {
       html += `<section class="sec"><h3>By platform</h3><p>Meta, Google and OpenAI side by side for the selected dates.</p>${pmTable('plat', [PM_COLS.platform, PM_COLS.spend, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas, PM_COLS.eroas], d.byPlatform)}</section>`;
       html += `<section class="sec"><h3>Channels outside paid ads</h3><p>Leads and sales from every other source, tracked separately. They are not part of any paid number above.</p>${pmTable('chan', [{ k: 'channel', label: 'Channel', left: true }, { k: 'leads', label: 'Leads', f: pmN, tip: 'HubSpot contacts created in the selected dates from this source.' }, { k: 'qualified', label: 'Qualified', f: pmN, tip: PM_TIPS.qualified }, { k: 'won', label: 'Closed won', f: pmN, tip: 'Closed Won deals closed in the selected dates from this source.' }, { k: 'revenue', label: 'Revenue', f: (v2) => pmUsd(v2), tip: PM_TIPS.revenue }], d.channels)}</section>`;
     } else {
-      html += `<section class="sec"><h3>${esc(sub[1])} campaigns</h3><p>Click a column to sort. Use the search box above to filter by name.</p>${pmTable('camp', [{ k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => esc(v2) + (r.inTracker ? '' : ' <span class="pill na" title="Seen on HubSpot leads but not in the ad tracker">not in tracker</span>') }, PM_COLS.spend, PM_COLS.clicks, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas], d.campaigns)}</section>`;
+      html += `<section class="sec"><h3>${esc((PM_SUBS.find((x) => x[0] === sub) || [])[1] || 'Platform')} campaigns</h3><p>Click a column to sort. Use the search box above to filter by name.</p>${pmTable('camp', [pmCampCol, PM_COLS.spend, PM_COLS.clicks, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas], d.campaigns)}</section>`;
     }
   }
   const nc = d.paidNoCampaign || {};
   html += `<p class="pm-foot">Paid leads that cannot be tied to a campaign (auto-tagged or unknown keywords): ${pmN(nc.contacts)} leads, ${pmN(nc.won)} closed won. They are counted in the platform totals but not in any campaign row.<br>Not in this version yet: meetings and cost per meeting, applications and acceptance sent, the funnel view, pay-later tags, month-on-month reports, change tracker, alerts and data health.</p>`;
   v.innerHTML = html; wire();
+}
+
+// hover (guide line + dark chip), drag to zoom, double-click to reset
+function pmWireChart(svg, P) {
+  const xs = JSON.parse(svg.dataset.xs), ys = JSON.parse(svg.dataset.ys), chips = JSON.parse(svg.dataset.chips), W = Number(svg.dataset.w0);
+  const guide = svg.querySelector('.pm-guide'), sel = svg.querySelector('.pm-sel'), chip = svg.parentElement.querySelector('.pm-chip'), lastChip = chip.textContent;
+  const toX = (e) => { const r = svg.getBoundingClientRect(); return ((e.clientX - r.left) * W) / r.width; };
+  const near = (x) => { let b = 0; xs.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(xs[b] - x)) b = i; }); return b; };
+  let down = null;
+  const show = (i) => {
+    guide.setAttribute('x1', xs[i]); guide.setAttribute('x2', xs[i]); guide.setAttribute('visibility', 'visible');
+    svg.querySelectorAll('.pm-hd').forEach((c) => { const y = ys[i][c.dataset.k]; if (y == null) c.setAttribute('visibility', 'hidden'); else { c.setAttribute('cx', xs[i]); c.setAttribute('cy', y); c.setAttribute('visibility', 'visible'); } });
+    chip.textContent = chips[i];
+  };
+  const clear = () => { guide.setAttribute('visibility', 'hidden'); svg.querySelectorAll('.pm-hd').forEach((c) => c.setAttribute('visibility', 'hidden')); chip.textContent = lastChip; };
+  svg.onpointerdown = (e) => { down = toX(e); try { svg.setPointerCapture(e.pointerId); } catch (err) { /* not an active pointer (tests) */ } };
+  svg.onpointermove = (e) => {
+    const x = toX(e);
+    if (down != null) { const a = Math.min(down, x), b = Math.max(down, x); sel.setAttribute('x', a); sel.setAttribute('width', b - a); sel.setAttribute('visibility', 'visible'); }
+    show(near(x));
+  };
+  svg.onpointerup = (e) => {
+    const a = down, b = toX(e); down = null; sel.setAttribute('visibility', 'hidden');
+    if (a == null || Math.abs(a - b) < 14) return; // a click, not a drag
+    const i0 = near(Math.min(a, b)), i1 = near(Math.max(a, b)), wk = P.data.weekly;
+    if (i1 <= i0) return;
+    P.zoom = [wk[i0].from, wk[i1].to]; render();
+  };
+  svg.onpointerleave = () => { if (down == null) clear(); };
+  svg.ondblclick = () => { if (P.zoom) { P.zoom = null; render(); } };
 }
 
 // ---------- discrepancies: raise (anyone); Yash / Shreyans accept, reject or reopen ----------
