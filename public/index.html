@@ -1542,14 +1542,8 @@ function pmView(v) {
 
 // ---------- Performance Marketing: enter ad spend in the portal (editors only: replaces the Excel / Google Sheet) ----------
 const PM_ENT_FIELDS = [['budget', 'Daily budget ($)'], ['spend', 'Amount spent ($)', true], ['impressions', 'Impressions'], ['reach', 'Reach (Meta)'], ['clicks', 'Clicks'], ['leads', 'Leads']];
-function pmIso(s) { // a date typed or pasted by a person -> YYYY-MM-DD, or '' when it cannot be read without guessing
-  s = String(s || '').trim(); if (/^\d{4}-\d\d-\d\d$/.test(s)) return s;
-  const m = /^(\d{1,2})[-\s\/]([A-Za-z]{3})[a-z]*[-\s\/,]*(\d{2}|\d{4})$/.exec(s), mon = m && ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(m[2].toLowerCase());
-  if (!m || mon < 0) return '';
-  return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${String(mon + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-}
 function pmEntry(v, P, tabs, wire) {
-  const E = (P.ent = P.ent || { data: null, loading: false, err: '', msg: null, draft: null, paste: '' });
+  const E = (P.ent = P.ent || { data: null, loading: false, err: '', msg: null, draft: null });
   const yesterday = new Date(Date.now() - 864e5 + 5.5 * 36e5).toISOString().slice(0, 10);
   E.draft = E.draft || { date: yesterday > today ? today : yesterday, platform: 'Meta', campaign: '', budget: '', spend: '', impressions: '', reach: '', clicks: '', leads: '' };
   const load = () => {
@@ -1577,21 +1571,17 @@ function pmEntry(v, P, tabs, wire) {
     <div class="pm-ent-row nums">${PM_ENT_FIELDS.map(field).join('')}</div>
     ${msg}
     <div class="pm-ent-actions"><button class="go" data-pment="save">${exists ? 'Update entry' : 'Save entry'}</button><button data-pment="clear">Clear</button></div></section>`;
-  const paste = `<section class="sec pm-ent"><h3>Paste many days at once</h3>
-    <p>Copy rows from a spreadsheet with these columns, in this order: <b>Date, Platform, Campaign, Daily budget, Amount spent, Impressions, Reach, Clicks, Leads</b>. Dates as 2026-12-21 or 21-Dec-2026. Leave Reach empty for Google and OpenAI. If any row is wrong, nothing is saved and you are told which row.</p>
-    <textarea data-ef="paste" rows="5" placeholder="2026-12-21&#9;Meta&#9;LEADS_US_IF_161026_STATIC&#9;150&#9;142.5&#9;12000&#9;9000&#9;310&#9;14">${esc(E.paste)}</textarea>
-    <div class="pm-ent-actions"><button class="go" data-pment="paste">Check and save pasted rows</button></div></section>`;
   const cols = [{ k: 'date', label: 'Date', left: true }, PM_COLS.platform, { k: 'campaign', label: 'Campaign', left: true }, { k: 'spend', label: 'Spend', f: (x) => pmUsd(x, 2) }, { k: 'clicks', label: 'Clicks', f: pmN }, { k: 'leads', label: 'Leads', f: pmN },
     { k: 'act', label: '', f: (x, r) => `<button class="mini" data-pmedit="${r._i}">Edit</button> <button class="mini" data-pmdel="${r._i}">Delete</button>` }];
   const rows = D.rows.map((r, i) => ({ ...r, _i: i, act: '' }));
   const table = `<section class="sec"><h3>Entries${D.total > D.rows.length ? ` (latest ${pmN(D.rows.length)} of ${pmN(D.total)})` : ` (${pmN(D.total)})`}</h3>${pmTable('ent', cols, rows)}</section>`;
   const logRow = (l) => `<tr><td class="l">${esc(pmWhen(l.at))}</td><td class="l">${esc(l.by)}</td><td class="l">${esc(l.action)}</td><td class="l">${esc((l.after || l.before).platform)} · ${esc((l.after || l.before).campaign)} · ${esc(pmDay((l.after || l.before).date, true))}</td><td>${l.before ? pmUsd(l.before.spend, 2) : '—'}</td><td>${l.after ? pmUsd(l.after.spend, 2) : '—'}</td></tr>`;
   const log = `<section class="sec"><h3>Change log</h3>${D.log.length ? `<div class="scroller pm-scroll"><table><thead><tr><th class="l">When</th><th class="l">Who</th><th class="l">What</th><th class="l">Entry</th><th>Spend before</th><th>Spend after</th></tr></thead><tbody>${D.log.map(logRow).join('')}</tbody></table></div>` : '<div class="empty"><b>No changes yet</b>Every add, edit and delete made here shows up in this list.</div>'}</section>`;
-  v.innerHTML = tabs + `<div class="pm-fresh">${status}</div>` + (D.saved ? '' : '<div class="pm-msg note">Showing the numbers imported from the Excel tracker. The first thing you save here becomes the portal’s own spend record, with that history kept.</div>') + form + paste + table + log;
+  v.innerHTML = tabs + `<div class="pm-fresh">${status}</div>` + (D.saved ? '' : '<div class="pm-msg note">Showing the numbers imported from the Excel tracker. The first thing you save here becomes the portal’s own spend record, with that history kept.</div>') + form + table + log;
   wire();
 
   const refresh = () => { E.data = null; E.err = ''; P.key = ''; P.data = null; render(); }; // other tabs must recompute from the new numbers
-  const read = () => v.querySelectorAll('[data-ef]').forEach((el) => { if (el.dataset.ef === 'paste') E.paste = el.value; else d[el.dataset.ef] = el.value; });
+  const read = () => v.querySelectorAll('[data-ef]').forEach((el) => { d[el.dataset.ef] = el.value; });
   v.querySelectorAll('[data-ef]').forEach((el) => { el.onchange = () => { read(); E.msg = null; if (['platform', 'date', 'campaign'].includes(el.dataset.ef)) render(); }; });
   const post = async (payload, okText) => { E.msg = null; try { const j = await api('/api/pm-spend', payload); E.msg = { ok: true, text: okText(j) }; return true; } catch (e) { E.msg = { ok: false, text: e.message }; render(); return false; } };
   v.querySelector('[data-pment=clear]').onclick = () => { E.draft = null; E.msg = null; render(); };
@@ -1599,19 +1589,6 @@ function pmEntry(v, P, tabs, wire) {
     read();
     const row = { date: d.date, platform: d.platform, campaign: d.campaign, budget: d.budget, spend: d.spend, impressions: d.impressions, reach: d.platform === 'Meta' ? d.reach : '', clicks: d.clicks, leads: d.leads };
     if (await post({ action: 'save', rows: [row] }, (j) => (j.added ? 'Saved.' : j.changed ? 'Updated.' : 'Nothing changed: those numbers were already saved.'))) { E.draft = { ...d, campaign: d.campaign, spend: '', impressions: '', reach: '', clicks: '', leads: '' }; refresh(); }
-  };
-  v.querySelector('[data-pment=paste]').onclick = async () => {
-    read();
-    const lines = E.paste.split(/\r?\n/).map((l) => l.split('\t')).filter((c) => c.some((x) => x.trim())), rows = [];
-    if (lines.length && /^date$/i.test(lines[0][0].trim())) lines.shift(); // header row copied along
-    for (let i = 0; i < lines.length; i++) {
-      const c = lines[i].map((x) => x.trim()), date = pmIso(c[0]);
-      if (c.length < 5) { E.msg = { ok: false, text: `Row ${i + 1}: expected at least Date, Platform, Campaign, Budget and Amount spent, separated by tabs (copy straight from a spreadsheet).` }; return render(); }
-      if (!date) { E.msg = { ok: false, text: `Row ${i + 1}: can’t read the date “${c[0]}”. Use 2026-12-21 or 21-Dec-2026.` }; return render(); }
-      rows.push({ date, platform: c[1], campaign: c[2], budget: c[3], spend: c[4], impressions: c[5] || '', reach: c[6] || '', clicks: c[7] || '', leads: c[8] || '' });
-    }
-    if (!rows.length) { E.msg = { ok: false, text: 'Paste some rows first.' }; return render(); }
-    if (await post({ action: 'save', rows }, (j) => `Saved: ${j.added} added, ${j.changed} updated${j.unchanged ? `, ${j.unchanged} already the same` : ''}.`)) { E.paste = ''; refresh(); }
   };
   v.querySelectorAll('[data-pmedit]').forEach((b) => (b.onclick = () => { const r = D.rows[Number(b.dataset.pmedit)]; E.draft = { date: r.date, platform: r.platform, campaign: r.campaign, budget: String(r.budget ?? ''), spend: String(r.spend ?? ''), impressions: String(r.impressions ?? ''), reach: r.reach == null ? '' : String(r.reach), clicks: String(r.clicks ?? ''), leads: String(r.leads ?? '') }; E.msg = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
   v.querySelectorAll('[data-pmdel]').forEach((b) => (b.onclick = async () => { const r = D.rows[Number(b.dataset.pmdel)]; if (!confirm(`Delete the ${r.platform} entry for ${r.campaign} on ${r.date}? Every report will stop counting it.`)) return; if (await post({ action: 'delete', date: r.date, platform: r.platform, campaign: r.campaign }, () => 'Deleted.')) refresh(); }));
