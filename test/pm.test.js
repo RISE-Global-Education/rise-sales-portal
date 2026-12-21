@@ -68,13 +68,13 @@ test('metrics are worked out from the raw numbers, per platform', () => {
   assert.equal(m.crmLeads, 2); assert.equal(m.qualified, 1); assert.equal(m.cpql, 200);
   assert.equal(m.won, 1); assert.equal(m.revenue, 2500); assert.equal(m.cac, 200); assert.equal(m.roas, 12.5);
   // expected: two open paid Meta deals, $3,250 (US) + $2,500 (India); the organic open deal is excluded
-  assert.equal(m.openDeals, 2); assert.equal(m.expectedRevenue, 5750); assert.equal(m.expectedRoas, 5750 / 200);
+  assert.equal(m.openDeals, 1); assert.equal(m.expectedRevenue, 3250); assert.equal(m.expectedRoas, 3250 / 200); // only Acceptance Sent counts; the Application Filled deal (India, $2,500) does not
 });
 
 test('non-paid sources never enter paid totals and are reported as their own channels', () => {
   const o = compute({ sheetRows: rows, hs, from: '2026-10-06', to: '2026-10-20' });
   assert.equal(o.cur.crmLeads, 3); // 2 Meta + 1 Google, not the organic one
-  assert.equal(o.cur.won, 1); assert.equal(o.cur.openDeals, 2);
+  assert.equal(o.cur.won, 1); assert.equal(o.cur.openDeals, 1);
   const organic = o.channels.find((x) => x.channel === 'Organic Search'), direct = o.channels.find((x) => x.channel === 'Direct');
   assert.equal(organic.leads, 1); assert.equal(direct.won, 1); assert.equal(direct.revenue, 2500);
 });
