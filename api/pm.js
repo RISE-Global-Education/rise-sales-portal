@@ -21,6 +21,7 @@ module.exports = async (req, res) => {
       sheetRows: s.rows, hs: h, from, to, platform: q.platform || 'All', gran: q.gran, zoom: isDay(q.zf) && isDay(q.zt) ? [q.zf, q.zt] : null,
       sources: { sheet: { updatedAt: s.updatedAt, via: s.source, rows: s.rows.length }, hubspot: { updatedAt: h.updatedAt, contacts: h.contacts.length, won: h.won.length, open: h.open.length } },
     });
+    if (q.trend === '1') return json(res, 200, { weekly: out.weekly, granularity: out.granularity, chartFrom: out.chartFrom, chartTo: out.chartTo, zoomed: out.zoomed }); // one card zoomed: only its trend
     json(res, 200, { ...out, access: user.pm });
   } catch (e) { json(res, e.status || 500, { error: e.message }); }
 };

@@ -330,7 +330,11 @@
   .pm-charts { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin:0 0 18px }
   .pm-chart { padding:20px 22px } .pm-chart > h3 { font-size:19px } .pm-chart > p { margin:2px 0 10px }
   .pm-svg { width:100%; height:auto; display:block; cursor:crosshair; touch-action:pan-y; user-select:none; -webkit-user-select:none }
-  .pm-leg { display:flex; flex-wrap:wrap; gap:4px 18px; margin:4px 0 12px 50px; font-size:12px; color:var(--ink2) } .pm-leg i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px } .pm-hid { color:var(--mute) }
+  .pm-leg { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:4px 0 12px 44px; font-size:12px; color:var(--ink2) } .pm-leg i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px } .pm-hid { color:var(--mute) }
+  .pm-czoom { font-size:12.5px; color:var(--mute); margin:0 0 6px } .pm-czoom b { color:var(--ink2) } .pm-czoom .mini { margin-left:6px }
+  .pm-lg { display:inline-flex; align-items:center; border:1px solid transparent; background:none; padding:3px 9px; border-radius:999px; font:500 12px Inter, sans-serif; color:var(--ink2); cursor:pointer }
+  .pm-lg:hover { border-color:var(--line) } .pm-lg[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-dark) } .pm-lg.off { opacity:.4 }
+  .pm-hit { cursor:pointer; pointer-events:stroke }
   .pm-chip { display:inline-block; max-width:100%; background:#1D2B25; color:#fff; border-radius:6px; padding:7px 12px; font-size:12px; line-height:1.45 }
   .pm-tiles { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:14px; margin:0 0 18px }
   .pm-tile { padding:18px 20px; border-radius:14px; background:var(--surface); box-shadow:var(--shadow) } .pm-tile.hi { background:#E3F1EA }
@@ -1363,33 +1367,48 @@ function pmTiles(d, extended) {
   return `<div class="pm-tiles">${t.join('')}</div>`;
 }
 
-// ----- trend charts: hover for the numbers behind a point, drag across to zoom, double-click to reset -----
+// ----- trend charts. Each card is independent: drag across it to zoom just that card (double-click or Reset to go back);
+// click a line, or its name in the legend, to show only that platform (click again to show all). -----
 const PM_CW = 640, PM_CH = 250, PM_L = 50, PM_R = 14, PM_T = 14, PM_B = 30;
 function pmBucketLabel(w, gran) { return gran === 'month' ? new Date(w.from + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : gran === 'week' && w.from !== w.to ? pmDay(w.from) + ' – ' + pmDay(w.to) : pmDay(w.from); }
-// spec: { title, sub, pick(m), fmt(v), chip(w) -> text for the dark chip, names, wk, gran }
+// one entry per card: which metric to draw and the arithmetic shown in the dark chip
+const PM_CHARTS = [
+  { id: 'cpql', title: 'Cost per qualified lead', sub: (per) => `Paid spend ÷ qualified leads (agreed HubSpot statuses), by ${per}.`, metric: 'cpql', fmt: (x) => pmUsd(x), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.qualified)} qualified leads` },
+  { id: 'cpl', title: 'Cost per lead', sub: (per) => `Paid spend ÷ tracker leads, by ${per}.`, metric: 'cpl', fmt: (x) => pmUsd(x, x != null && x < 100 ? 2 : 0), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.leads)} leads` },
+  { id: 'spend', title: 'Spend', sub: (per) => `Advertising spend, by ${per}.`, metric: 'spend', fmt: (x) => pmUsd(x), detail: (m) => `${pmN(m.clicks)} clicks · ${pmN(m.leads)} leads` },
+  { id: 'rev', title: 'Closed-won revenue', sub: (per) => `Revenue on Closed Won deals, by the ${per} they closed.`, metric: 'revenue', fmt: (x) => pmUsd(x), detail: (m) => `${pmN(m.won)} closed won · spend ${pmUsd(m.spend)}` },
+];
+// spec: a PM_CHARTS entry plus { wk, gran, names, sel (selected series or null), zoom ([from,to] or null), loading }
 function pmChart(spec) {
-  const { wk, gran } = spec, n = wk.length;
+  const { wk, gran } = spec, n = wk.length, pick = (m) => m && m[spec.metric], per = gran === 'month' ? 'month' : gran === 'week' ? 'week' : 'day';
   const shown = spec.names.filter((k) => k === 'Total' || wk.some((w) => (w[k].spend || 0) > 0));
   const hidden = spec.names.filter((k) => !shown.includes(k));
-  const vals = wk.flatMap((w) => shown.map((k) => spec.pick(w[k]))).filter((v) => v != null && isFinite(v));
-  const head = `<h3>${spec.title}</h3><p>${spec.sub}</p>`;
-  if (!n || !vals.length || !Math.max(...vals)) return `<section class="sec pm-chart">${head}<div class="dempty">${vals.length ? 'Nothing to show: every value is zero in these dates.' : 'No data in these dates.'}</div></section>`;
+  const selK = spec.sel && shown.includes(spec.sel) ? spec.sel : null, draw = selK ? [selK] : shown;
+  const zoomRow = spec.zoom ? `<div class="pm-czoom">Zoomed to <b>${esc(pmDay(wk[0] ? wk[0].from : spec.zoom[0], true))} – ${esc(pmDay(wk.length ? wk[n - 1].to : spec.zoom[1], true))}</b>${spec.loading ? ' …' : ''} <button class="mini" data-pmcreset="${spec.id}">Reset</button></div>` : '';
+  const head = `<h3>${spec.title}</h3><p>${spec.sub(per)}</p>${zoomRow}`;
+  const vals = wk.flatMap((w) => draw.map((k) => pick(w[k]))).filter((v) => v != null && isFinite(v));
+  if (!n || !vals.length || !Math.max(...vals)) return `<section class="sec pm-chart">${head}<div class="dempty">${vals.length ? 'Nothing to show: every value is zero in these dates.' : 'No data in these dates.'}</div>${selK ? `<div class="pm-leg"><button class="pm-lg" data-pmleg="${spec.id}|${selK}" aria-pressed="true">Show all</button></div>` : ''}</section>`;
   const max = Math.max(...vals) * 1.1, x = (i) => PM_L + (n === 1 ? (PM_CW - PM_L - PM_R) / 2 : (i * (PM_CW - PM_L - PM_R)) / (n - 1)), y = (v) => PM_T + (PM_CH - PM_T - PM_B) * (1 - v / max);
   const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => `<line x1="${PM_L}" x2="${PM_CW - PM_R}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="#ECE9E0"/><text x="${PM_L - 8}" y="${y(max * f) + 4}" text-anchor="end" font-size="11" fill="#6B6B6B">${esc(spec.fmt(max * f))}</text>`).join('');
   const step = Math.ceil(n / 7);
   const xl = wk.map((w, i) => (i % step === 0 ? `<text x="${x(i)}" y="${PM_CH - 10}" text-anchor="middle" font-size="11" fill="#6B6B6B">${esc(gran === 'month' ? pmBucketLabel(w, gran) : pmDay(w.from))}</text>` : '')).join('');
-  const lines = shown.map((k) => {
+  let hit = '';
+  const lines = draw.map((k) => {
     let path = '', last = -1;
-    wk.forEach((w, i) => { const v = spec.pick(w[k]); if (v == null || !isFinite(v)) { path += ' '; return; } path += (path === '' || path.endsWith(' ') ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); last = i; });
-    const dot = last >= 0 && (k === 'Total' || n <= 14) ? wk.map((w, i) => { const v = spec.pick(w[k]); return v != null && isFinite(v) && (n <= 14 || i === last) ? `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i === last && k === 'Total' ? 4.5 : 3}" fill="${PM_COLORS[k] || '#555'}"/>` : ''; }).join('') : '';
-    return `<path d="${path.trim()}" fill="none" stroke="${PM_COLORS[k] || '#555'}" stroke-width="2.2" stroke-linejoin="round" ${k === 'Total' ? 'stroke-dasharray="5 4"' : ''}/>${dot}`;
+    wk.forEach((w, i) => { const v = pick(w[k]); if (v == null || !isFinite(v)) { path += ' '; return; } path += (path === '' || path.endsWith(' ') ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); last = i; });
+    const color = PM_COLORS[k] || '#555', allDots = selK || n <= 14;
+    const dots = wk.map((w, i) => { const v = pick(w[k]); return v != null && isFinite(v) && (allDots || (k === 'Total' && i === last)) ? `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${selK ? 3.5 : i === last && k === 'Total' ? 4.5 : 3}" fill="${color}"/>` : ''; }).join('');
+    hit += `<path class="pm-hit" data-k="${esc(k)}" d="${path.trim()}" fill="none" stroke="transparent" stroke-width="16"><title>Click to show only ${esc(k)}</title></path>`;
+    return `<path d="${path.trim()}" fill="none" stroke="${color}" stroke-width="${selK ? 3 : 2.2}" stroke-linejoin="round" ${k === 'Total' && !selK ? 'stroke-dasharray="5 4"' : ''}/>${dots}`;
   }).join('');
-  const hov = shown.map((k) => `<circle class="pm-hd" data-k="${k}" r="4.5" fill="${PM_COLORS[k] || '#555'}" stroke="#fff" stroke-width="1.5" visibility="hidden"/>`).join('');
-  const xs = wk.map((w, i) => Math.round(x(i) * 10) / 10), ys = wk.map((w) => Object.fromEntries(shown.map((k) => { const v = spec.pick(w[k]); return [k, v != null && isFinite(v) ? Math.round(y(v) * 10) / 10 : null]; })));
-  const chips = wk.map((w) => spec.chip(w, shown));
-  const leg = shown.map((k) => `<span><i style="background:${PM_COLORS[k] || '#555'}"></i>${esc(k)}</span>`).join('') + (hidden.length ? `<span class="pm-hid">${esc(hidden.join(', '))} hidden: no spend in period</span>` : '');
-  return `<section class="sec pm-chart">${head}<svg class="pm-svg" viewBox="0 0 ${PM_CW} ${PM_CH}" role="img" aria-label="${esc(spec.title)}" data-xs="${esc(JSON.stringify(xs))}" data-ys="${esc(JSON.stringify(ys))}" data-chips="${esc(JSON.stringify(chips))}" data-w0="${PM_CW}">${grid}${xl}${lines}<line class="pm-guide" y1="${PM_T}" y2="${PM_CH - PM_B}" stroke="#9A9A9A" stroke-dasharray="3 3" visibility="hidden"/>${hov}<rect class="pm-sel" y="${PM_T}" height="${PM_CH - PM_T - PM_B}" fill="rgba(28,124,84,.14)" visibility="hidden"/></svg><div class="pm-leg">${leg}</div><div class="pm-chip">${esc(chips[n - 1])}</div></section>`;
+  const hov = draw.map((k) => `<circle class="pm-hd" data-k="${esc(k)}" r="5" fill="${PM_COLORS[k] || '#555'}" stroke="#fff" stroke-width="1.5" visibility="hidden"/>`).join('');
+  const xs = wk.map((w, i) => Math.round(x(i) * 10) / 10), ys = wk.map((w) => Object.fromEntries(draw.map((k) => { const v = pick(w[k]); return [k, v != null && isFinite(v) ? Math.round(y(v) * 10) / 10 : null]; })));
+  const chips = wk.map((w) => { const main = selK || 'Total', m = w[main]; return `${pmBucketLabel(w, gran)} · ${main} ${spec.fmt(pick(m))} · ${spec.detail(m)}` + (!selK && shown.length > 2 ? ' | ' + shown.filter((k) => k !== 'Total').map((k) => `${k} ${spec.fmt(pick(w[k]))}`).join(' · ') : ''); });
+  const ranges = wk.map((w) => [w.from, w.to]);
+  const leg = shown.map((k) => `<button class="pm-lg${selK && selK !== k ? ' off' : ''}" data-pmleg="${spec.id}|${esc(k)}" aria-pressed="${selK === k}" title="${selK === k ? 'Show all again' : 'Show only ' + esc(k)}"><i style="background:${PM_COLORS[k] || '#555'}"></i>${esc(k)}</button>`).join('') + (hidden.length ? `<span class="pm-hid">${esc(hidden.join(', '))} hidden: no spend in period</span>` : '') + (selK ? '<span class="pm-hid">Showing one line. Click it again to show all.</span>' : '');
+  return `<section class="sec pm-chart">${head}<svg class="pm-svg" viewBox="0 0 ${PM_CW} ${PM_CH}" role="img" aria-label="${esc(spec.title)}" data-id="${spec.id}" data-xs="${esc(JSON.stringify(xs))}" data-ys="${esc(JSON.stringify(ys))}" data-chips="${esc(JSON.stringify(chips))}" data-ranges="${esc(JSON.stringify(ranges))}" data-w0="${PM_CW}">${grid}${xl}${lines}<line class="pm-guide" y1="${PM_T}" y2="${PM_CH - PM_B}" stroke="#9A9A9A" stroke-dasharray="3 3" visibility="hidden"/>${hov}${hit}<rect class="pm-sel" y="${PM_T}" height="${PM_CH - PM_T - PM_B}" fill="rgba(28,124,84,.14)" visibility="hidden"/></svg><div class="pm-leg">${leg}</div><div class="pm-chip">${esc(chips[n - 1])}</div></section>`;
 }
+
 // sortable table: cols = [{ k, label, f (formatter), tip, left }]
 function pmTable(id, cols, rows) {
   const s = S.pm.sort[id], q = (S.q || '').trim().toLowerCase();
@@ -1413,24 +1432,24 @@ const pmCampCol = { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => 
 
 // ----- the tab -----
 function pmView(v) {
-  const P = (S.pm = S.pm || { sub: 'overview', platform: 'All', gran: 'week', zoom: null, key: '', data: null, err: '', sort: {} });
-  P.sort = P.sort || {};
+  const P = (S.pm = S.pm || { sub: 'overview', platform: 'All', gran: 'week', key: '', data: null, err: '', sort: {} });
+  P.sort = P.sort || {}; P.charts = P.charts || {}; P.sel = P.sel || {}; // per-card zoom and per-card selected line
   if (!P.entered) { P.entered = true; S.mode = 'range'; S.from = PM_FROM; S.to = today; syncControls(); } // first visit: the whole tracked period
   const [f, t] = sel(), sub = P.sub, forced = PM_PLATFORM_TAB[sub], plat = forced || P.platform;
-  const zoomDays = P.zoom ? pmDays(P.zoom[0], P.zoom[1]) : 0, gran = P.zoom && zoomDays <= 35 ? 'day' : P.gran;
-  const key = [f, t, plat, gran, P.zoom ? P.zoom.join('~') : ''].join('|');
+  const gran = P.gran, key = [f, t, plat, gran].join('|');
 
   const tabs = `<div class="pm-tabs" role="tablist">${PM_SUBS.map(([id, lab]) => `<button role="tab" data-pmsub="${id}" aria-selected="${id === sub}">${lab}</button>`).join('')}</div>`;
   const hasFilters = !PM_COMING[sub];
   const platforms = ['All', 'Meta', 'Google', 'OpenAI', ...(P.data ? (P.data.platforms || []).filter((p) => !['Meta', 'Google', 'OpenAI'].includes(p)) : [])];
   const filters = !hasFilters ? '' : `<div class="pm-filters"><div class="pm-fg"><span>Period:</span>${[['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly']].map(([id, lab]) => `<button data-pmgran="${id}" aria-pressed="${P.gran === id}">${lab}</button>`).join('')}<span class="pm-range">${esc(pmDay(f, true))} – ${esc(pmDay(t, true))}</span><span class="pm-hint">change the dates with the date picker above</span></div>${forced ? '' : `<div class="pm-fg"><span>Platform:</span>${platforms.map((p) => `<button data-pmplat="${p}" aria-pressed="${P.platform === p}">${p}</button>`).join('')}</div>`}</div>`;
   const wire = () => {
-    v.querySelectorAll('[data-pmsub]').forEach((b) => (b.onclick = () => { P.sub = b.dataset.pmsub; P.zoom = null; render(); }));
-    v.querySelectorAll('[data-pmgran]').forEach((b) => (b.onclick = () => { P.gran = b.dataset.pmgran; P.zoom = null; render(); }));
-    v.querySelectorAll('[data-pmplat]').forEach((b) => (b.onclick = () => { P.platform = b.dataset.pmplat; P.zoom = null; render(); }));
+    v.querySelectorAll('[data-pmsub]').forEach((b) => (b.onclick = () => { P.sub = b.dataset.pmsub; P.charts = {}; P.sel = {}; render(); }));
+    v.querySelectorAll('[data-pmgran]').forEach((b) => (b.onclick = () => { P.gran = b.dataset.pmgran; P.charts = {}; render(); }));
+    v.querySelectorAll('[data-pmplat]').forEach((b) => (b.onclick = () => { P.platform = b.dataset.pmplat; P.charts = {}; P.sel = {}; render(); }));
     v.querySelectorAll('th[data-pmc]').forEach((th) => (th.onclick = (e) => { if (e.target.closest('.i')) return; const id = th.dataset.pmt, s = P.sort[id]; P.sort[id] = { col: th.dataset.pmc, dir: s && s.col === th.dataset.pmc && s.dir === 1 ? -1 : 1 }; render(); }));
     const rt = v.querySelector('[data-pmretry]'); if (rt) rt.onclick = () => { P.key = ''; P.err = ''; render(); };
-    const rz = v.querySelector('[data-pmreset]'); if (rz) rz.onclick = () => { P.zoom = null; render(); };
+    v.querySelectorAll('[data-pmcreset]').forEach((b) => (b.onclick = () => { delete P.charts[b.dataset.pmcreset]; render(); }));
+    v.querySelectorAll('[data-pmleg]').forEach((b) => (b.onclick = () => { const [cid, k] = b.dataset.pmleg.split('|'); P.sel[cid] = P.sel[cid] === k ? null : k; render(); }));
     v.querySelectorAll('.pm-svg').forEach((svg) => pmWireChart(svg, P));
   };
 
@@ -1440,9 +1459,9 @@ function pmView(v) {
     wire(); return;
   }
   if (P.key !== key) {
-    P.key = key; P.data = null; P.err = '';
+    P.key = key; P.data = null; P.err = ''; P.charts = {};
     v.innerHTML = tabs + filters + '<div class="spin">Loading…</div>'; wire();
-    const url = `/api/pm?from=${f}&to=${t}&platform=${encodeURIComponent(plat)}&gran=${gran}${P.zoom ? `&zf=${P.zoom[0]}&zt=${P.zoom[1]}` : ''}`;
+    const url = `/api/pm?from=${f}&to=${t}&platform=${encodeURIComponent(plat)}&gran=${gran}`;
     fetch(url).then(async (r) => {
       if (r.status === 401) return authScreen(await r.json().catch(() => ({})));
       const j = await r.json().catch(() => ({ error: 'Unexpected answer from the server.' }));
@@ -1459,14 +1478,8 @@ function pmView(v) {
   const fresh = `<div class="pm-fresh"><span><b>Ad tracker</b> updated ${esc(pmWhen(src.sheet && src.sheet.updatedAt))} · ${pmN(src.sheet && src.sheet.rows)} daily rows${src.sheetLastDay ? ' · data through ' + esc(src.sheetLastDay) : ''}</span><span><b>HubSpot</b> updated ${esc(pmWhen(src.hubspot && src.hubspot.updatedAt))} · ${pmN(src.hubspot && src.hubspot.contacts)} leads, ${pmN(src.hubspot && src.hubspot.won)} closed won, ${pmN(src.hubspot && src.hubspot.open)} open deals</span></div>`;
   const missing = (!src.sheet || !src.sheet.updatedAt ? '<div class="pm-warn">The ad tracker has not been loaded yet, so spend shows as $0.</div>' : '') + (!src.hubspot || !src.hubspot.updatedAt ? '<div class="pm-warn">HubSpot data has not been loaded yet. It loads once a day.</div>' : '');
   const names = plat === 'All' ? ['Meta', 'Google', 'OpenAI', 'Total'] : plat === 'Other' ? (d.platforms || []).filter((p) => p !== 'Meta' && p !== 'Google') : [plat];
-  const per = g === 'month' ? 'month' : g === 'week' ? 'week' : 'day';
-  const zoomBar = `<div class="pm-zoom">${d.zoomed ? `Zoomed to <b>${esc(pmDay(d.chartFrom, true))} – ${esc(pmDay(d.chartTo, true))}</b>${gran !== P.gran ? ' (shown by day)' : ''}. <button class="mini" data-pmreset>Reset zoom</button>` : 'Drag across any chart to zoom in on a period. Double-click a chart to zoom back out.'}${d.chartFrom !== d.range[0] && !d.zoomed ? ` Charts show the 14 days up to ${esc(pmDay(d.range[1], true))} because the range is short.` : ''}</div>`;
-  const chartsHtml = `<div class="pm-charts">${[
-    { title: 'Cost per qualified lead', sub: `Paid spend ÷ qualified leads (agreed HubSpot statuses), by ${per}.`, pick: (m) => m && m.cpql, fmt: (x) => pmUsd(x), chip: (w, sh) => `${pmBucketLabel(w, g)} · Total ${pmUsd(w.Total.cpql)} · spend ${pmUsd(w.Total.spend)} ÷ ${pmN(w.Total.qualified)} qualified leads${sh.length > 2 ? ' | ' + sh.filter((k) => k !== 'Total').map((k) => `${k} ${pmUsd(w[k].cpql)}`).join(' · ') : ''}` },
-    { title: 'Cost per lead', sub: `Paid spend ÷ tracker leads, by ${per}.`, pick: (m) => m && m.cpl, fmt: (x) => pmUsd(x), chip: (w, sh) => `${pmBucketLabel(w, g)} · Total ${pmUsd(w.Total.cpl, 2)} · spend ${pmUsd(w.Total.spend)} ÷ ${pmN(w.Total.leads)} leads${sh.length > 2 ? ' | ' + sh.filter((k) => k !== 'Total').map((k) => `${k} ${pmUsd(w[k].cpl, 2)}`).join(' · ') : ''}` },
-    { title: 'Spend', sub: `Advertising spend, by ${per}.`, pick: (m) => m && m.spend, fmt: (x) => pmUsd(x), chip: (w, sh) => `${pmBucketLabel(w, g)} · Total ${pmUsd(w.Total.spend)} · ${pmN(w.Total.clicks)} clicks · ${pmN(w.Total.leads)} leads${sh.length > 2 ? ' | ' + sh.filter((k) => k !== 'Total').map((k) => `${k} ${pmUsd(w[k].spend)}`).join(' · ') : ''}` },
-    { title: 'Closed-won revenue', sub: `Revenue on Closed Won deals, by the ${per} they closed.`, pick: (m) => m && m.revenue, fmt: (x) => pmUsd(x), chip: (w, sh) => `${pmBucketLabel(w, g)} · Total ${pmUsd(w.Total.revenue)} · ${pmN(w.Total.won)} closed won · spend ${pmUsd(w.Total.spend)}${sh.length > 2 ? ' | ' + sh.filter((k) => k !== 'Total').map((k) => `${k} ${pmUsd(w[k].revenue)}`).join(' · ') : ''}` },
-  ].map((c) => pmChart({ ...c, wk, names, gran: g })).join('')}</div>`;
+  const zoomBar = `<div class="pm-zoom">Drag across a chart to zoom just that chart (double-click or Reset to zoom back out). Click a line, or its name under the chart, to show only that platform.${d.chartFrom !== d.range[0] ? ` The range is short, so the charts show the 14 days up to ${esc(pmDay(d.range[1], true))}.` : ''}</div>`;
+  const chartsHtml = `<div class="pm-charts">${PM_CHARTS.map((c) => { const z = P.charts[c.id], use = z && z.data ? z.data : d; return pmChart({ ...c, wk: use.weekly || [], gran: use.granularity, names, sel: P.sel[c.id] || null, zoom: z ? z.zoom : null, loading: !!(z && z.loading) }); }).join('')}</div>`;
 
   let html = tabs + filters + fresh + missing;
   if (sub === 'campaigns') {
@@ -1485,34 +1498,50 @@ function pmView(v) {
   v.innerHTML = html; wire();
 }
 
-// hover (guide line + dark chip), drag to zoom, double-click to reset
+// hover (guide line + dark chip), drag to zoom THIS card, click a line to show only it, double-click to reset this card
 function pmWireChart(svg, P) {
-  const xs = JSON.parse(svg.dataset.xs), ys = JSON.parse(svg.dataset.ys), chips = JSON.parse(svg.dataset.chips), W = Number(svg.dataset.w0);
-  const guide = svg.querySelector('.pm-guide'), sel = svg.querySelector('.pm-sel'), chip = svg.parentElement.querySelector('.pm-chip'), lastChip = chip.textContent;
+  const id = svg.dataset.id, xs = JSON.parse(svg.dataset.xs), ys = JSON.parse(svg.dataset.ys), chips = JSON.parse(svg.dataset.chips), ranges = JSON.parse(svg.dataset.ranges), W = Number(svg.dataset.w0);
+  const guide = svg.querySelector('.pm-guide'), selRect = svg.querySelector('.pm-sel'), chip = svg.parentElement.querySelector('.pm-chip'), lastChip = chip.textContent;
   const toX = (e) => { const r = svg.getBoundingClientRect(); return ((e.clientX - r.left) * W) / r.width; };
   const near = (x) => { let b = 0; xs.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(xs[b] - x)) b = i; }); return b; };
-  let down = null;
+  let down = null, downK = null;
   const show = (i) => {
     guide.setAttribute('x1', xs[i]); guide.setAttribute('x2', xs[i]); guide.setAttribute('visibility', 'visible');
     svg.querySelectorAll('.pm-hd').forEach((c) => { const y = ys[i][c.dataset.k]; if (y == null) c.setAttribute('visibility', 'hidden'); else { c.setAttribute('cx', xs[i]); c.setAttribute('cy', y); c.setAttribute('visibility', 'visible'); } });
     chip.textContent = chips[i];
   };
   const clear = () => { guide.setAttribute('visibility', 'hidden'); svg.querySelectorAll('.pm-hd').forEach((c) => c.setAttribute('visibility', 'hidden')); chip.textContent = lastChip; };
-  svg.onpointerdown = (e) => { down = toX(e); try { svg.setPointerCapture(e.pointerId); } catch (err) { /* not an active pointer (tests) */ } };
+  svg.onpointerdown = (e) => { down = toX(e); downK = e.target && e.target.dataset ? e.target.dataset.k || null : null; try { svg.setPointerCapture(e.pointerId); } catch (err) { /* not an active pointer (tests) */ } };
   svg.onpointermove = (e) => {
     const x = toX(e);
-    if (down != null) { const a = Math.min(down, x), b = Math.max(down, x); sel.setAttribute('x', a); sel.setAttribute('width', b - a); sel.setAttribute('visibility', 'visible'); }
+    if (down != null && Math.abs(x - down) >= 14) { const a = Math.min(down, x), b = Math.max(down, x); selRect.setAttribute('x', a); selRect.setAttribute('width', b - a); selRect.setAttribute('visibility', 'visible'); }
     show(near(x));
   };
   svg.onpointerup = (e) => {
-    const a = down, b = toX(e); down = null; sel.setAttribute('visibility', 'hidden');
-    if (a == null || Math.abs(a - b) < 14) return; // a click, not a drag
-    const i0 = near(Math.min(a, b)), i1 = near(Math.max(a, b)), wk = P.data.weekly;
+    const a = down, b = toX(e), k = downK; down = null; downK = null; selRect.setAttribute('visibility', 'hidden');
+    if (a == null) return;
+    if (Math.abs(a - b) < 14) { // a click: on a line it selects that line, anywhere else it does nothing
+      if (k) { P.sel[id] = P.sel[id] === k ? null : k; render(); }
+      return;
+    }
+    const i0 = near(Math.min(a, b)), i1 = near(Math.max(a, b));
     if (i1 <= i0) return;
-    P.zoom = [wk[i0].from, wk[i1].to]; render();
+    pmZoomChart(P, id, [ranges[i0][0], ranges[i1][1]]);
   };
   svg.onpointerleave = () => { if (down == null) clear(); };
-  svg.ondblclick = () => { if (P.zoom) { P.zoom = null; render(); } };
+  svg.ondblclick = () => { if (P.charts[id]) { delete P.charts[id]; render(); } };
+}
+// zoom one card: ask the server for just that window (by day when it is short), and redraw when it arrives
+function pmZoomChart(P, id, zoom) {
+  const [f, t] = sel(), forced = PM_PLATFORM_TAB[P.sub], plat = forced || P.platform, key = P.key;
+  const gran = pmDays(zoom[0], zoom[1]) <= 35 ? 'day' : P.gran;
+  const c = (P.charts[id] = { zoom, data: P.charts[id] && P.charts[id].data, loading: true });
+  render();
+  fetch(`/api/pm?from=${f}&to=${t}&platform=${encodeURIComponent(plat)}&gran=${gran}&zf=${zoom[0]}&zt=${zoom[1]}&trend=1`).then((r) => r.json()).then((j) => {
+    if (P.key !== key || P.charts[id] !== c) return; // the page moved on
+    c.loading = false; if (!j.error) c.data = j;
+    if (S.tab === 'pm') render();
+  }).catch(() => { if (P.charts[id] === c) { c.loading = false; if (S.tab === 'pm') render(); } });
 }
 
 // ---------- discrepancies: raise (anyone); Yash / Shreyans accept, reject or reopen ----------
