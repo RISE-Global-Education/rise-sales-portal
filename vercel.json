@@ -20,6 +20,9 @@
     },
     "api/pm.js": {
       "maxDuration": 30
+    },
+    "api/pm-spend.js": {
+      "maxDuration": 30
     }
   },
   "crons": [
