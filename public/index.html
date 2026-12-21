@@ -1437,7 +1437,7 @@ const pmCampCol = { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => 
 function pmView(v) {
   const P = (S.pm = S.pm || { sub: 'overview', platform: 'All', gran: 'week', key: '', data: null, err: '', sort: {} });
   P.sort = P.sort || {}; P.charts = P.charts || {}; P.sel = P.sel || {}; // per-card zoom and per-card selected line
-  if (!P.entered) { P.entered = true; S.mode = 'range'; S.from = PM_FROM; S.to = today; syncControls(); } // first visit: the whole tracked period
+  if (!P.entered) { P.entered = true; S.mode = 'range'; S.from = today.slice(0, 8) + '01'; S.to = today; P.gran = 'day'; syncControls(); } // first visit: the current month, by day
   const [f, t] = sel(), sub = P.sub, forced = PM_PLATFORM_TAB[sub], plat = forced || P.platform;
   const gran = P.gran, key = [f, t, plat, gran].join('|');
 
