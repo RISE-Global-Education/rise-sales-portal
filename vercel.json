@@ -26,6 +26,15 @@
     },
     "api/pm-changes.js": {
       "maxDuration": 30
+    },
+    "api/pm-admin.js": {
+      "maxDuration": 30
+    },
+    "api/pm-export.js": {
+      "maxDuration": 30
+    },
+    "api/pm-deal.js": {
+      "maxDuration": 30
     }
   },
   "crons": [
@@ -44,6 +53,14 @@
     {
       "path": "/api/cron/pm-refresh",
       "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/pm-alerts",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/pm-alerts?kind=weekly",
+      "schedule": "15 4 * * 1"
     }
   ],
   "rewrites": [

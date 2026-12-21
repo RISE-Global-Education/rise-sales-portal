@@ -1,0 +1,162 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const store = require('../lib/store');
+
+const mem = new Map();
+store.get = async (k) => (mem.has(k) ? JSON.parse(JSON.stringify(mem.get(k))) : null);
+store.put = async (k, v) => { mem.set(k, JSON.parse(JSON.stringify(v))); };
+const ledger = require('../lib/pm-ledger');
+const { compute } = require('../lib/pm');
+const { health } = require('../lib/pm-health');
+const exp = require('../lib/pm-export');
+const alerts = require('../lib/pm-alerts');
+const { today, addDays } = require('../lib/tz');
+
+const ed = { name: 'Sanjay', email: 'sanjay@riseresearch.com', pm: 'edit' };
+const rejects = async (p, re) => { try { await p; } catch (e) { assert.equal(e.status, 400); assert.match(e.message, re); return; } assert.fail('should have been refused'); };
+
+const rows = [{ date: '2026-11-10', platform: 'Meta', campaign: 'LEADS_A', spend: 100, budget: 0, impressions: 1000, clicks: 50, reach: 0, leads: 10 }];
+const hs = {
+  contacts: [
+    { id: 'c1', d: '2026-11-10', src: 'PAID_SOCIAL', c2: 'LEADS_A', st: 'OPEN_DEAL', country: 'India', grade: 'Grade 9', name: 'Asha', email: 'asha@x.com', ownerName: 'Rep One' },
+    { id: 'c2', d: '2026-11-11', src: 'PAID_SOCIAL', c2: 'LEADS_A', st: 'NEW', country: 'United States', grade: 'Grade 10', name: 'Bob', email: 'bob@x.com', ownerName: 'Rep Two' },
+    { id: 'c3', d: '2026-11-12', src: 'DIRECT_TRAFFIC', st: 'NEW', country: 'India', grade: 'Grade 9', name: 'Dee', email: 'dee@x.com' },
+  ],
+  won: [{ id: 'd1', name: 'Asha', d: '2026-11-20', stage: '4028500709', amount: 2500, country: 'India', src: 'PAID_SOCIAL', c2: 'LEADS_A', cid: 'c1', leadDay: '2026-11-10', ownerName: 'Rep One' },
+    { id: 'd9', name: 'Offline kid', d: '2026-11-21', stage: '4028500709', amount: 2500, country: 'India', src: 'OFFLINE', cid: 'c3', leadDay: '2026-11-12' }],
+  open: [{ id: 'd2', name: 'Bob', stage: '4440597219', country: 'United States', src: 'PAID_SOCIAL', c2: 'LEADS_A', cid: 'c2', ownerName: 'Rep Two' }],
+  deals: [{ id: 'd1', created: '2026-11-10', src: 'PAID_SOCIAL', c2: 'LEADS_A', country: 'India', reached: { app: '2026-11-14', acc: '2026-11-16', won: '2026-11-20' } }, { id: 'd2', created: '2026-11-11', src: 'PAID_SOCIAL', c2: 'LEADS_A', country: 'United States', reached: { app: '2026-11-15', acc: '', won: '' } }],
+};
+const base = { sheetRows: rows, hs, from: '2026-11-01', to: '2026-11-30' };
+
+test('meetings, funnel and cost per meeting come from the Sales Portal lists', () => {
+  const o = compute({ ...base, booked: [{ date: '2026-11-10', platform: 'Meta' }, { date: '2026-11-11', platform: 'Meta' }, { date: '2026-11-11', platform: 'Google' }], meetings: [{ date: '2026-11-12', platform: 'Meta', taken: true }, { date: '2026-11-13', platform: 'Meta', taken: false }] });
+  const m = o.byPlatform.find((p) => p.platform === 'Meta');
+  assert.equal(m.meetings, 2); assert.equal(m.meetingsTaken, 1); assert.equal(m.cpMeeting, 100); assert.equal(m.cpMeetingBooked, 50);
+  assert.deepEqual(o.funnel.map((f) => f.n), [2, 1, 3, 1, 2, 1, 1]); // leads, qualified, booked (Meta + Google), taken, applications, acceptance, won
+});
+
+test('revenue is attributed to the contact\'s original source and can be overridden by hand', () => {
+  const o = compute({ ...base, overrides: { d9: { platform: 'Meta', campaign: 'LEADS_A', reason: 'came from an ad', voided: null } } });
+  assert.equal(o.cur.won, 2); assert.equal(o.cur.revenue, 5000);
+  assert.equal(o.unattributed.filter((u) => u.id === 'd9').length, 0);
+  assert.equal(compute(base).unattributed.length, 1);
+  const voided = compute({ ...base, overrides: { d9: { platform: 'Meta', reason: 'x', voided: { by: 'a', at: 't', reason: 'wrong' } } } });
+  assert.equal(voided.cur.won, 1);
+});
+
+test('pay-later leads add expected revenue by country and are never counted twice', () => {
+  const tags = [{ id: 't1', email: 'asha@x.com', tag: 'Will Pay Later', status: 'Active', value: null }, { id: 't2', email: 'bob@x.com', tag: 'Will Pay Later', status: 'Active', value: null }, { id: 't3', email: 'asha@x.com', tag: 'Might Be Interested Later', status: 'Dropped' }];
+  const o = compute({ ...base, tags });
+  // Asha already has a Closed Won deal and Bob an open Acceptance Sent deal: neither is added again
+  assert.equal(o.cur.payLater, 0);
+  const fresh = compute({ ...base, hs: { ...hs, won: [], open: [] }, tags: [{ id: 't1', email: 'asha@x.com', tag: 'Will Pay Later', status: 'Active', value: null }, { id: 't2', email: 'bob@x.com', tag: 'Will Pay Later', status: 'Active', value: 4000 }] });
+  assert.equal(fresh.cur.payLater, 2); assert.equal(fresh.cur.payLaterRevenue, 2500 + 4000); assert.equal(fresh.cur.expectedRoasAll, 65);
+});
+
+test('refunds reduce net revenue; outstanding revenue is kept apart', () => {
+  const o = compute({ ...base, adjustments: [{ type: 'Refund', dealId: 'd1', amount: 500, date: '2026-11-25' }, { type: 'Outstanding', dealId: 'd1', amount: 800, date: '2026-11-25' }, { type: 'Refund', dealId: 'd1', amount: 99, date: '2026-11-26', voided: { by: 'x' } }] });
+  assert.equal(o.cur.refunds, 500); assert.equal(o.cur.netRevenue, 2000); assert.equal(o.cur.outstanding, 800); assert.equal(o.cur.netRoas, 20);
+});
+
+test('a country / owner filter narrows HubSpot counts and hides the cost metrics instead of guessing them', () => {
+  const o = compute({ ...base, filters: { country: 'India' } });
+  assert.equal(o.cur.crmLeads, 1); assert.equal(o.cur.won, 1); assert.equal(o.cur.spend, 0); assert.equal(o.cur.cpl, null); assert.equal(o.cur.roas, null); assert.equal(o.spendless, true);
+  assert.equal(compute({ ...base, filters: { owner: 'Rep Two' } }).cur.crmLeads, 1);
+  const camp = compute({ ...base, filters: { campaign: 'leads_a' } });
+  assert.equal(camp.cur.spend, 100); assert.equal(camp.spendless, false); // the campaign filter is on the spend side too
+});
+
+test('cohorts follow the month the lead came in', () => {
+  const o = compute({ ...base, from: '2026-10-15', to: '2026-11-30' });
+  const nov = o.cohorts.find((c) => c.month === '2026-11');
+  assert.equal(nov.leads, 2); assert.equal(nov.won, 1); assert.equal(nov.revenue, 2500); assert.equal(nov.roas, 25);
+});
+
+test('pay-later tags: validation, statuses and no duplicates', async () => {
+  mem.clear();
+  await rejects(ledger.addTags(ed, [{ email: 'nope', tag: 'Will Pay Later' }]), /not an e-mail/);
+  await rejects(ledger.addTags(ed, [{ email: 'a@x.com', tag: 'Maybe' }]), /tag must be/);
+  const r = await ledger.addTags(ed, [{ email: 'A@x.com', tag: 'will pay later' }, { email: 'b@x.com', tag: 'Might Be Interested Later', value: '3000' }]);
+  assert.equal(r.added, 2); assert.equal(r.entries[0].email, 'a@x.com'); assert.equal(r.entries[1].value, 3000);
+  await rejects(ledger.addTags(ed, [{ email: 'a@x.com', tag: 'Will Pay Later' }]), /already tagged/);
+  assert.equal((await ledger.list('pm-tags')).length, 2); // a refused batch changes nothing
+  const e = await ledger.updateTag(ed, { id: r.entries[0].id, status: 'Converted' });
+  assert.equal(e.status, 'Converted'); assert.equal(e.history.length, 1);
+  await rejects(ledger.updateTag(ed, { id: r.entries[0].id, status: 'Gone' }), /Status must be/);
+  await ledger.voidEntry('pm-tags')(ed, { id: r.entries[1].id, reason: 'duplicate lead' });
+  await rejects(ledger.voidEntry('pm-tags')(ed, { id: r.entries[1].id, reason: 'again' }), /Already voided/);
+  await rejects(ledger.voidEntry('pm-tags')(ed, { id: r.entries[0].id, reason: '' }), /Reason for voiding is required/);
+});
+
+test('attribution overrides, adjustments and Ads Manager totals are validated', async () => {
+  mem.clear();
+  const k = { platforms: ['Meta', 'Google', 'OpenAI'], deals: [{ id: 'd1', name: 'Asha' }] };
+  await rejects(ledger.setOverride(ed, { dealId: 'nope', platform: 'Meta', reason: 'x' }, k), /not found/);
+  await rejects(ledger.setOverride(ed, { dealId: 'd1', platform: 'Tiktok', reason: 'x' }, k), /Platform must be/);
+  await rejects(ledger.setOverride(ed, { dealId: 'd1', platform: 'Meta', reason: '' }, k), /Reason is required/);
+  const o = await ledger.setOverride(ed, { dealId: 'd1', platform: 'meta', campaign: 'LEADS_A', reason: 'ad click in call notes' }, k);
+  assert.equal(o.platform, 'Meta');
+  await ledger.setOverride(ed, { dealId: 'd1', platform: 'Google', reason: 'corrected' }, k);
+  assert.equal((await ledger.overrides()).map.d1.history.length, 1);
+  await ledger.clearOverride(ed, { dealId: 'd1', reason: 'was wrong' });
+  assert.ok((await ledger.overrides()).map.d1.voided);
+
+  await rejects(ledger.addAdjustment(ed, { type: 'Refund', amount: -5, dealId: 'd1' }, k), /above 0/);
+  await rejects(ledger.addAdjustment(ed, { type: 'Refund', amount: 5, date: '2999-01-01', dealId: 'd1' }, k), /future/);
+  await rejects(ledger.addAdjustment(ed, { type: 'Refund', amount: 5 }, k), /Pick the platform/);
+  const a = await ledger.addAdjustment(ed, { type: 'refund', amount: '250.5', dealId: 'd1', note: 'cancelled' }, k);
+  assert.equal(a.amount, 250.5); assert.equal(a.dealName, 'Asha');
+
+  await rejects(ledger.addActual(ed, { platform: 'Meta', from: '2026-11-05', to: '2026-11-01', spend: 5 }, k), /valid period/);
+  await rejects(ledger.addActual(ed, { platform: 'Meta', from: '2026-09-01', to: '2026-11-01', spend: 5 }, k), /Tracking starts/);
+  const ac = await ledger.addActual(ed, { platform: 'meta', from: '2026-11-01', to: '2026-11-30', spend: '100' }, k);
+  assert.equal(ac.spend, 100);
+});
+
+test('discrepancies: anyone raises, an editor resolves with a note', async () => {
+  mem.clear();
+  await rejects(ledger.raise({ email: 'rep@x.com' }, { area: 'Nonsense', message: 'x' }), /Area must be/);
+  const d = await ledger.raise({ email: 'rep@x.com' }, { area: 'spend', platform: 'Meta', message: 'Meta spend looks too high' });
+  assert.equal(d.status, 'Open'); assert.equal(d.createdBy, 'rep@x.com');
+  await rejects(ledger.resolve(ed, { id: d.id, status: 'Resolved', resolution: '' }), /Resolution note is required/);
+  const r = await ledger.resolve(ed, { id: d.id, status: 'Resolved', resolution: 'Fixed the 5 Nov row' });
+  assert.equal(r.status, 'Resolved'); assert.equal(r.resolvedBy, ed.email);
+});
+
+test('health flags a stale tracker, an Ads Manager mismatch and missing days', () => {
+  const t = today(), old = addDays(t, -5);
+  const c = health({ rows: [{ date: old, platform: 'Meta', campaign: 'X', spend: 10 }, { date: addDays(t, -6), platform: 'Meta', campaign: 'X', spend: 10 }], hs: { updatedAt: new Date().toISOString() }, meet: { updatedAt: new Date().toISOString() },
+    actuals: [{ id: 'a1', platform: 'Meta', from: addDays(t, -6), to: old, spend: 100 }, { id: 'a2', platform: 'Meta', from: addDays(t, -6), to: old, spend: 20.5 }], from: '2026-11-01', to: t });
+  assert.equal(c.find((x) => x.id === 'tracker-stale-Meta').level, 'bad');
+  assert.equal(c.find((x) => x.id === 'ads-a1').level, 'bad'); // $20 against $100
+  assert.equal(c.find((x) => x.id === 'ads-a2').level, 'ok'); // $20 against $20.50 is within 5%
+  assert.equal(c.find((x) => x.id === 'hubspot-fresh').level, 'ok');
+  const stale = health({ rows: [], hs: { updatedAt: new Date(Date.now() - 40 * 36e5).toISOString() }, meet: {}, from: '2026-11-01', to: t });
+  assert.equal(stale.find((x) => x.id === 'hubspot-fresh').level, 'bad');
+});
+
+test('CSV export: BOM, quoting and no spreadsheet formulas', async () => {
+  const d = { s: { rows }, h: { ...hs, contacts: [...hs.contacts, { id: 'c9', d: '2026-11-12', src: 'PAID_SOCIAL', c2: 'LEADS_A', st: 'NEW', country: 'India', name: '=HYPERLINK("x")', email: 'e@x.com' }] }, ch: { entries: [] }, meet: { meetings: [], booked: [] }, tags: [], adj: [], ov: { map: {} }, actuals: [], disc: [] };
+  const leads = await exp.build('leads', { from: '2026-11-01', to: '2026-11-30' }, d);
+  assert.ok(leads.startsWith('\ufeffLead created,'));
+  assert.ok(leads.includes('"\'=HYPERLINK(""x"")"') || leads.includes("'=HYPERLINK"));
+  assert.ok(!/,=HYPERLINK/.test(leads));
+  const camps = await exp.build('campaigns', { from: '2026-11-01', to: '2026-11-30' }, d);
+  assert.match(camps, /Meta,LEADS_A,yes,100,1000,50/);
+  assert.equal(exp.KINDS.leads, 'edit');
+});
+
+test('alerts: stale tracker, spend with no leads, ROAS target; nothing is e-mailed in a dry run', async () => {
+  mem.clear();
+  const t = today(), r = (n, o) => ({ date: addDays(t, -n), platform: 'Google', campaign: 'G1', spend: 50, budget: 0, impressions: 0, clicks: 0, reach: 0, leads: 0, ...o });
+  const d = { s: { rows: [r(5, { leads: 3 }), r(4), r(3)] }, h: { contacts: [], won: [{ id: 'w1', name: 'No Source', d: t, src: '' }], open: [], deals: [], updatedAt: new Date().toISOString() }, ch: { entries: [] }, meet: { meetings: [], booked: [] }, tags: [], adj: [], ov: { map: {} }, actuals: [], disc: [] };
+  const a = alerts.evaluate(d);
+  assert.ok(a.some((x) => x.type === 'Tracker not updated'));
+  assert.ok(a.some((x) => x.type === 'Closed Won without a source'));
+  assert.ok(!a.some((x) => x.type === 'ROAS below target')); // off until PM_ROAS_TARGET is set
+  process.env.PM_ROAS_TARGET = '3'; process.env.REPORTS_ENABLED = 'false';
+  const b = alerts.evaluate({ ...d, s: { rows: [{ ...r(8), spend: 500, leads: 5 }, { ...r(9), spend: 500, leads: 5 }].map((x) => ({ ...x, date: addDays(require('../lib/pm').weekStart(t), -7) })) } });
+  assert.ok(b.some((x) => x.type === 'ROAS below target' && x.to.includes('yash@riseresearch.com')));
+  delete process.env.PM_ROAS_TARGET;
+});

@@ -1,9 +1,7 @@
 const { authorize } = require('../lib/auth');
 const { json, body } = require('../lib/http');
 const changes = require('../lib/pm-changes');
-const sheet = require('../lib/pm-sheet');
-const crm = require('../lib/pm-hubspot');
-const { compute } = require('../lib/pm');
+const data = require('../lib/pm-data');
 const { today } = require('../lib/tz');
 
 // Change Tracker for Performance Marketing. Everyone signed in can read; only the PM editors (Sanjay, Arth) can write.
@@ -15,8 +13,8 @@ module.exports = async (req, res) => {
   if (!user) return;
   try {
     if (req.method === 'GET') {
-      const l = await changes.list(), [s, h] = await Promise.all([sheet.load(), crm.load()]);
-      const out = compute({ sheetRows: s.rows, hs: h, from: today(), to: today(), changes: l.entries });
+      const l = await changes.list(), d = await data.load();
+      const out = data.run({ ...d, ch: { entries: l.entries } }, { from: today(), to: today() });
       return json(res, 200, { ...l, impact: Object.fromEntries(out.changeImpact.map((x) => [x.id, x])), access: user.pm });
     }
     if (req.method !== 'POST') return json(res, 405, { error: 'GET or POST' });
