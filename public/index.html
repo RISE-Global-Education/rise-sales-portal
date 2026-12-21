@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -314,6 +314,74 @@
     .hero { grid-template-columns:1fr } .hero > div + div { border-left:0; border-top:1px solid var(--line) } .hv { font-size:32px } .hero > div { padding:16px 18px }
     .cal { flex-direction:column; left:auto; right:0 } .presets { flex-direction:row; flex-wrap:wrap; border-right:0; border-bottom:1px solid var(--line) } .calbody { width:min(288px,calc(100vw - 40px)) }
   }
+  /* Performance Marketing Insights */
+  .pm-tabs { display:flex; flex-wrap:wrap; gap:2px 12px; border-bottom:1px solid var(--line); margin:0 0 16px }
+  .pm-tabs button { padding:11px 2px; background:none; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; color:var(--ink2); font:500 13px Inter, sans-serif; cursor:pointer }
+  .pm-tabs button:hover { color:var(--accent) } .pm-tabs button[aria-selected="true"] { color:var(--accent); border-bottom-color:var(--accent); font-weight:600 }
+  .pm-filters { display:flex; flex-wrap:wrap; gap:14px 28px; align-items:center; margin:0 0 10px; padding:12px 16px; background:var(--surface); border:1px solid var(--line); border-radius:14px }
+  .pm-fg { display:flex; flex-wrap:wrap; align-items:center; gap:10px } .pm-fg > span:first-child { color:var(--mute); font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase }
+  .pm-seg { display:inline-flex; background:#F1EEE5; border-radius:10px; padding:3px; gap:2px }
+  .pm-seg button { border:0; background:transparent; padding:6px 16px; border-radius:8px; font:500 13.5px Inter, sans-serif; color:var(--ink2); cursor:pointer }
+  .pm-seg button:hover { color:var(--accent) } .pm-seg button[aria-pressed="true"] { background:var(--accent); color:#fff; box-shadow:0 1px 2px rgba(0,0,0,.15) }
+  .pm-range { margin-left:auto; padding:6px 12px; border-radius:999px; background:#F1EEE5; color:var(--ink2); font-size:13px; font-weight:500 } .pm-range small { color:var(--mute); font-weight:400; margin-left:6px }
+  .pm-fresh { display:flex; flex-wrap:wrap; gap:6px 10px; font-size:12px; color:var(--mute); margin:0 0 8px } .pm-fresh b { color:var(--ink2) }
+  .pm-fresh span { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface) }
+  .pm-fresh span::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--accent) }
+  .pm-strip { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; margin:0 0 16px }
+  .pm-sc { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; gap:4px; min-width:0 }
+  .pm-sc span { font-size:11.5px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--mute) } .pm-sc b { font-size:19px; font-weight:600; overflow-wrap:anywhere; line-height:1.25 } .pm-sc small { font-size:12.5px; color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .pm-sechead { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:10px 20px; margin-bottom:10px } .pm-sechead p { margin:2px 0 0 }
+  @media (max-width:1100px) { .pm-strip { grid-template-columns:repeat(2, minmax(0, 1fr)) } }
+  .pm-ent { margin-bottom:16px } .pm-ent p { margin:0 0 10px; color:var(--ink2); font-size:13.5px; line-height:1.5 }
+  .pm-ent-row { display:grid; grid-template-columns:170px 160px minmax(220px, 1fr); gap:12px 14px; margin:12px 0 } .pm-ent-row.nums { grid-template-columns:repeat(6, minmax(0, 1fr)) }
+  .pm-f { display:flex; flex-direction:column; gap:6px; font-size:12.5px; font-weight:600; color:var(--ink2) } .pm-f.dim { opacity:.45 } .pm-f .req { font-style:normal; font-weight:500; color:var(--bad); font-size:11px }
+  .pm-f input, .pm-f select, .pm-ent textarea { font:inherit; font-weight:400; padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:var(--surface); min-width:0; width:100% } .pm-ent textarea { resize:vertical; font-size:13px }
+  .pm-f input:focus, .pm-f select:focus, .pm-ent textarea:focus { outline:0; border-color:var(--accent); box-shadow:0 0 0 3px rgba(28,124,84,.12) }
+  .pm-ent-actions { display:flex; gap:8px; margin-top:12px } .pm-ent-actions button { padding:9px 18px; border-radius:999px; font-weight:600; border:1px solid var(--line); background:var(--surface2); cursor:pointer } .pm-ent-actions .go { background:var(--accent); border-color:var(--accent); color:#fff }
+  .pm-msg { padding:9px 13px; border-radius:10px; font-size:13px; margin:8px 0 } .pm-msg.ok { background:var(--good-bg); color:var(--good) } .pm-msg.bad { background:var(--bad-bg); color:var(--bad) } .pm-msg.note { background:#F6F3EA; color:var(--ink2) }
+  .pm-gap { display:inline-flex; gap:6px; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font-size:12px } .pm-gap.late { background:var(--warn-bg); color:var(--warn); border-color:transparent } .pm-gap.ok { color:var(--good) }
+  @media (max-width:900px) { .pm-ent-row, .pm-ent-row.nums { grid-template-columns:repeat(2, minmax(0, 1fr)) } }
+  .pm-t-ent th, .pm-t-ent td { padding-left:10px; padding-right:10px } .pm-t-ent td:last-child { white-space:nowrap } .pm-t-ent td .mini { padding:3px 9px }
+
+  .pm-filters:has(+ .pm-more) { margin-bottom:0; border-bottom-left-radius:0; border-bottom-right-radius:0; border-bottom-style:dashed }
+  .pm-more { margin-top:0; border-top:0; border-top-left-radius:0; border-top-right-radius:0; gap:12px 14px; align-items:flex-end; background:#FCFBF7 }
+  .pm-fs { display:flex; flex-direction:column; gap:4px; font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--mute); flex:1 1 105px; min-width:100px; max-width:140px } .pm-fs select { font:500 13px Inter, sans-serif; letter-spacing:0; text-transform:none; padding:7px 9px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--ink2); width:100% }
+  .pm-fs select:not([value=""]):focus { outline:2px solid var(--accent) }
+  .pm-expw { margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--mute); padding-bottom:3px } .pm-exp { text-decoration:none; padding:5px 11px }
+  .pm-more > .mini { margin-bottom:3px }
+  .pm-note { font-size:12.5px; color:var(--mute); margin:6px 0 10px; line-height:1.5 } .pm-link { border:0; background:none; padding:0; font:inherit; color:var(--accent); cursor:pointer; text-align:left } .pm-link:hover { text-decoration:underline }
+  .pm-fun { display:grid; gap:8px; margin:10px 0 } .pm-fr { display:grid; grid-template-columns:160px 1fr 70px 190px; gap:12px; align-items:center; font-size:13px } .pm-fl { color:var(--ink2) } .pm-fb { background:#F1EEE5; border-radius:6px; height:16px; overflow:hidden } .pm-fb i { display:block; height:100%; background:var(--accent); border-radius:6px } .pm-fr b { text-align:right } .pm-fr small { color:var(--mute); font-size:12px }
+  @media (max-width:900px) { .pm-fr { grid-template-columns:110px 1fr 56px } .pm-fr small { display:none } }
+  .pm-d { display:block; font-size:11px; font-weight:500; color:var(--mute) } .pm-d.good { color:var(--good) } .pm-d.bad { color:var(--bad) }
+  .pm-alerts { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:8px; font-size:13.5px }
+  .pm-drawer-bg { position:fixed; inset:0; background:rgba(20,20,20,.35); z-index:60; display:flex; justify-content:flex-end } .pm-drawer { width:min(420px, 100%); height:100%; background:var(--surface); padding:22px 24px; overflow:auto; box-shadow:-8px 0 30px rgba(0,0,0,.15); position:relative } .pm-drawer h3 { margin:0 0 12px; padding-right:30px } .pm-drawer h4 { margin:18px 0 6px; font-size:13px; color:var(--mute); text-transform:uppercase; letter-spacing:.04em }
+  .pm-x { position:absolute; top:12px; right:14px; border:0; background:none; font-size:26px; line-height:1; cursor:pointer; color:var(--mute) } .pm-kv { display:flex; justify-content:space-between; gap:14px; padding:6px 0; border-bottom:1px solid var(--line); font-size:13.5px } .pm-kv span { color:var(--mute) } .pm-kv b { font-weight:500; text-align:right }
+  .pm-ent-row.chg { grid-template-columns:170px 160px minmax(220px, 1fr) 180px } .pm-ent-row.chg2 { grid-template-columns:1fr 1fr 220px }
+  .pm-t-chg th small { display:block; text-transform:none; letter-spacing:0; font-weight:500 } .pm-t-chg th, .pm-t-chg td { padding-left:10px; padding-right:10px; font-size:13px } .pm-t-chg td { vertical-align:top } .pm-t-chg td.txt { min-width:170px; max-width:230px; color:var(--ink) } .pm-sub { display:block; color:var(--mute); font-size:11.5px; font-weight:500; margin-top:3px } .pm-t-chg td:first-child, .pm-t-chg th:first-child { position:static; color:var(--ink); font-weight:500 } .pm-t-chg th:first-child { color:var(--mute) } .pm-t-chg td:nth-child(2) { font-weight:600; color:var(--accent); max-width:200px; overflow-wrap:anywhere; white-space:normal }
+  .pm-pct { color:var(--mute); font-size:12px } .good .pm-pct { color:var(--good) } .bad .pm-pct { color:var(--bad) } .pm-wait { display:block; color:var(--mute); font-size:11.5px }
+  .pm-acts { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px } .pm-acts .mini { padding:2px 8px }
+  .pm-void td { color:var(--mute); background:#FAF8F1 } .pm-void td.txt .st { text-decoration:line-through } .pm-void .pm-voidnote { text-decoration:none; color:var(--bad); font-size:12px; margin-top:4px } .pm-hist td { background:#F6F3EA; font-size:12.5px; color:var(--ink2); white-space:normal } .pm-hist div { margin-top:4px }
+  @media (max-width:900px) { .pm-ent-row.chg, .pm-ent-row.chg2 { grid-template-columns:repeat(2, minmax(0, 1fr)) } }
+  .pm-warn { padding:10px 14px; margin:0 0 12px; border-radius:10px; background:var(--warn-bg); color:var(--warn); font-size:13px }
+  .pm-zoom { font-size:12.5px; color:var(--mute); margin:0 0 12px; padding:8px 12px; border-left:3px solid var(--accent); background:#F6F3EA; border-radius:0 8px 8px 0 } .pm-zoom b { color:var(--ink2) } .pm-zoom .mini { margin-left:6px }
+  .pm-lead { margin:0 0 10px; color:var(--mute); font-size:13px }
+  .pm-charts { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin:0 0 18px }
+  .pm-chart { padding:20px 22px } .pm-chart > h3 { font-size:19px } .pm-chart > p { margin:2px 0 10px }
+  .pm-svg { width:100%; height:auto; display:block; cursor:crosshair; touch-action:pan-y; user-select:none; -webkit-user-select:none }
+  .pm-leg { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:4px 0 12px 44px; font-size:12px; color:var(--ink2) } .pm-leg i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px } .pm-hid { color:var(--mute) }
+  .pm-czoom { font-size:12.5px; color:var(--mute); margin:0 0 6px } .pm-czoom b { color:var(--ink2) } .pm-czoom .mini { margin-left:6px }
+  .pm-lg { display:inline-flex; align-items:center; border:1px solid transparent; background:none; padding:3px 9px; border-radius:999px; font:500 12px Inter, sans-serif; color:var(--ink2); cursor:pointer }
+  .pm-lg:hover { border-color:var(--line) } .pm-lg[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-dark) } .pm-lg.off { opacity:.4 }
+  .pm-hit { cursor:pointer; pointer-events:stroke }
+  .pm-chip { display:inline-block; max-width:100%; background:#1D2B25; color:#fff; border-radius:6px; padding:7px 12px; font-size:12px; line-height:1.45 }
+  .pm-tiles { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:14px; margin:0 0 18px }
+  .pm-tile { padding:18px 20px; border-radius:14px; background:var(--surface); box-shadow:var(--shadow) } .pm-tile.hi { background:#E3F1EA }
+  .pm-tl { display:flex; align-items:center; color:var(--ink2); font-size:14px } .pm-tv { font:600 32px/1.15 "Red Hat Display", Inter, sans-serif; margin:8px 0 6px }
+  .pm-chg { font-size:12px; color:var(--mute) } .pm-sub { margin-top:3px; font-size:12px; color:var(--mute) }
+  .pm-scroll { max-height:none; border:1px solid var(--line); border-radius:12px } .pm-foot { margin:16px 0 0; font-size:12.5px; color:var(--mute); line-height:1.6 }
+  #view > .sec { margin-bottom:16px }
+  @media (max-width:1100px) { .pm-tiles { grid-template-columns:repeat(3, minmax(0, 1fr)) } }
+  @media (max-width:900px) { .pm-charts { grid-template-columns:1fr } .pm-tiles { grid-template-columns:repeat(2, minmax(0, 1fr)) } }
 </style>
 </head>
 <body>
@@ -383,7 +451,7 @@ function setOffsets(){ const r=document.documentElement.style, t=document.queryS
 addEventListener("resize", setOffsets); addEventListener("load", setOffsets); new MutationObserver(setOffsets).observe(document.documentElement,{childList:true,subtree:true}); setOffsets();
 document.getElementById('menuBtn').onclick = () => { document.body.classList.toggle('nav'); document.getElementById('menuBtn').textContent = document.body.classList.contains('nav') ? '✕' : '☰'; };
 document.getElementById('scrim').onclick = () => { document.body.classList.remove('nav'); document.getElementById('menuBtn').textContent = '☰'; };
-const COPY = { dashboard: ['Results, lead conversion, follow-up and call quality for the selected dates at a glance.', 'Use the Team member filter and the date picker to change what you see. Hover any (i) for how a number is calculated.'], compliance: ['One row per rep: process compliance against the sheet’s targets, plus deals closed and conversion.', 'Click a column header to sort. Green is at target, amber within 30%, red below.'], daily: ['Meeting activity for each person on each day, filled in automatically.', 'Click a column header to sort, or search by name or date.'], tracker: ['Every recorded discovery call in the selected dates, with duration, portal mention and summary.', 'Search by prospect, rep or summary. Scroll sideways for more columns.'], metrics: ['Every metric in one table: deals, meetings, contacts, bookings, close rates and tasks.', 'Click a column header to sort. Overdue Tasks is the current count and ignores the dates.'], leadstatus: ['What happened to the leads: HubSpot Lead Status by lead source, for leads created in the selected dates.', 'Each cell is a count and its share of that row’s leads. Only leads with an owner are counted, the same as the Dashboard. A lead shows its status today, so recent leads are mostly New Lead.'], pipeline: ['Deals moving between Sales Pipeline stages in the selected dates, and what is open now.', 'Click a column header to sort, or search by deal or stage.'], verify: ['Every Closed Won deal whose Airtable Client Date is in the selected dates (HubSpot close date if it has no Airtable record), checked for proof of conversation (the rep’s Granola note with a transcript) and proof of payment (Airtable client).', 'A deal counts towards commission only when both proofs are found, or a manager accepts a discrepancy. Use “Raise” if a deal was missed.'], commission: ['Commission per rep for each calendar month in the selected dates. It resets every month; only verified wins count, dated by the Airtable Client Date.', 'Pick a month with the date picker (e.g. “This month” or “Last month”). Unverified wins and open discrepancies are shown so they can be fixed before payout.'], feedback: ['Feedback from Yash and Shreyans to each sales person, with comments. A sales person sees only the feedback written to them.', 'Feedback is not filtered by the dates: everything is listed, newest first.'], checkin: ['Daily check-ins with the sales team: who joined, the Granola recording and a summary. Arth, Yash and Guillermo add, edit and delete them; everyone else can view.', ''], spam: ['Daily spam check of each team member’s e-mails, phone calls and texts, with notes on any findings. Guillermo marks each one Works or Spam; everyone else can view.', 'Pick one day to see (or, for Guillermo, mark) that day’s checks. Pick a date range to see the history.'], disputes: ['Discrepancies raised by the team about the Closed Won check. Open one to read and reply in its conversation (with screenshots). Yash or Shreyans accepts or rejects it there (and can change that later); an accepted deal moves to Verified Wins. Yash and Shreyans see every discrepancy; everyone else sees only the ones they raised or that are about their deals.', 'Raise one from a deal’s row in Closed Won Check, or with “Raise a discrepancy” for a deal that is not listed.'] };
+const COPY = { pm: ['Is the money spent on ads turning into paying students? Spend from the Daily Lead Tracker, people and sales from HubSpot.', ''], dashboard: ['Results, lead conversion, follow-up and call quality for the selected dates at a glance.', 'Use the Team member filter and the date picker to change what you see. Hover any (i) for how a number is calculated.'], compliance: ['One row per rep: process compliance against the sheet’s targets, plus deals closed and conversion.', 'Click a column header to sort. Green is at target, amber within 30%, red below.'], daily: ['Meeting activity for each person on each day, filled in automatically.', 'Click a column header to sort, or search by name or date.'], tracker: ['Every recorded discovery call in the selected dates, with duration, portal mention and summary.', 'Search by prospect, rep or summary. Scroll sideways for more columns.'], metrics: ['Every metric in one table: deals, meetings, contacts, bookings, close rates and tasks.', 'Click a column header to sort. Overdue Tasks is the current count and ignores the dates.'], leadstatus: ['What happened to the leads: HubSpot Lead Status by lead source, for leads created in the selected dates.', 'Each cell is a count and its share of that row’s leads. Only leads with an owner are counted, the same as the Dashboard. A lead shows its status today, so recent leads are mostly New Lead.'], pipeline: ['Deals moving between Sales Pipeline stages in the selected dates, and what is open now.', 'Click a column header to sort, or search by deal or stage.'], verify: ['Every Closed Won deal whose Airtable Client Date is in the selected dates (HubSpot close date if it has no Airtable record), checked for proof of conversation (the rep’s Granola note with a transcript) and proof of payment (Airtable client).', 'A deal counts towards commission only when both proofs are found, or a manager accepts a discrepancy. Use “Raise” if a deal was missed.'], commission: ['Commission per rep for each calendar month in the selected dates. It resets every month; only verified wins count, dated by the Airtable Client Date.', 'Pick a month with the date picker (e.g. “This month” or “Last month”). Unverified wins and open discrepancies are shown so they can be fixed before payout.'], feedback: ['Feedback from Yash and Shreyans to each sales person, with comments. A sales person sees only the feedback written to them.', 'Feedback is not filtered by the dates: everything is listed, newest first.'], checkin: ['Daily check-ins with the sales team: who joined, the Granola recording and a summary. Arth, Yash and Guillermo add, edit and delete them; everyone else can view.', ''], spam: ['Daily spam check of each team member’s e-mails, phone calls and texts, with notes on any findings. Guillermo marks each one Works or Spam; everyone else can view.', 'Pick one day to see (or, for Guillermo, mark) that day’s checks. Pick a date range to see the history.'], disputes: ['Discrepancies raised by the team about the Closed Won check. Open one to read and reply in its conversation (with screenshots). Yash or Shreyans accepts or rejects it there (and can change that later); an accepted deal moves to Verified Wins. Yash and Shreyans see every discrepancy; everyone else sees only the ones they raised or that are about their deals.', 'Raise one from a deal’s row in Closed Won Check, or with “Raise a discrepancy” for a deal that is not listed.'] };
 const TABS = [
   { id: 'dashboard', label: 'Dashboard', tip: 'The overview: deals closed, meetings and close rate; new leads who booked a call (by source); follow-ups still pending; and Granola call quality (length and portal mentions).' },
   { id: 'compliance', label: 'Compliance Score Monitor', tip: 'One row per rep: process compliance (Granola, post-call, portal, call length) plus deals closed and conversion. Mirrors the sheet’s top table.' },
@@ -397,6 +465,7 @@ const TABS = [
   { id: 'feedback', label: 'Feedback', tip: 'Feedback from Yash and Shreyans to a sales person, with a comment thread. Each sales person sees only their own feedback; Yash and Shreyans see all of it.' },
   { id: 'checkin', label: 'Daily Checkin', tip: 'Daily check-ins with the sales team: which sales people joined, the Granola link and a summary. Only Arth, Yash and Guillermo can add, edit or delete them; everyone else can view.' },
   { id: 'spam', label: 'Spam Check', tip: 'Daily check of each team member’s e-mails, phone calls and texts: Works or Spam, with notes on what was found. Only Guillermo can mark them; everyone else can view.' },
+  { id: 'pm', label: 'Performance Marketing', tip: 'Ad spend from the Daily Lead Tracker joined with HubSpot leads, qualified leads, closed won deals and revenue: cost per lead, cost per qualified lead, CAC, ROAS and Expected ROAS, by platform and campaign.' },
   { id: 'disputes', label: 'Discrepancies', tip: 'Discrepancies raised on the portal, each with a conversation between Yash, Shreyans and the rep. Yash or Shreyans accepts, rejects or reopens them.' },
 ];
 let TARGETS = {}; // loaded from the server (lib/config.js) with the data
@@ -630,6 +699,7 @@ $('infoBtn').onclick = (e) => { e.stopPropagation(); $('pop').classList.toggle('
 // ---------- data ----------
 async function load(silent = false) {
   syncControls();
+  if (S.tab === 'pm' && S.D) { render(); return; } // Performance Marketing fetches its own data (api/pm)
   if (!silent) $('view').innerHTML = '<div class="spin">Loading…</div>';
   const [f, t] = sel(), edits = spamEdits, prev = S.D;
   let resp;
@@ -704,7 +774,7 @@ function render() {
   $('dot').classList.toggle('old', (Date.now() - Date.parse(D.updatedAt)) / 36e5 > 30);
 
   // sidebar = the views (like the RISE portal's menu); the rep is a filter next to the date
-  const ICONS = { compliance: '<path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>', dashboard: '<path d="M4 13h6V4H4zM14 20h6V11h-6zM14 4h6v4h-6zM4 17h6v3H4z"/>', daily: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>', tracker: '<path d="M4 6h16M4 12h16M4 18h10"/>', metrics: '<path d="M5 20V10M12 20V4M19 20v-7"/>', pipeline: '<path d="M4 5h16l-6 7v6l-4 2v-8z"/>', leadstatus: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', verify: '<path d="M4 12l5 5L20 6"/>', commission: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5v11"/>', feedback: '<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8 9h8M8 13h5"/>', checkin: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M16 11l2 2 4-4"/>', spam: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', disputes: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>' };
+  const ICONS = { pm: '<path d="M4 4v16h16"/><path d="M8 15l4-4 3 3 5-6"/>', compliance: '<path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>', dashboard: '<path d="M4 13h6V4H4zM14 20h6V11h-6zM14 4h6v4h-6zM4 17h6v3H4z"/>', daily: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>', tracker: '<path d="M4 6h16M4 12h16M4 18h10"/>', metrics: '<path d="M5 20V10M12 20V4M19 20v-7"/>', pipeline: '<path d="M4 5h16l-6 7v6l-4 2v-8z"/>', leadstatus: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', verify: '<path d="M4 12l5 5L20 6"/>', commission: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5v11"/>', feedback: '<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8 9h8M8 13h5"/>', checkin: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M16 11l2 2 4-4"/>', spam: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', disputes: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>' };
   const canSee = (t) => t.id !== 'feedback' || !!(D.me && D.me.feedback);
   if (!canSee({ id: S.tab })) S.tab = 'dashboard';
   $('rail').innerHTML = TABS.filter(canSee).map((x) => `<button class="person nav-item" data-t="${x.id}" ${x.id === S.tab ? 'aria-current="true"' : ''}><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[x.id] || ''}</svg><span class="nm">${x.label}</span>${ic(x.tip).replace(' tabindex="0"', '')}</button>`).join('');
@@ -715,6 +785,7 @@ function render() {
 
   msRender('srcMs', 'Lead source', [{ t: '', items: ['Google', 'Meta', 'HOSA', 'NSHSS', 'Counsellor Referrals', 'Organic'].map((s) => ({ v: s, t: s })) }], S.source, (v) => { S.source = v; reload(); }, 'All');
   $('srcMs').style.display = S.tab === 'dashboard' ? '' : 'none';
+  $('repMs').style.display = $('ctryMs').style.display = S.tab === 'pm' ? 'none' : ''; // spend is not split by rep or lead country
   const cur = TABS.find((x) => x.id === S.tab) || TABS[0];
   $('scopeName').textContent = cur.label;
   $('scopeTip').dataset.tip = 'Filters apply to every view. Team member, Lead country and Lead source allow several choices; a person’s rows are listed separately in the tables. Overdue Tasks are not split by country.' + (S.tab === 'dashboard' ? '\nLead source (Dashboard only), from the lead’s “partner” in Airtable (Parent Discovery Call): Google = contains “google” or is “Rise Website”; Meta = contains “meta”; HOSA = contains “hosa”; NSHSS = contains “nshss”; Counsellor Referrals = the lead came through a counsellor; Organic = everything else. Several sources can be chosen. A lead not in that Airtable table uses its HubSpot “partner” field instead. Overdue Tasks are not split by source.' : '');
@@ -732,11 +803,12 @@ function render() {
       brand.insertAdjacentHTML('beforebegin', `<a class="back-portal" href="${esc(D.portalUrl)}/"><span aria-hidden="true">←</span> Back to RISE Portal</a>`);
     }
   }
-  document.querySelector('.card').classList.toggle('bare', S.tab === 'dashboard' || S.tab === 'feedback' || (S.tab === 'checkin' && S.mode === 'day'));
+  document.querySelector('.card').classList.toggle('bare', S.tab === 'dashboard' || S.tab === 'pm' || S.tab === 'feedback' || (S.tab === 'checkin' && S.mode === 'day'));
 
   const note = $('note'); note.hidden = true; $('uncWrap').innerHTML = '';
   const v = $('view');
   if (S.tab === 'dashboard') v.innerHTML = dashboard();
+  else if (S.tab === 'pm') pmView(v);
   else if (S.tab === 'spam') spamView(v, note);
   else if (S.tab === 'checkin') checkinView(v);
   else if (S.tab === 'feedback') feedbackView(v);
@@ -1271,6 +1343,556 @@ function dashboard() {
   </div>` : '<div class="dempty">No recorded calls in these dates. Try another day or a wider range.</div>'}</section>`;
 
   return `<div class="dboard">${hero}<div class="dgrid">${leads}${follow}</div>${quality}</div>`;
+}
+
+// ---------- Performance Marketing Insights: ad spend (Daily Lead Tracker) joined with HubSpot leads and deals ----------
+const PM_FROM = '2026-10-06'; // tracking start (same as lib/pm-config.js)
+const PM_SUBS = [['overview', 'Overview'], ['meta', 'Meta'], ['google', 'Google'], ['openai', 'OpenAI'], ['campaigns', 'Campaigns'], ['funnel', 'Leads & Funnel'], ['closedwon', 'Closed Won & Acceptance'], ['expected', 'Expected ROAS'], ['reports', 'Reports'], ['changes', 'Change Tracker'], ['health', 'Data Health']];
+const PM_PLATFORM_TAB = { meta: 'Meta', google: 'Google', openai: 'OpenAI' }; // these tabs are fixed to one platform
+const PM_COLORS = { Meta: '#1C7C54', Google: '#D9822B', OpenAI: '#7A6FF0', Total: '#1D1D1F', Spend: '#D9822B', Revenue: '#1C7C54' };
+const pmUsd = (v, d = 0) => (v == null ? '—' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
+const pmN = (v) => (v == null ? '—' : Math.round(v).toLocaleString('en-US'));
+const pmX = (v) => (v == null ? '—' : v.toFixed(2) + 'x');
+const pmP = (v) => (v == null ? '—' : (v * 100).toFixed(2) + '%');
+const pmWhen = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'never');
+const pmDay = (iso, withYear) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+const pmDays = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5) + 1;
+const PM_TIPS = {
+  spend: 'Total advertising spend in the selected dates, from the Daily Lead Tracker.',
+  leads: 'Leads reported by the ad platform in the Daily Lead Tracker (form submits / conversions).',
+  cpl: 'Cost per lead = spend ÷ tracker leads.',
+  qualified: 'HubSpot contacts created in the selected dates from this paid source whose Lead Status is one of the agreed qualifying statuses.',
+  cpql: 'Cost per qualified lead = spend ÷ qualified leads.',
+  won: 'Closed Won deals closed in the selected dates, attributed to the lead’s original traffic source (Paid Social = Meta, Paid Search = Google).',
+  revenue: 'Amount on those Closed Won deals in HubSpot.',
+  roas: 'Return on ad spend = Closed Won revenue ÷ spend.',
+  expectedRoas: 'Expected ROAS = expected revenue of the open paid deals at Acceptance Sent ÷ spend. Each deal counts as $2,500 (India, Pakistan) or $3,250 (everywhere else). Open deals are as of now, not dated, so this is only meaningful over a week or more.',
+  cac: 'Cost per closed won deal = spend ÷ Closed Won deals.',
+  meetings: 'Leads from this source that booked a call (HubSpot meeting tool), by the day the lead came in. Same as the Sales Portal’s Booked Call. Known per platform, not per campaign.', meetingsTaken: 'Discovery calls that were held (Granola recording or post-call sequence), by the day of the call. Same as the Sales Portal’s Meetings Taken.', cpMeeting: 'Cost per meeting = spend ÷ meetings taken.',
+  clicks: 'Clicks reported by the ad platform.', cpc: 'Cost per click = spend ÷ clicks.', ctr: 'Click-through rate = clicks ÷ impressions.', impressions: 'Times the ads were shown.', reach: 'People reached (Meta only).',
+};
+
+// ----- KPI tiles -----
+function pmChange(p, absDiff) {
+  if (absDiff != null) return `vs previous period ${absDiff > 0 ? '+' : absDiff < 0 ? '−' : ''}${pmN(Math.abs(absDiff))}`;
+  if (p == null) return 'no earlier data to compare';
+  return `vs previous period ${p > 0.5 ? '+' : p < -0.5 ? '−' : ''}${Math.abs(p) < 0.5 ? '0' : Math.abs(p).toFixed(0)}%`;
+}
+const pmTile = (label, tip, value, change, hi, sub) => `<div class="pm-tile${hi ? ' hi' : ''}"><div class="pm-tl">${label}${ic(tip)}</div><div class="pm-tv">${value}</div><div class="pm-chg">${change}</div>${sub ? `<div class="pm-sub">${sub}</div>` : ''}</div>`;
+function pmTiles(d, extended) {
+  const c = d.cur, ch = d.change, nz = (x) => x, mt = (x) => (c.meetingsNA ? null : x), t = [
+    pmTile('Total spend', PM_TIPS.spend, pmUsd(nz(c.spend)), pmChange(ch.spend)),
+    pmTile('Leads', PM_TIPS.leads, pmN(nz(c.leads)), pmChange(ch.leads)),
+    pmTile('Cost per lead', PM_TIPS.cpl, pmUsd(c.cpl, 2), pmChange(ch.cpl)),
+    pmTile('Qualified leads', PM_TIPS.qualified, pmN(c.qualified), pmChange(ch.qualified), false, `${pmN(c.crmLeads)} leads in HubSpot`),
+    pmTile('Cost per qualified lead', PM_TIPS.cpql, pmUsd(c.cpql, 2), pmChange(ch.cpql)),
+    pmTile('Meetings booked', PM_TIPS.meetings, pmN(mt(c.meetings)), pmChange(ch.meetings), false, c.meetingsNA ? 'not split by this view' : ''),
+    pmTile('Meetings taken', PM_TIPS.meetingsTaken, pmN(mt(c.meetingsTaken)), pmChange(ch.meetingsTaken)),
+    pmTile('Cost per meeting', PM_TIPS.cpMeeting, pmUsd(mt(c.cpMeeting), 0), pmChange(ch.cpMeeting)),
+    pmTile('Closed-won deals', PM_TIPS.won, pmN(c.won), pmChange(null, c.won - d.prev.won)),
+    pmTile('Revenue', PM_TIPS.revenue, pmUsd(c.revenue), pmChange(ch.revenue), false, c.refunds ? `${pmUsd(c.netRevenue)} after ${pmUsd(c.refunds)} refunds` : ''),
+    pmTile('ROAS', PM_TIPS.roas, pmX(c.roas), 'revenue ÷ spend', true),
+    pmTile('Expected ROAS', PM_TIPS.expectedRoas, pmX(c.expectedRoas), `${pmN(c.openDeals)} open deals · ${pmUsd(c.expectedRevenue)}`, true, c.payLater ? `${pmX(c.expectedRoasAll)} with ${pmN(c.payLater)} pay-later leads` : ''),
+    pmTile('Cost per closed-won (CAC)', PM_TIPS.cac, pmUsd(c.cac), pmChange(ch.cac)),
+  ];
+  if (extended) t.push(
+    pmTile('Impressions', PM_TIPS.impressions, pmN(nz(c.impressions)), pmChange(ch.impressions)),
+    pmTile('Clicks', PM_TIPS.clicks, pmN(nz(c.clicks)), pmChange(ch.clicks)),
+    pmTile('CTR', PM_TIPS.ctr, pmP(c.ctr), pmChange(ch.ctr)),
+    pmTile('CPC', PM_TIPS.cpc, pmUsd(c.cpc, 2), pmChange(ch.cpc)));
+  if (extended && c.reach) t.push(pmTile('Reach', PM_TIPS.reach, pmN(c.reach), pmChange(ch.reach)));
+  return `<div class="pm-tiles">${t.join('')}</div>`;
+}
+
+// ----- trend charts. Each card is independent: drag across it to zoom just that card (double-click or Reset to go back);
+// click a line, or its name in the legend, to show only that platform (click again to show all). -----
+const PM_CW = 640, PM_CH = 250, PM_L = 50, PM_R = 14, PM_T = 14, PM_B = 30;
+function pmBucketLabel(w, gran) { return gran === 'month' ? new Date(w.from + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : gran === 'week' && w.from !== w.to ? pmDay(w.from) + ' – ' + pmDay(w.to) : pmDay(w.from); }
+// one entry per card: which metric to draw and the arithmetic shown in the dark chip
+const PM_CHARTS = [
+  { id: 'cpql', title: 'Cost per qualified lead', sub: (per) => `Paid spend ÷ qualified leads (agreed HubSpot statuses), by ${per}.`, metric: 'cpql', fmt: (x) => pmUsd(x), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.qualified)} qualified leads` },
+  { id: 'cpl', title: 'Cost per lead', sub: (per) => `Paid spend ÷ tracker leads, by ${per}.`, metric: 'cpl', fmt: (x) => pmUsd(x, x != null && x < 100 ? 2 : 0), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.leads)} leads` },
+  { id: 'spend', title: 'Spend', sub: (per) => `Advertising spend, by ${per}.`, metric: 'spend', fmt: (x) => pmUsd(x), detail: (m) => `${pmN(m.clicks)} clicks · ${pmN(m.leads)} leads` },
+  { id: 'cpm', title: 'Cost per meeting', sub: (per) => `Paid spend ÷ meetings taken (from the Sales Portal), by ${per}.`, metric: 'cpMeeting', fmt: (x) => pmUsd(x), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.meetingsTaken)} meetings taken` },
+  { id: 'roas', title: 'ROAS by platform', sub: (per) => `Closed-won revenue ÷ spend for each platform, by ${per}.`, metric: 'roas', fmt: (x) => (x == null ? '—' : x.toFixed(2) + 'x'), detail: (m) => `revenue ${pmUsd(m.revenue)} ÷ spend ${pmUsd(m.spend)}` },
+  { id: 'svr', title: 'Spend and revenue', sub: (per) => `What was spent and what Closed Won deals brought in, side by side, by ${per}.`, metric: 'spend', series: { Spend: 'spend', Revenue: 'revenue' }, fmt: (x) => pmUsd(x), detail: (m) => '' },
+  { id: 'rev', title: 'Closed-won revenue', sub: (per) => `Revenue on Closed Won deals, by the ${per} they closed.`, metric: 'revenue', fmt: (x) => pmUsd(x), detail: (m) => `${pmN(m.won)} closed won · spend ${pmUsd(m.spend)}` },
+];
+// spec: a PM_CHARTS entry plus { wk, gran, names, sel (selected series or null), zoom ([from,to] or null), loading }
+function pmChart(spec) {
+  const { wk, gran } = spec, n = wk.length, pick = (m) => m && m[spec.metric], val = (w, k) => (spec.series ? w.Total && w.Total[spec.series[k]] : pick(w[k])), per = gran === 'month' ? 'month' : gran === 'week' ? 'week' : 'day';
+  const names = spec.series ? Object.keys(spec.series) : spec.names, shown = names.filter((k) => spec.series || k === 'Total' || wk.some((w) => (w[k].spend || 0) > 0));
+  const hidden = names.filter((k) => !shown.includes(k));
+  const selK = spec.sel && shown.includes(spec.sel) ? spec.sel : null, draw = selK ? [selK] : shown;
+  const zoomRow = spec.zoom ? `<div class="pm-czoom">Zoomed to <b>${esc(pmDay(wk[0] ? wk[0].from : spec.zoom[0], true))} – ${esc(pmDay(wk.length ? wk[n - 1].to : spec.zoom[1], true))}</b>${spec.loading ? ' …' : ''} <button class="mini" data-pmcreset="${spec.id}">Reset</button></div>` : '';
+  const head = `<h3>${spec.title}</h3><p>${spec.sub(per)}</p>${zoomRow}`;
+  const vals = wk.flatMap((w) => draw.map((k) => val(w, k))).filter((v) => v != null && isFinite(v));
+  if (!n || !vals.length || !Math.max(...vals)) return `<section class="sec pm-chart">${head}<div class="dempty">${vals.length ? 'Nothing to show: every value is zero in these dates.' : 'No data in these dates.'}</div>${selK ? `<div class="pm-leg"><button class="pm-lg" data-pmleg="${spec.id}|${selK}" aria-pressed="true">Show all</button></div>` : ''}</section>`;
+  const max = Math.max(...vals) * 1.1, x = (i) => PM_L + (n === 1 ? (PM_CW - PM_L - PM_R) / 2 : (i * (PM_CW - PM_L - PM_R)) / (n - 1)), y = (v) => PM_T + (PM_CH - PM_T - PM_B) * (1 - v / max);
+  const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => `<line x1="${PM_L}" x2="${PM_CW - PM_R}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="#ECE9E0"/><text x="${PM_L - 8}" y="${y(max * f) + 4}" text-anchor="end" font-size="11" fill="#6B6B6B">${esc(spec.fmt(max * f))}</text>`).join('');
+  const step = Math.ceil(n / 7);
+  const xl = wk.map((w, i) => (i % step === 0 ? `<text x="${x(i)}" y="${PM_CH - 10}" text-anchor="middle" font-size="11" fill="#6B6B6B">${esc(gran === 'month' ? pmBucketLabel(w, gran) : pmDay(w.from))}</text>` : '')).join('');
+  let hit = '';
+  const lines = draw.map((k) => {
+    let path = '', last = -1;
+    wk.forEach((w, i) => { const v = val(w, k); if (v == null || !isFinite(v)) { path += ' '; return; } path += (path === '' || path.endsWith(' ') ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); last = i; });
+    const color = PM_COLORS[k] || '#555', allDots = selK || n <= 14;
+    const dots = wk.map((w, i) => { const v = val(w, k); return v != null && isFinite(v) && (allDots || (k === 'Total' && i === last)) ? `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${selK ? 3.5 : i === last && k === 'Total' ? 4.5 : 3}" fill="${color}"/>` : ''; }).join('');
+    hit += `<path class="pm-hit" data-k="${esc(k)}" d="${path.trim()}" fill="none" stroke="transparent" stroke-width="16"><title>Click to show only ${esc(k)}</title></path>`;
+    return `<path d="${path.trim()}" fill="none" stroke="${color}" stroke-width="${selK ? 3 : 2.2}" stroke-linejoin="round" ${k === 'Total' && !selK ? 'stroke-dasharray="5 4"' : ''}/>${dots}`;
+  }).join('');
+  // recorded changes (Change Tracker) as markers on the bucket they fall in; when one line is selected, only that platform's
+  const perBucket = {}, marks = (spec.marks || []).filter((m) => !selK || selK === 'Total' || m.platform === selK).map((m) => { const i = wk.findIndex((w) => m.date >= w.from && m.date <= w.to); if (i < 0) return ''; const j = (perBucket[i] = (perBucket[i] || 0) + 1) - 1, cx = x(i), col = PM_COLORS[m.platform] || '#555';
+    return `<g class="pm-mark"><line x1="${cx}" x2="${cx}" y1="${PM_T}" y2="${PM_CH - PM_B}" stroke="${col}" stroke-opacity=".45" stroke-dasharray="2 3"/><path d="M${cx} ${PM_T + 2 + j * 11} l5 5 l-5 5 l-5 -5 z" fill="${col}" stroke="#fff" stroke-width="1"><title>${esc(pmDay(m.date, true) + ' · ' + m.platform + ' · ' + m.campaign + ' · ' + m.type + ': ' + m.what)}</title></path></g>`; }).join('');
+  const hov = draw.map((k) => `<circle class="pm-hd" data-k="${esc(k)}" r="5" fill="${PM_COLORS[k] || '#555'}" stroke="#fff" stroke-width="1.5" visibility="hidden"/>`).join('');
+  const xs = wk.map((w, i) => Math.round(x(i) * 10) / 10), ys = wk.map((w) => Object.fromEntries(draw.map((k) => { const v = val(w, k); return [k, v != null && isFinite(v) ? Math.round(y(v) * 10) / 10 : null]; })));
+  const chips = wk.map((w) => { if (spec.series) return `${pmBucketLabel(w, gran)} · ` + shown.map((k) => `${k} ${spec.fmt(val(w, k))}`).join(' · '); const main = selK || 'Total', m = w[main]; return `${pmBucketLabel(w, gran)} · ${main} ${spec.fmt(pick(m))} · ${spec.detail(m)}` + (!selK && shown.length > 2 ? ' | ' + shown.filter((k) => k !== 'Total').map((k) => `${k} ${spec.fmt(val(w, k))}`).join(' · ') : ''); });
+  const ranges = wk.map((w) => [w.from, w.to]);
+  const leg = shown.map((k) => `<button class="pm-lg${selK && selK !== k ? ' off' : ''}" data-pmleg="${spec.id}|${esc(k)}" aria-pressed="${selK === k}" title="${selK === k ? 'Show all again' : 'Show only ' + esc(k)}"><i style="background:${PM_COLORS[k] || '#555'}"></i>${esc(k)}</button>`).join('') + (hidden.length ? `<span class="pm-hid">${esc(hidden.join(', '))} hidden: no spend in period</span>` : '') + (selK ? '<span class="pm-hid">Showing one line. Click it again to show all.</span>' : '') + (marks ? '<span class="pm-hid">◆ a recorded change (hover for details)</span>' : '');
+  return `<section class="sec pm-chart">${head}<svg class="pm-svg" viewBox="0 0 ${PM_CW} ${PM_CH}" role="img" aria-label="${esc(spec.title)}" data-id="${spec.id}" data-xs="${esc(JSON.stringify(xs))}" data-ys="${esc(JSON.stringify(ys))}" data-chips="${esc(JSON.stringify(chips))}" data-ranges="${esc(JSON.stringify(ranges))}" data-w0="${PM_CW}">${grid}${xl}${marks}${lines}<line class="pm-guide" y1="${PM_T}" y2="${PM_CH - PM_B}" stroke="#9A9A9A" stroke-dasharray="3 3" visibility="hidden"/>${hov}${hit}<rect class="pm-sel" y="${PM_T}" height="${PM_CH - PM_T - PM_B}" fill="rgba(28,124,84,.14)" visibility="hidden"/></svg><div class="pm-leg">${leg}</div><div class="pm-chip">${esc(chips[n - 1])}</div></section>`;
+}
+
+// sortable table: cols = [{ k, label, f (formatter), tip, left }]
+function pmTable(id, cols, rows, foot) {
+  const s = S.pm.sort[id], q = (S.q || '').trim().toLowerCase();
+  let body = rows.filter((r) => !q || cols.some((c) => String(r[c.k] ?? '').toLowerCase().includes(q)));
+  if (s) body = body.slice().sort((a, b) => { const x = a[s.col], y = b[s.col]; return (typeof x === 'number' || typeof y === 'number' ? (x ?? -Infinity) - (y ?? -Infinity) : String(x).localeCompare(String(y))) * s.dir; });
+  if (!body.length) return '<div class="empty"><b>No matches</b>Nothing fits the search or the dates.</div>';
+  const head = cols.map((c) => `<th data-pmc="${c.k}" data-pmt="${id}" class="${c.left ? 'l' : ''} ${s && s.col === c.k ? 'sorted' : ''}">${esc(c.label)}${ic(c.tip)}<span class="ar">${s && s.col === c.k ? (s.dir === 1 ? '↑' : '↓') : '↕'}</span></th>`).join('');
+  return `<div class="scroller pm-scroll pm-t-${id}"><table><thead><tr>${head}</tr></thead><tbody>${body.map((r) => `<tr>${cols.map((c) => `<td class="${c.left ? 'l' : ''}">${c.f ? c.f(r[c.k], r) : esc(r[c.k])}</td>`).join('')}</tr>`).join('')}${foot ? `<tr class="team">${cols.map((c) => `<td class="${c.left ? 'l' : ''}">${c.f && foot[c.k] !== undefined ? c.f(foot[c.k], foot) : esc(foot[c.k] ?? '')}</td>`).join('')}</tr>` : ''}</tbody></table></div>`;
+}
+const PM_COLS = {
+  platform: { k: 'platform', label: 'Platform', left: true },
+  spend: { k: 'spend', label: 'Spend', f: (v) => pmUsd(v), tip: PM_TIPS.spend }, clicks: { k: 'clicks', label: 'Clicks', f: pmN, tip: PM_TIPS.clicks },
+  leads: { k: 'leads', label: 'Leads', f: pmN, tip: PM_TIPS.leads }, cpl: { k: 'cpl', label: 'CPL', f: (v) => pmUsd(v, 2), tip: PM_TIPS.cpl },
+  crm: { k: 'crmLeads', label: 'Leads in HubSpot', f: pmN, tip: 'HubSpot contacts created in the selected dates from this paid source. Compare with the tracker leads to spot gaps.' },
+  qualified: { k: 'qualified', label: 'Qualified', f: pmN, tip: PM_TIPS.qualified }, cpql: { k: 'cpql', label: 'CPQL', f: (v) => pmUsd(v, 2), tip: PM_TIPS.cpql },
+  won: { k: 'won', label: 'Closed won', f: pmN, tip: PM_TIPS.won }, revenue: { k: 'revenue', label: 'Revenue', f: (v) => pmUsd(v), tip: PM_TIPS.revenue },
+  cac: { k: 'cac', label: 'CAC', f: (v) => pmUsd(v), tip: PM_TIPS.cac }, roas: { k: 'roas', label: 'ROAS', f: pmX, tip: PM_TIPS.roas },
+  eroas: { k: 'expectedRoas', label: 'Expected ROAS', f: pmX, tip: PM_TIPS.expectedRoas },
+  meet: { k: 'meetings', label: 'Meetings booked', f: (v, r) => (r && r.meetingsNA ? '—' : pmN(v)), tip: PM_TIPS.meetings }, taken: { k: 'meetingsTaken', label: 'Meetings taken', f: (v, r) => (r && r.meetingsNA ? '—' : pmN(v)), tip: PM_TIPS.meetingsTaken }, cpm: { k: 'cpMeeting', label: 'Cost / meeting', f: (v) => pmUsd(v), tip: PM_TIPS.cpMeeting },
+};
+const pmCampCol = { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => esc(v2) + (r.inTracker ? '' : ' <span class="pill na" title="Seen on HubSpot leads but not in the ad tracker">not in tracker</span>') };
+
+// ----- the tab -----
+function pmView(v) {
+  const P = (S.pm = S.pm || { sub: 'overview', platform: 'All', gran: 'week', key: '', data: null, err: '', sort: {} });
+  if (!P.restored) { P.restored = true; try { const z = JSON.parse(localStorage.getItem('pm.state') || '{}'); if (z.sub && PM_SUBS.some((x) => x[0] === z.sub)) P.sub = z.sub; if (z.platform) P.platform = z.platform; if (['day', 'week', 'month'].includes(z.gran)) P.gran = z.gran; if (z.f && typeof z.f === 'object') P.f = z.f; } catch {} }
+  P.f = P.f || {};
+  P.sort = P.sort || {}; P.charts = P.charts || {}; P.sel = P.sel || {}; // per-card zoom and per-card selected line
+  if (!P.entered) { P.entered = true; S.mode = 'range'; S.from = today.slice(0, 8) + '01'; S.to = today; P.gran = 'day'; syncControls(); } // first visit: the current month, by day
+  try { localStorage.setItem('pm.state', JSON.stringify({ sub: P.sub === 'entry' ? 'overview' : P.sub, platform: P.platform, gran: P.gran, f: P.f })); } catch {}
+  const [f, t] = sel(), sub = P.sub, forced = PM_PLATFORM_TAB[sub], plat = forced || P.platform;
+  const gran = sub === 'reports' && P.gran === 'day' ? 'week' : P.gran, key = [f, t, plat, gran, JSON.stringify(P.f)].join('|');
+
+  const canEnter = !!(S.D && S.D.me && S.D.me.pm === 'edit'), subs = canEnter ? [...PM_SUBS, ['entry', 'Enter spend']] : PM_SUBS;
+  const tabs = `<div class="pm-tabs" role="tablist">${subs.map(([id, lab]) => `<button role="tab" data-pmsub="${id}" aria-selected="${id === sub}">${lab}</button>`).join('')}</div>`;
+  const hasFilters = true, O = (P.data && P.data.options) || P.opts || {}; if (P.data && P.data.options) P.opts = P.data.options;
+  const fsel = (k, lab, list) => `<label class="pm-fs"><span>${lab}</span><select data-pmflt="${k}"><option value="">All</option>${(list || []).concat(P.f[k] && !(list || []).includes(P.f[k]) ? [P.f[k]] : []).map((x) => `<option${x === P.f[k] ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
+  const showMore = !['entry', 'changes', 'health', 'reports'].includes(sub), anyF = Object.values(P.f).some(Boolean);
+  const exp = (kind, lab) => `<a class="mini pm-exp" href="/api/pm-export?kind=${kind}&from=${f}&to=${t}&platform=${encodeURIComponent(plat)}" download>${lab}</a>`;
+  const moreFilters = !showMore ? '' : `<div class="pm-filters pm-more">${fsel('campaign', 'Campaign', O.campaigns)}${fsel('country', 'Country', O.countries)}${fsel('grade', 'Grade', O.grades)}${fsel('status', 'Lead status', O.statuses)}${fsel('owner', 'Deal owner', O.owners)}${anyF ? '<button class="mini" data-pmfclear>Clear filters</button>' : ''}<span class="pm-expw">Download ${exp('monthly', 'Monthly report')}${exp('campaigns', 'Campaigns')}${exp('deals', 'Deals')}${canEnter ? exp('leads', 'Leads') : ''}</span></div>`;
+  const platforms = ['All', 'Meta', 'Google', 'OpenAI', ...(P.data ? (P.data.platforms || []).filter((p) => !['Meta', 'Google', 'OpenAI'].includes(p)) : [])];
+  const filters = !hasFilters ? '' : `<div class="pm-filters">${['funnel', 'closedwon', 'expected', 'campaigns'].includes(sub) ? '' : `<div class="pm-fg"><span>Period</span><div class="pm-seg">${(sub === 'reports' ? [['week', 'Weekly'], ['month', 'Monthly']] : [['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly']]).map(([id, lab]) => `<button data-pmgran="${id}" aria-pressed="${gran === id}">${lab}</button>`).join('')}</div></div>`}${forced ? '' : `<div class="pm-fg"><span>Platform</span><div class="pm-seg">${platforms.map((p) => `<button data-pmplat="${p}" aria-pressed="${P.platform === p}">${p}</button>`).join('')}</div></div>`}<span class="pm-range" title="Change the dates with the date picker above">${esc(pmDay(f, true))} – ${esc(pmDay(t, true))}</span></div>${moreFilters}`;
+  const wire = () => {
+    v.querySelectorAll('[data-pmsub]').forEach((b) => (b.onclick = () => { P.sub = b.dataset.pmsub; P.charts = {}; P.sel = {}; render(); }));
+    v.querySelectorAll('[data-pmgran]').forEach((b) => (b.onclick = () => { P.gran = b.dataset.pmgran; P.charts = {}; render(); }));
+    v.querySelectorAll('[data-pmplat]').forEach((b) => (b.onclick = () => { P.platform = b.dataset.pmplat; P.charts = {}; P.sel = {}; render(); }));
+    v.querySelectorAll('th[data-pmc]').forEach((th) => (th.onclick = (e) => { if (e.target.closest('.i')) return; const id = th.dataset.pmt, s = P.sort[id]; P.sort[id] = { col: th.dataset.pmc, dir: s && s.col === th.dataset.pmc && s.dir === 1 ? -1 : 1 }; render(); }));
+    const rt = v.querySelector('[data-pmretry]'); if (rt) rt.onclick = () => { P.key = ''; P.err = ''; render(); };
+    v.querySelectorAll('[data-pmcreset]').forEach((b) => (b.onclick = () => { delete P.charts[b.dataset.pmcreset]; render(); }));
+    v.querySelectorAll('[data-pmcf]').forEach((b) => (b.onclick = () => { P.cf = b.dataset.pmcf; render(); }));
+    v.querySelectorAll('[data-pmflt]').forEach((el) => (el.onchange = () => { P.f[el.dataset.pmflt] = el.value; P.charts = {}; P.sel = {}; render(); }));
+    const fc = v.querySelector('[data-pmfclear]'); if (fc) fc.onclick = () => { P.f = {}; P.charts = {}; render(); };
+    v.querySelectorAll('[data-pmdeal]').forEach((b) => (b.onclick = () => pmDrawer(P.data, b.dataset.pmdeal)));
+    v.querySelectorAll('[data-pmleg]').forEach((b) => (b.onclick = () => { const [cid, k] = b.dataset.pmleg.split('|'); P.sel[cid] = P.sel[cid] === k ? null : k; render(); }));
+    v.querySelectorAll('.pm-svg').forEach((svg) => pmWireChart(svg, P));
+  };
+
+  if (sub === 'entry' && canEnter) { pmEntry(v, P, tabs, wire); return; }
+  if (sub === 'changes') { pmChanges(v, P, tabs, wire, canEnter); return; }
+  if (sub === 'health') { pmHealth(v, P, tabs, wire); return; }
+  if (P.key !== key) {
+    P.key = key; P.data = null; P.err = ''; P.charts = {};
+    v.innerHTML = filters + tabs + '<div class="spin">Loading…</div>'; wire();
+    const url = `/api/pm?from=${f}&to=${t}&platform=${encodeURIComponent(plat)}&gran=${gran}` + Object.entries(P.f).filter(([, x]) => x).map(([k, x]) => `&${k}=${encodeURIComponent(x)}`).join('');
+    fetch(url).then(async (r) => {
+      if (r.status === 401) return authScreen(await r.json().catch(() => ({})));
+      const j = await r.json().catch(() => ({ error: 'Unexpected answer from the server.' }));
+      if (P.key !== key) return;
+      if (j.error) P.err = j.error; else P.data = j;
+      if (S.tab === 'pm') pmView($('view'));
+    }).catch(() => { if (P.key === key) { P.err = 'Can’t reach the server. Check that it is running, then retry.'; if (S.tab === 'pm') pmView($('view')); } });
+    return;
+  }
+  if (P.err) { v.innerHTML = filters + tabs + `<div class="empty"><b>Couldn’t load Performance Marketing</b>${esc(P.err)}<br><button class="mini" data-pmretry style="margin-top:10px">Retry</button></div>`; wire(); return; }
+  if (!P.data) { v.innerHTML = filters + tabs + '<div class="spin">Loading…</div>'; wire(); return; }
+
+  const d = P.data, src = d.sources || {}, wk = d.weekly || [], g = d.granularity;
+  const fresh = `<div class="pm-fresh"><span><b>Ad spend</b> entered through ${esc(src.sheetLastDay ? pmDay(src.sheetLastDay, true) : '—')}</span><span><b>HubSpot</b> updated ${esc(pmWhen(src.hubspot && src.hubspot.updatedAt))}</span></div>`;
+  const missing = (!src.sheet || !src.sheet.updatedAt ? '<div class="pm-warn">No ad spend has been entered yet, so spend shows as $0.</div>' : '') + (!src.hubspot || !src.hubspot.updatedAt ? '<div class="pm-warn">HubSpot data has not been loaded yet. It loads once a day.</div>' : '');
+  const names = plat === 'All' ? ['Meta', 'Google', 'OpenAI', 'Total'] : plat === 'Other' ? (d.platforms || []).filter((p) => p !== 'Meta' && p !== 'Google') : [plat];
+  const zoomBar = d.chartFrom !== d.range[0] ? `<div class="pm-zoom">Short range: the charts show the 14 days up to ${esc(pmDay(d.range[1], true))}.</div>` : '';
+  const chartsHtml = `<div class="pm-charts">${PM_CHARTS.map((c) => { const z = P.charts[c.id], use = z && z.data ? z.data : d; return pmChart({ ...c, marks: use.changeMarkers || [], wk: use.weekly || [], gran: use.granularity, names, sel: P.sel[c.id] || null, zoom: z ? z.zoom : null, loading: !!(z && z.loading) }); }).join('')}</div>`;
+
+  let html = filters + tabs + fresh + missing;
+  if (sub === 'funnel' || sub === 'expected' || sub === 'closedwon') {
+    const per = (sp, n) => (n ? sp / n : null), usd2 = (v) => pmUsd(v, 0);
+    const rows = (d.byPlatform || []).filter((r) => r.spend > 0 || r.crmLeads > 0 || r.won > 0 || r.openDeals > 0).map((r) => ({ ...r, cpAcc: per(r.spend, r.accSent), cpWon: per(r.spend, r.won), avgOpen: r.openDeals ? r.expectedRevenue / r.openDeals : null }));
+    if (sub === 'funnel') {
+      html += pmFunnel(d);
+      html += `<section class="sec"><h3>Funnel by platform</h3>${pmTable('fun', [PM_COLS.platform, PM_COLS.spend, PM_COLS.leads, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.meet, PM_COLS.taken, { k: 'apps', label: 'Applications', f: pmN, tip: 'Deals that reached Application Filled in the dates.' }, { k: 'accReached', label: 'Acceptance Sent', f: pmN, tip: 'Deals that reached Acceptance Sent in the dates.' }, { k: 'accSent', label: 'At Acceptance now', f: pmN, tip: 'Deals sitting at Acceptance Sent in HubSpot right now.' }, { k: 'cpAcc', label: 'Cost / acceptance', f: usd2 }, PM_COLS.won, { k: 'cpWon', label: 'Cost / closed won', f: usd2 }], rows)}</section>`;
+      html += pmTiles(d, false);
+    } else if (sub === 'expected') {
+      html += `<p class="pm-lead">Expected ROAS = what the open paid deals (Acceptance Sent) would bring in at ${pmUsd(d.expected.low)} (India, Pakistan) or ${pmUsd(d.expected.full)} (everywhere else), divided by spend. It is shown beside the actual ROAS and never added to it.</p>`;
+      const tot = d.cur; html += `<div class="pm-tiles">${pmTile('ROAS (actual)', PM_TIPS.roas, tot.roas == null ? '—' : tot.roas.toFixed(2) + 'x', '')}${pmTile('Expected ROAS', 'Open paid deals at expected value ÷ spend.', tot.expectedRoas == null ? '—' : tot.expectedRoas.toFixed(2) + 'x', '')}${pmTile('Open paid deals', 'Deals at Acceptance Sent.', pmN(tot.openDeals), '')}${pmTile('Expected revenue', 'Value of those open deals.', pmUsd(tot.expectedRevenue), '')}</div>`;
+      const cols = [PM_COLS.spend, { k: 'accSent', label: 'Acceptance sent', f: pmN }, { k: 'expectedRevenue', label: 'Expected revenue', f: (v) => pmUsd(v) }, { k: 'expectedRoas', label: 'Expected ROAS', f: (v) => (v == null ? '—' : v.toFixed(2) + 'x') }, PM_COLS.revenue, { k: 'roas', label: 'ROAS', f: (v) => (v == null ? '—' : v.toFixed(2) + 'x') }];
+      html += `<section class="sec"><h3>By platform</h3>${pmTable('exp', [PM_COLS.platform, ...cols], rows)}</section>`;
+      html += `<section class="sec"><h3>By campaign</h3>${pmTable('expc', [PM_COLS.platform, pmCampCol, ...cols], (d.campaigns || []).filter((c) => c.spend > 0 || c.openDeals > 0))}</section>`;
+      html += '<div id="pmSlot"></div>';
+    } else {
+      const list = (d.deals || []).filter((x) => P.platform === 'All' || x.platform === P.platform || (P.platform === 'Other' && !['Meta', 'Google'].includes(x.platform)));
+      const won = list.filter((x) => x.stage === 'Closed Won'), acc = list.filter((x) => x.stage !== 'Closed Won');
+      const dd = (v) => (v ? esc(pmDay(v, true)) : '—');
+      const cols = [{ k: 'name', label: 'Student / deal', left: true, f: (v, r) => `<button class="pm-link" data-pmdeal="${r.id}" title="Open the deal details and stage history">${esc(v || r.id)}</button>` + (r.overridden ? ' <span class="pill na" title="Attributed by hand">by hand</span>' : '') }, PM_COLS.platform, { k: 'campaign', label: 'Campaign', left: true }, { k: 'country', label: 'Country', left: true }, { k: 'city', label: 'City', left: true }, { k: 'grade', label: 'Grade', left: true }, { k: 'owner', label: 'Deal owner', left: true }, { k: 'stage', label: 'Stage', left: true },
+        { k: 'leadDay', label: 'Lead created', left: true, f: dd }, { k: 'appDay', label: 'Application', left: true, f: dd }, { k: 'created', label: 'Deal created', left: true, f: dd }, { k: 'date', label: 'Closed', left: true, f: dd }, { k: 'leadToClose', label: 'Lead to close (days)', f: (v) => (v == null ? '—' : pmN(v)), tip: 'Days from the day the lead came in to the day the deal closed.' }, { k: 'value', label: 'Amount', f: (v) => pmUsd(v) }];
+      html += `<section class="sec"><h3>Closed Won (${pmN(won.length)})</h3>${won.length ? pmTable('cw', cols, won) : '<div class="empty"><b>None in these dates</b>No paid Closed Won deals.</div>'}</section>`;
+      html += `<section class="sec"><h3>Acceptance Sent (${pmN(acc.length)})</h3>${acc.length ? pmTable('as', cols.filter((c) => !['leadToClose', 'date'].includes(c.k)), acc) : '<div class="empty"><b>None</b>No paid deals at Acceptance Sent.</div>'}</section>`;
+      html += '<div id="pmSlot"></div>';
+    }
+  } else if (sub === 'reports') {
+    html += pmReports(d, P);
+  } else if (sub === 'campaigns') {
+    const all = d.campaigns || [], cf = P.cf || 'all';
+    const list = all.filter((c) => (cf === 'spend' ? c.spend > 0 : cf === 'nospend' ? !(c.spend > 0) : true));
+    const sum = (k) => list.reduce((s, c) => s + (c[k] || 0), 0), T = { spend: sum('spend'), clicks: sum('clicks'), leads: sum('leads'), crmLeads: sum('crmLeads'), qualified: sum('qualified'), won: sum('won'), revenue: sum('revenue') };
+    T.campaign = `Total · ${list.length} campaign${list.length === 1 ? '' : 's'}`; T.cpl = T.leads ? T.spend / T.leads : null; T.cpql = T.qualified ? T.spend / T.qualified : null; T.cac = T.won ? T.spend / T.won : null; T.roas = T.spend ? T.revenue / T.spend : null;
+    const maxSp = Math.max(1, ...list.map((c) => c.spend || 0));
+    const top = list.filter((c) => c.spend > 0).sort((a, b) => b.spend - a.spend)[0], best = list.filter((c) => c.qualified > 0 && c.spend > 0).sort((a, b) => a.cpql - b.cpql)[0], win = list.filter((c) => c.won > 0).sort((a, b) => b.revenue - a.revenue)[0];
+    const sc = (lab, v, sub2) => `<div class="pm-sc"><span>${lab}</span><b>${v}</b><small>${sub2}</small></div>`;
+    const strip = `<div class="pm-strip">${sc('Campaigns', pmN(list.length), `${pmN(list.filter((c) => c.spend > 0).length)} with spend`)}${sc('Biggest spend', top ? esc(top.campaign) : '—', top ? `${pmUsd(top.spend)} · ${esc(top.platform)}` : 'no spend in these dates')}${sc('Lowest cost per qualified lead', best ? pmUsd(best.cpql, 0) : '—', best ? esc(best.campaign) : 'no qualified leads yet')}${sc('Most revenue', win ? pmUsd(win.revenue) : '—', win ? `${esc(win.campaign)} · ${pmN(win.won)} won` : 'no closed won yet')}</div>`;
+    const chips = `<div class="pm-fg"><span>Show</span><div class="pm-seg">${[['all', 'All'], ['spend', 'With spend'], ['nospend', 'No spend']].map(([id, lab]) => `<button data-pmcf="${id}" aria-pressed="${cf === id}">${lab}</button>`).join('')}</div></div>`;
+    const nameCol = { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => esc(v2) + (r.inTracker ? '' : ' <span class="pill na" title="Seen on HubSpot leads but not in the ad tracker">not in tracker</span>') };
+    const roasCol = { ...PM_COLS.roas, f: (v2) => (v2 == null ? '—' : `<span class="pill ${v2 >= 1 ? 'good' : v2 > 0 ? 'warn' : 'na'}">${pmX(v2)}</span>`) };
+    const cols = [nameCol, PM_COLS.platform, PM_COLS.spend, PM_COLS.clicks, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, roasCol];
+    html += `${strip}<section class="sec"><div class="pm-sechead"><div><h3>All campaigns</h3></div>${chips}</div>${pmTable('camp', cols, list, T)}</section>`;
+  } else {
+    html += zoomBar + chartsHtml + `<p class="pm-lead">${esc(pmDay(d.range[0], true))} – ${esc(pmDay(d.range[1], true))}. The note under each number compares with ${esc(pmDay(d.prevRange[0], true))} – ${esc(pmDay(d.prevRange[1], true))}.</p>` + pmTiles(d, sub !== 'overview');
+    if (sub === 'overview') {
+      html += `<section class="sec"><h3>By platform</h3>${pmTable('plat', [PM_COLS.platform, PM_COLS.spend, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.meet, PM_COLS.taken, PM_COLS.cpm, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas, PM_COLS.eroas], d.byPlatform)}</section>`;
+      html += `<section class="sec"><h3>Channels outside paid ads</h3><p>Leads and sales from every other source, tracked separately. They are not part of any paid number above.</p>${pmTable('chan', [{ k: 'channel', label: 'Channel', left: true }, { k: 'leads', label: 'Leads', f: pmN, tip: 'HubSpot contacts created in the selected dates from this source.' }, { k: 'qualified', label: 'Qualified', f: pmN, tip: PM_TIPS.qualified }, { k: 'won', label: 'Closed won', f: pmN, tip: 'Closed Won deals closed in the selected dates from this source.' }, { k: 'revenue', label: 'Revenue', f: (v2) => pmUsd(v2), tip: PM_TIPS.revenue }], d.channels)}</section>`;
+    } else {
+      html += `<section class="sec"><h3>${esc((PM_SUBS.find((x) => x[0] === sub) || [])[1] || 'Platform')} campaigns</h3>${pmTable('camp', [pmCampCol, PM_COLS.spend, PM_COLS.clicks, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas], d.campaigns)}</section>`;
+    }
+  }
+  const nc = d.paidNoCampaign || {};
+  html += `<p class="pm-foot">Paid leads that cannot be tied to a campaign (auto-tagged or unknown keywords): ${pmN(nc.contacts)} leads, ${pmN(nc.won)} closed won. They are counted in the platform totals but not in any campaign row.</p>`;
+  if (d.spendless) html = html.replace(fresh, `<div class="pm-warn">Estimate: ad spend is not recorded by country, grade, lead status or deal owner, so each platform’s spend is shared out by this group’s share of that platform’s HubSpot leads. Cost per lead, ROAS and the like are estimates while one of these filters is on. HubSpot counts are exact.</div>` + fresh);
+  v.innerHTML = html; wire();
+  const slot = $('pmSlot'); if (slot) { if (sub === 'expected') pmPayLater(slot, P, d); else if (sub === 'closedwon') pmRevenueTools(slot, P, d); }
+}
+
+
+// ---------- Performance Marketing: enter ad spend in the portal (editors only: replaces the Excel / Google Sheet) ----------
+const PM_ENT_FIELDS = [['budget', 'Daily budget ($)'], ['spend', 'Amount spent ($)', true], ['impressions', 'Impressions'], ['reach', 'Reach (Meta)'], ['clicks', 'Clicks'], ['leads', 'Leads']];
+function pmEntry(v, P, tabs, wire) {
+  const E = (P.ent = P.ent || { data: null, loading: false, err: '', msg: null, draft: null });
+  const yesterday = new Date(Date.now() - 864e5 + 5.5 * 36e5).toISOString().slice(0, 10);
+  E.draft = E.draft || { date: yesterday > today ? today : yesterday, platform: 'Meta', campaign: '', budget: '', spend: '', impressions: '', reach: '', clicks: '', leads: '' };
+  const load = () => {
+    E.loading = true;
+    fetch('/api/pm-spend').then(async (r) => { if (r.status === 401) return authScreen(await r.json().catch(() => ({}))); const j = await r.json().catch(() => ({ error: 'Unexpected answer from the server.' })); E.loading = false; if (j.error) E.err = j.error; else { E.data = j; E.err = ''; } if (S.tab === 'pm' && P.sub === 'entry') pmView($('view')); })
+      .catch(() => { E.loading = false; E.err = 'Can’t reach the server.'; if (S.tab === 'pm' && P.sub === 'entry') pmView($('view')); });
+  };
+  if (!E.data && !E.loading && !E.err) { load(); }
+  if (E.err) { v.innerHTML = tabs + `<div class="empty"><b>Couldn’t load the spend entries</b>${esc(E.err)}<br><button class="mini" data-pment="retry" style="margin-top:10px">Retry</button></div>`; wire(); const rb = v.querySelector('[data-pment=retry]'); if (rb) rb.onclick = () => { E.err = ''; E.data = null; render(); }; return; }
+  if (!E.data) { v.innerHTML = tabs + '<div class="spin">Loading…</div>'; wire(); return; }
+
+  const D = E.data, d = E.draft, camps = D.campaigns[d.platform] || [];
+  const exists = D.rows.find((r) => r.date === d.date && r.platform === d.platform && r.campaign.toLowerCase().replace(/\s+/g, ' ') === d.campaign.trim().toLowerCase().replace(/\s+/g, ' '));
+  const gaps = D.platforms.filter((p) => D.lastDay[p]).map((p) => { const n = Math.round((Date.parse(yesterday + 'T00:00:00Z') - Date.parse(D.lastDay[p] + 'T00:00:00Z')) / 864e5); return { p, last: D.lastDay[p], n }; });
+  const status = gaps.map((g) => `<span class="pm-gap ${g.n > 0 ? 'late' : 'ok'}"><b>${esc(g.p)}</b> last entry ${esc(pmDay(g.last, true))}${g.n > 0 ? ` · ${g.n} day${g.n === 1 ? '' : 's'} behind` : ' · up to date'}</span>`).join('');
+  const msg = E.msg ? `<div class="pm-msg ${E.msg.ok ? 'ok' : 'bad'}" role="alert">${esc(E.msg.text)}</div>` : '';
+  const field = ([k, lab, req]) => `<label class="pm-f${k === 'reach' && d.platform !== 'Meta' ? ' dim' : ''}"><span>${lab}${req ? ' <i class="req">required</i>' : ''}</span><input type="text" inputmode="decimal" data-ef="${k}" value="${esc(d[k])}" autocomplete="off"></label>`;
+  const form = `<section class="sec pm-ent"><h3>${exists ? 'Update an existing entry' : 'Add spend for a day'}</h3>
+    ${exists ? '<div class="pm-msg note">An entry for this day, platform and campaign already exists. Saving replaces its numbers.</div>' : ''}
+    <div class="pm-ent-row">
+      <label class="pm-f">Date<input type="date" data-ef="date" value="${esc(d.date)}" min="2026-10-06" max="${today}"></label>
+      <label class="pm-f">Platform<select data-ef="platform">${[...D.platforms, ...(d.platform && !D.platforms.includes(d.platform) ? [d.platform] : [])].map((p) => `<option${p === d.platform ? ' selected' : ''}>${esc(p)}</option>`).join('')}<option value="__new">+ New platform…</option></select></label>
+      <label class="pm-f wide">Campaign name<input type="text" data-ef="campaign" list="pmCamps" value="${esc(d.campaign)}" placeholder="Pick one or type a new campaign" autocomplete="off"><datalist id="pmCamps">${camps.map((c) => `<option value="${esc(c)}"></option>`).join('')}</datalist></label>
+    </div>
+    <div class="pm-ent-row nums">${PM_ENT_FIELDS.map(field).join('')}</div>
+    ${msg}
+    <div class="pm-ent-actions"><button class="go" data-pment="save">${exists ? 'Update entry' : 'Save entry'}</button><button data-pment="clear">Clear</button></div></section>`;
+  const cols = [{ k: 'date', label: 'Date', left: true }, PM_COLS.platform, { k: 'campaign', label: 'Campaign', left: true }, { k: 'spend', label: 'Spend', f: (x) => pmUsd(x, 2) }, { k: 'clicks', label: 'Clicks', f: pmN }, { k: 'leads', label: 'Leads', f: pmN },
+    { k: 'act', label: '', f: (x, r) => `<button class="mini" data-pmedit="${r._i}">Edit</button> <button class="mini" data-pmdel="${r._i}">Delete</button>` }];
+  const rows = D.rows.map((r, i) => ({ ...r, _i: i, act: '' }));
+  const table = `<section class="sec"><h3>Entries${D.total > D.rows.length ? ` (latest ${pmN(D.rows.length)} of ${pmN(D.total)})` : ` (${pmN(D.total)})`}</h3>${pmTable('ent', cols, rows)}</section>`;
+  const logRow = (l) => `<tr><td class="l">${esc(pmWhen(l.at))}</td><td class="l">${esc(l.by)}</td><td class="l">${esc(l.action)}</td><td class="l">${esc((l.after || l.before).platform)} · ${esc((l.after || l.before).campaign)} · ${esc(pmDay((l.after || l.before).date, true))}</td><td>${l.before ? pmUsd(l.before.spend, 2) : '—'}</td><td>${l.after ? pmUsd(l.after.spend, 2) : '—'}</td></tr>`;
+  const log = `<section class="sec"><h3>Change log</h3>${D.log.length ? `<div class="scroller pm-scroll"><table><thead><tr><th class="l">When</th><th class="l">Who</th><th class="l">What</th><th class="l">Entry</th><th>Spend before</th><th>Spend after</th></tr></thead><tbody>${D.log.map(logRow).join('')}</tbody></table></div>` : '<div class="empty"><b>No changes yet</b>Every add, edit and delete made here shows up in this list.</div>'}</section>`;
+  v.innerHTML = tabs + `<div class="pm-fresh">${status}</div>` + (D.saved ? '' : '<div class="pm-msg note">Showing the numbers imported from the Excel tracker. The first thing you save here becomes the portal’s own spend record, with that history kept.</div>') + form + table + log;
+  wire();
+
+  const refresh = () => { E.data = null; E.err = ''; P.key = ''; P.data = null; render(); }; // other tabs must recompute from the new numbers
+  const read = () => v.querySelectorAll('[data-ef]').forEach((el) => { d[el.dataset.ef] = el.value; });
+  v.querySelectorAll('[data-ef]').forEach((el) => { el.onchange = () => { read(); E.msg = null; if (el.dataset.ef === 'platform' && el.value === '__new') { const nm = prompt('Name of the new platform (for example TikTok or LinkedIn):'); d.platform = nm && nm.trim() ? nm.trim() : 'Meta'; E.newPlat = !!(nm && nm.trim()); } else if (el.dataset.ef === 'platform') E.newPlat = false; if (['platform', 'date', 'campaign'].includes(el.dataset.ef)) render(); }; });
+  const post = async (payload, okText) => { E.msg = null; try { const j = await api('/api/pm-spend', payload); E.msg = { ok: true, text: okText(j) }; return true; } catch (e) { E.msg = { ok: false, text: e.message }; render(); return false; } };
+  v.querySelector('[data-pment=clear]').onclick = () => { E.draft = null; E.msg = null; render(); };
+  v.querySelector('[data-pment=save]').onclick = async () => {
+    read();
+    const row = { newPlatform: !!E.newPlat && !D.platforms.includes(d.platform), date: d.date, platform: d.platform, campaign: d.campaign, budget: d.budget, spend: d.spend, impressions: d.impressions, reach: d.platform === 'Meta' ? d.reach : '', clicks: d.clicks, leads: d.leads };
+    if (await post({ action: 'save', rows: [row] }, (j) => (j.added ? 'Saved.' : j.changed ? 'Updated.' : 'Nothing changed: those numbers were already saved.'))) { E.draft = { ...d, campaign: d.campaign, spend: '', impressions: '', reach: '', clicks: '', leads: '' }; refresh(); }
+  };
+  v.querySelectorAll('[data-pmedit]').forEach((b) => (b.onclick = () => { const r = D.rows[Number(b.dataset.pmedit)]; E.draft = { date: r.date, platform: r.platform, campaign: r.campaign, budget: String(r.budget ?? ''), spend: String(r.spend ?? ''), impressions: String(r.impressions ?? ''), reach: r.reach == null ? '' : String(r.reach), clicks: String(r.clicks ?? ''), leads: String(r.leads ?? '') }; E.msg = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  v.querySelectorAll('[data-pmdel]').forEach((b) => (b.onclick = async () => { const r = D.rows[Number(b.dataset.pmdel)]; if (!confirm(`Delete the ${r.platform} entry for ${r.campaign} on ${r.date}? Every report will stop counting it.`)) return; if (await post({ action: 'delete', date: r.date, platform: r.platform, campaign: r.campaign }, () => 'Deleted.')) refresh(); }));
+}
+
+
+// ---------- Performance Marketing: Change Tracker (campaign changes, 7 days before vs after, markers on the graphs) ----------
+function pmChanges(v, P, tabs, wire, canEdit) {
+  const E = (P.chg = P.chg || { data: null, loading: false, err: '', msg: null, draft: null, editing: null, open: {} });
+  const me = (S.D && S.D.me && S.D.me.name) || '';
+  const blank = () => ({ date: today, platform: P.platform !== 'All' && ['Meta', 'Google', 'OpenAI'].includes(P.platform) ? P.platform : 'Meta', campaign: '', type: 'Budget', what: '', reason: '', by: me });
+  E.draft = E.draft || blank();
+  const reload = () => { E.loading = true; fetch('/api/pm-changes').then(async (r) => { if (r.status === 401) return authScreen(await r.json().catch(() => ({}))); const j = await r.json().catch(() => ({ error: 'Unexpected answer from the server.' })); E.loading = false; if (j.error) E.err = j.error; else { E.data = j; E.err = ''; } if (S.tab === 'pm' && P.sub === 'changes') pmView($('view')); }).catch(() => { E.loading = false; E.err = 'Can’t reach the server.'; if (S.tab === 'pm' && P.sub === 'changes') pmView($('view')); }); };
+  if (!E.data && !E.loading && !E.err) reload();
+  if (E.err) { v.innerHTML = tabs + `<div class="empty"><b>Couldn’t load the Change Tracker</b>${esc(E.err)}<br><button class="mini" data-pmchg="retry" style="margin-top:10px">Retry</button></div>`; wire(); v.querySelector('[data-pmchg=retry]').onclick = () => { E.err = ''; E.data = null; render(); }; return; }
+  if (!E.data) { v.innerHTML = tabs + '<div class="spin">Loading…</div>'; wire(); return; }
+
+  const D = E.data, d = E.draft, plats = ['All', 'Meta', 'Google', 'OpenAI'];
+  const filters = `<div class="pm-filters"><div class="pm-fg"><span>Platform</span><div class="pm-seg">${plats.map((p) => `<button data-pmplat="${p}" aria-pressed="${P.platform === p}">${p}</button>`).join('')}</div></div></div>`;
+  const camps = [D.ALL, ...(D.campaigns[d.platform] || [])];
+  const msg = E.msg ? `<div class="pm-msg ${E.msg.ok ? 'ok' : 'bad'}" role="alert">${esc(E.msg.text)}</div>` : '';
+  const form = !canEdit ? '' : `<section class="sec pm-ent"><h3>${E.editing ? 'Edit this change' : 'Record a change'}</h3>
+    <div class="pm-ent-row chg"><label class="pm-f"><span>Date</span><input type="date" data-cf="date" value="${esc(d.date)}" min="2026-10-06" max="${today}"></label>
+      <label class="pm-f"><span>Platform</span><select data-cf="platform">${D.platforms.map((p) => `<option${p === d.platform ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
+      <label class="pm-f"><span>Campaign</span><select data-cf="campaign"><option value="">Pick a campaign…</option>${camps.map((c) => `<option value="${esc(c)}"${c === d.campaign ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+      <label class="pm-f"><span>Change type</span><select data-cf="type">${D.types.map((t) => `<option${t === d.type ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div>
+    <div class="pm-ent-row chg2"><label class="pm-f"><span>What changed</span><textarea data-cf="what" rows="3" placeholder="For example: daily budget raised from $100 to $150">${esc(d.what)}</textarea></label>
+      <label class="pm-f"><span>Reason / hypothesis</span><textarea data-cf="reason" rows="3" placeholder="Why we did it and what we expect to happen">${esc(d.reason)}</textarea></label>
+      <label class="pm-f"><span>Changed by</span><input type="text" data-cf="by" value="${esc(d.by)}" autocomplete="off"></label></div>
+    ${msg}<div class="pm-ent-actions"><button class="go" data-pmchg="save">${E.editing ? 'Save changes' : 'Save entry'}</button>${E.editing ? '<button data-pmchg="cancel">Cancel</button>' : '<button data-pmchg="clear">Clear</button>'}</div></section>`;
+
+  const list = D.entries.filter((e) => P.platform === 'All' || e.platform === P.platform);
+  const fp = (x) => (x == null ? '' : ` <small class="pm-pct">${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(0)}%</small>`);
+  const side = (a, b, f, c, lowerBetter) => { if (a == null && b == null) return '—'; const cls = c == null || !lowerBetter ? '' : c < 0 ? ' good' : c > 0 ? ' bad' : ''; return `${a == null ? '—' : f(a)} → ${b == null ? '—' : f(b)}<span class="${cls.trim()}">${fp(c)}</span>`; };
+  const row = (e) => {
+    const im = D.impact[e.id], vd = e.voided;
+    const cells = vd ? '<td colspan="3" class="txt">Not compared: this entry is void.</td>' : !im ? '<td colspan="3">—</td>' : `<td>${side(im.before.spendPerDay, im.after.spendPerDay, (x) => pmUsd(x, 0), im.change.spendPerDay, false)}</td><td>${side(im.before.leadsPerDay, im.after.leadsPerDay, (x) => (Math.round(x * 10) / 10).toString(), im.change.leadsPerDay, false)}</td><td>${side(im.before.cpql, im.after.cpql, (x) => pmUsd(x, 0), im.change.cpql, true)}${im.afterComplete ? '' : `<small class="pm-wait">after: ${im.afterDaysAvailable} of 7 days so far</small>`}</td>`;
+    const acts = canEdit && !vd ? `<button class="mini" data-pmchg-edit="${esc(e.id)}">Edit</button> <button class="mini" data-pmchg-void="${esc(e.id)}">Void</button>` : '';
+    const hist = (e.history || []).length ? `<button class="mini" data-pmchg-hist="${esc(e.id)}">History (${e.history.length})</button>` : '';
+    const main = `<tr class="${vd ? 'pm-void' : ''}"><td class="l">${esc(pmDay(e.date, true))}<small class="pm-sub">by ${esc(e.by)}</small><div class="pm-acts">${hist} ${acts}</div></td><td class="l">${esc(e.campaign)}<small class="pm-sub"><i class="pm-dot" style="background:${PM_COLORS[e.platform] || '#999'}"></i>${esc(e.platform)}</small></td><td class="l">${esc(e.type)}</td><td class="txt l"><span class="st">${esc(e.what)}</span>${vd ? `<div class="pm-voidnote">Void: ${esc(vd.reason)} (${esc(vd.by)}, ${esc(pmWhen(vd.at))})</div>` : ''}</td><td class="txt l"><span class="st">${esc(e.reason)}</span></td>${cells}</tr>`;
+    const open = E.open[e.id] ? `<tr class="pm-hist"><td colspan="8" class="l"><b>Earlier versions</b>${[...e.history].reverse().map((h2) => `<div>${esc(pmWhen(h2.at))} · edited by ${esc(h2.by)} · was: ${esc(pmDay(h2.before.date, true))}, ${esc(h2.before.platform)}, ${esc(h2.before.campaign)}, ${esc(h2.before.type)}, “${esc(h2.before.what)}”, reason “${esc(h2.before.reason)}”, by ${esc(h2.before.by)}</div>`).join('')}</td></tr>` : '';
+    return main + open;
+  };
+  const table = list.length ? `<div class="scroller pm-scroll pm-t-chg"><table><thead><tr><th class="l">Date</th><th class="l">Campaign</th><th class="l">Type</th><th class="l">What changed</th><th class="l">Reason / hypothesis</th><th>Spend / day<small>7 days before → after</small></th><th>Leads / day<small>7 days before → after</small></th><th>CPQL<small>7 days before → after</small></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`
+    : '<div class="empty"><b>No changes recorded</b>' + (canEdit ? 'Use the form above to record the first one.' : 'Nothing has been recorded for this platform yet.') + '</div>';
+  v.innerHTML = filters + tabs + form + `<section class="sec"><h3>Changes (${pmN(list.length)})</h3>${table}</section><p class="pm-foot">The change day itself is left out of both sides. Cost per meeting is not included yet: meetings are not part of this version. Recorded changes also appear as ◆ markers on the graphs.</p>`;
+  wire();
+
+  const read = () => v.querySelectorAll('[data-cf]').forEach((el) => { d[el.dataset.cf] = el.value; });
+  v.querySelectorAll('[data-cf]').forEach((el) => { el.onchange = () => { read(); E.msg = null; if (el.dataset.cf === 'platform') { d.campaign = ''; render(); } }; });
+  const post = async (payload, okText) => { try { await api('/api/pm-changes', payload); E.msg = { ok: true, text: okText }; return true; } catch (e) { E.msg = { ok: false, text: e.message }; render(); return false; } };
+  const done = () => { E.draft = null; E.editing = null; E.data = null; E.err = ''; P.key = ''; P.data = null; render(); }; // the graphs must pick up the new marker
+  const sv = v.querySelector('[data-pmchg=save]');
+  if (sv) sv.onclick = async () => { read(); if (await post({ action: 'save', id: E.editing || undefined, ...d }, E.editing ? 'Changes saved.' : 'Saved.')) done(); };
+  const cl = v.querySelector('[data-pmchg=clear]'); if (cl) cl.onclick = () => { E.draft = null; E.msg = null; render(); };
+  const ca = v.querySelector('[data-pmchg=cancel]'); if (ca) ca.onclick = () => { E.draft = null; E.editing = null; E.msg = null; render(); };
+  v.querySelectorAll('[data-pmchg-edit]').forEach((b) => (b.onclick = () => { const e = D.entries.find((x) => x.id === b.dataset.pmchgEdit); E.editing = e.id; E.draft = { date: e.date, platform: e.platform, campaign: e.campaign, type: e.type, what: e.what, reason: e.reason, by: e.by }; E.msg = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+  v.querySelectorAll('[data-pmchg-hist]').forEach((b) => (b.onclick = () => { E.open[b.dataset.pmchgHist] = !E.open[b.dataset.pmchgHist]; render(); }));
+  v.querySelectorAll('[data-pmchg-void]').forEach((b) => (b.onclick = async () => { const e = D.entries.find((x) => x.id === b.dataset.pmchgVoid), reason = prompt(`Void this change (${e.platform}, ${e.campaign}, ${e.date})? It stays in the list, marked void. Why is it wrong?`); if (reason == null) return; if (await post({ action: 'void', id: e.id, reason }, 'Marked void.')) done(); }));
+}
+
+// ---------- Performance Marketing: the extra panels (pay-later leads, refunds, attribution by hand, reports, data health, student drawer) ----------
+// Lists kept by the editors live behind /api/pm-admin. They are loaded once per visit and dropped after every save.
+function pmAdm(P, kind, cb) {
+  const c = (P.adm = P.adm || {});
+  if (c[kind]) return cb(c[kind]);
+  fetch('/api/pm-admin?kind=' + kind).then(async (r) => { if (r.status === 401) return authScreen(await r.json().catch(() => ({}))); const j = await r.json().catch(() => ({ error: 'Unexpected answer from the server.' })); if (j.error) return cb(null, j.error); c[kind] = j; cb(j); }).catch(() => cb(null, 'Can’t reach the server.'));
+}
+// after a save: forget what was loaded and recompute the numbers (a tag, refund or attribution changes them)
+const pmChanged = (P) => { P.adm = {}; P.key = ''; P.data = null; P.chg = null; render(); };
+const pmUiMsg = (m) => (m ? `<div class="pm-msg ${m.ok ? 'ok' : 'bad'}" role="alert">${esc(m.text)}</div>` : '');
+const pmStill = (P, sub) => S.tab === 'pm' && P.sub === sub;
+const pmSortWire = (slot, P, again) => slot.querySelectorAll('th[data-pmc]').forEach((th) => (th.onclick = () => { const id = th.dataset.pmt, s = P.sort[id]; P.sort[id] = { col: th.dataset.pmc, dir: s && s.col === th.dataset.pmc && s.dir === 1 ? -1 : 1 }; again(); }));
+
+// funnel as bars: each step against the step before it
+function pmFunnel(d) {
+  const f = d.funnel || [], top = Math.max(1, ...f.map((x) => x.n || 0));
+  return `<section class="sec"><h3>Funnel</h3><div class="pm-fun">${f.map((x, i) => { const prev = i ? f[i - 1].n : null, rate = x.n != null && prev ? x.n / prev : null;
+    return `<div class="pm-fr"><span class="pm-fl">${esc(x.stage)}</span><div class="pm-fb"><i style="width:${x.n == null ? 0 : Math.max(1, (x.n / top) * 100)}%"></i></div><b>${x.n == null ? '—' : pmN(x.n)}</b><small>${rate == null || i === 3 ? '' : pmN(rate * 100) + '% of ' + esc(f[i - 1].stage.toLowerCase())}</small></div>`; }).join('')}</div>
+    <p class="pm-note">Meetings come from the Sales Portal and are known per platform, not per campaign. Applications and Acceptance Sent count the deals that reached that stage in the dates.${d.cur.meetingsNA ? ' Meetings are not split by the current filter.' : ''}</p></section>`;
+}
+
+// pay-later leads (Expected ROAS tab): tag leads who will, or might, pay later; they add expected revenue until a deal appears
+function pmPayLater(slot, P, d) {
+  const edit = !!(S.D && S.D.me && S.D.me.pm === 'edit'), E = (P.pl = P.pl || { msg: null, text: '', tag: 'Will Pay Later' });
+  pmAdm(P, 'tags', (j, err) => {
+    if (!slot.isConnected || !pmStill(P, 'expected')) return;
+    if (err) { slot.innerHTML = `<div class="pm-msg bad">${esc(err)}</div>`; return; }
+    const info = Object.fromEntries((d.payLaterList || []).map((t) => [t.id, t]));
+    const rows = j.entries.slice().reverse().map((e) => ({ ...e, ...(info[e.id] || {}), tagName: e.tag }));
+    const cols = [{ k: 'email', label: 'Lead', left: true, f: (v, r) => esc(r.name || v) + `<small class="pm-sub">${esc(v)}${r.matched === false ? ' · not found in HubSpot since ' + PM_FROM : ''}</small>` }, { k: 'platform', label: 'Source', left: true, f: (v) => esc(v || 'not paid') },
+      { k: 'tagName', label: 'Tag', left: true }, { k: 'value', label: 'Expected value', f: (v, r) => (r.value ? pmUsd(r.value) : '—') },
+      { k: 'status', label: 'Status', left: true, f: (v, r) => (r.voided ? '<span class="pill na">void</span>' : (edit ? `<select data-pltst="${r.id}">${j.statuses.map((s) => `<option${s === v ? ' selected' : ''}>${s}</option>`).join('')}</select>` : esc(v)) + (r.converted ? ' <span class="pill good" title="This lead now has an open or won deal, so it is counted there, not here">has a deal</span>' : '')) },
+      { k: 'date', label: 'Tagged', left: true, f: (v) => esc(pmDay(v, true)) }, { k: 'act', label: '', f: (v, r) => (edit && !r.voided ? `<button class="mini" data-plvoid="${r.id}">Void</button>` : '') }];
+    const form = !edit ? '' : `<div class="pm-ent-row chg2"><label class="pm-f"><span>Student e-mails (one per line, optionally “, value”)</span><textarea data-plt="text" rows="4" placeholder="parent@example.com&#10;student@example.com, 3000">${esc(E.text)}</textarea></label>
+      <label class="pm-f"><span>Tag</span><select data-plt="tag">${j.tags.map((t) => `<option${t === E.tag ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <div class="pm-ent-actions"><button class="go" data-plsave>Tag these leads</button></div></div>${pmUiMsg(E.msg)}`;
+    slot.innerHTML = `<section class="sec pm-ent"><h3>Pay-later leads</h3><p class="pm-note">Leads who said they will (or might) pay later. Each adds its expected value (${pmUsd(j.defaultValue.low)} India and Pakistan, ${pmUsd(j.defaultValue.full)} elsewhere, unless you give a value) to the expected revenue until a deal exists for that lead. Counted now: <b>${pmN(d.cur.payLater)}</b> leads, <b>${pmUsd(d.cur.payLaterRevenue)}</b>, which makes the Expected ROAS <b>${pmX(d.cur.expectedRoasAll)}</b> with them included.</p>${form}${rows.length ? pmTable('pl', cols, rows) : '<div class="empty"><b>No pay-later leads yet</b>' + (edit ? 'Paste e-mail addresses above to tag the first ones.' : 'None have been tagged.') + '</div>'}</section>`;
+    const read = () => slot.querySelectorAll('[data-plt]').forEach((el) => { E[el.dataset.plt] = el.value; });
+    slot.querySelectorAll('[data-plt]').forEach((el) => (el.onchange = read));
+    const post = async (payload) => { try { await api('/api/pm-admin', { kind: 'tags', ...payload }); E.msg = null; return true; } catch (e) { E.msg = { ok: false, text: e.message }; pmPayLater(slot, P, d); return false; } };
+    const sv = slot.querySelector('[data-plsave]');
+    if (sv) sv.onclick = async () => { read(); const items = E.text.split(/\n/).map((l) => l.trim()).filter(Boolean).map((l) => { const [email, value] = l.split(/[,\t;]/).map((x) => x.trim()); return { email, value, tag: E.tag }; }); if (!items.length) { E.msg = { ok: false, text: 'Paste at least one e-mail address.' }; return pmPayLater(slot, P, d); } if (await post({ action: 'add', items })) { E.text = ''; pmChanged(P); } };
+    slot.querySelectorAll('[data-pltst]').forEach((el) => (el.onchange = async () => { if (await post({ action: 'update', id: el.dataset.pltst, status: el.value })) pmChanged(P); }));
+    slot.querySelectorAll('[data-plvoid]').forEach((b) => (b.onclick = async () => { const reason = prompt('Void this tag? It stays in the list, marked void. Why?'); if (reason == null) return; if (await post({ action: 'void', id: b.dataset.plvoid, reason })) pmChanged(P); }));
+    pmSortWire(slot, P, () => pmPayLater(slot, P, d));
+  });
+}
+
+// refunds / reversals / outstanding revenue + attributing a win by hand (Closed Won tab)
+function pmRevenueTools(slot, P, d) {
+  const edit = !!(S.D && S.D.me && S.D.me.pm === 'edit'), E = (P.rv = P.rv || { msg: null, a: { type: 'Refund', amount: '', dealId: '', platform: '', note: '' }, o: { msg: null } });
+  pmAdm(P, 'adjustments', (adj, err) => pmAdm(P, 'attribution', (att, err2) => {
+    if (!slot.isConnected || !pmStill(P, 'closedwon')) return;
+    if (err || err2) { slot.innerHTML = `<div class="pm-msg bad">${esc(err || err2)}</div>`; return; }
+    const c = d.cur, won = c.won;
+    const tiles = `<div class="pm-tiles">${pmTile('Revenue', PM_TIPS.revenue, pmUsd(c.revenue), '')}${pmTile('Refunds and reversals', 'Refunds and reversals entered below, dated in the selected dates.', pmUsd(c.refunds), '')}${pmTile('Net revenue', 'Revenue minus refunds and reversals.', pmUsd(c.netRevenue), '', true, c.netRoas == null ? '' : `net ROAS ${pmX(c.netRoas)}`)}${pmTile('Outstanding revenue', 'Money still to be collected on won deals (entered below as Outstanding).', pmUsd(c.outstanding), '')}${pmTile('Average revenue per student', 'Revenue ÷ closed won deals.', pmUsd(won ? c.revenue / won : null), '')}</div>`;
+    const a = E.a, ar = adj.entries.slice().reverse();
+    const aCols = [{ k: 'date', label: 'Date', left: true, f: (v) => esc(pmDay(v, true)) }, { k: 'type', label: 'Type', left: true }, { k: 'dealName', label: 'Deal / platform', left: true, f: (v, r) => esc(v || r.platform) }, { k: 'amount', label: 'Amount', f: (v) => pmUsd(v, 2) }, { k: 'note', label: 'Note', left: true }, { k: 'createdBy', label: 'By', left: true },
+      { k: 'act', label: '', f: (v, r) => (r.voided ? `<span class="pill na" title="${esc(r.voided.reason)}">void</span>` : edit ? `<button class="mini" data-advoid="${r.id}">Void</button>` : '') }];
+    const aForm = !edit ? '' : `<div class="pm-ent-row chg"><label class="pm-f"><span>Type</span><select data-adf="type">${adj.types.map((t) => `<option${t === a.type ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="pm-f"><span>Amount ($)</span><input type="text" inputmode="decimal" data-adf="amount" value="${esc(a.amount)}" autocomplete="off"></label>
+      <label class="pm-f"><span>Closed Won deal</span><select data-adf="dealId"><option value="">Not tied to one deal…</option>${adj.deals.map((x) => `<option value="${x.id}"${x.id === a.dealId ? ' selected' : ''}>${esc(x.name || x.id)}</option>`).join('')}</select></label>
+      <label class="pm-f"><span>Platform (if no deal)</span><select data-adf="platform"><option value="">—</option>${adj.platforms.map((p) => `<option${p === a.platform ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></label></div>
+      <div class="pm-ent-row chg2"><label class="pm-f"><span>Note</span><input type="text" data-adf="note" value="${esc(a.note)}" autocomplete="off"></label><span></span><div class="pm-ent-actions"><button class="go" data-adsave>Add entry</button></div></div>${pmUiMsg(E.msg)}`;
+    const ov = att.overrides, cand = att.candidates.filter((x) => (x.date >= d.range[0] && x.date <= d.range[1]) || (ov[x.id] && !ov[x.id].voided));
+    const oCols = [{ k: 'name', label: 'Deal', left: true, f: (v, r) => `<button class="pm-link" data-pmdeal="${r.id}">${esc(v || r.id)}</button>` }, { k: 'date', label: 'Closed', left: true, f: (v) => esc(pmDay(v, true)) }, { k: 'country', label: 'Country', left: true }, { k: 'src', label: 'HubSpot source', left: true, f: (v, r) => esc(v) + (r.missing ? ' <span class="pill warn">no source</span>' : '') }, { k: 'amount', label: 'Amount', f: (v) => pmUsd(v) },
+      { k: 'att', label: 'Attributed to', left: true, f: (v, r) => { const o = ov[r.id]; return o && !o.voided ? `<span class="pill good">${esc(o.platform || 'not paid')}${o.campaign ? ' · ' + esc(o.campaign) : ''}</span><small class="pm-sub">${esc(o.reason)} (${esc(o.by)})</small>` : '—'; } },
+      { k: 'act', label: '', f: (v, r) => { const o = ov[r.id]; return edit ? `<button class="mini" data-atset="${r.id}">${o && !o.voided ? 'Change' : 'Attribute'}</button>${o && !o.voided ? ` <button class="mini" data-atclear="${r.id}">Clear</button>` : ''}` : ''; } }];
+    slot.innerHTML = `<section class="sec"><h3>Revenue</h3>${tiles}</section>
+      <section class="sec pm-ent"><h3>Refunds, reversals and outstanding revenue</h3>${aForm}${ar.length ? pmTable('adj', aCols, ar) : '<div class="empty"><b>Nothing entered</b>Refunds and reversals reduce net revenue; outstanding is money still to collect.</div>'}</section>
+      <section class="sec pm-ent"><h3>Attribute a win by hand</h3><p class="pm-note">Closed Won deals HubSpot does not credit to a paid ad source (${pmN(cand.length)} in these dates). If one really came from an ad, attribute it here with a reason; it then counts in that platform’s revenue. ${edit ? '' : 'Only the marketing editors can change this.'}</p>${pmUiMsg(E.o.msg)}${cand.length ? pmTable('att', oCols, cand) : '<div class="empty"><b>None</b>Every Closed Won deal in these dates is credited to a paid source.</div>'}</section>`;
+    const read = () => slot.querySelectorAll('[data-adf]').forEach((el) => { a[el.dataset.adf] = el.value; });
+    slot.querySelectorAll('[data-adf]').forEach((el) => (el.onchange = () => { read(); E.msg = null; }));
+    const post = async (kind, payload, box) => { try { await api('/api/pm-admin', { kind, ...payload }); box.msg = null; return true; } catch (e) { box.msg = { ok: false, text: e.message }; pmRevenueTools(slot, P, d); return false; } };
+    const sv = slot.querySelector('[data-adsave]'); if (sv) sv.onclick = async () => { read(); if (await post('adjustments', { action: 'add', ...a }, E)) { E.a = { type: 'Refund', amount: '', dealId: '', platform: '', note: '' }; pmChanged(P); } };
+    slot.querySelectorAll('[data-advoid]').forEach((b) => (b.onclick = async () => { const reason = prompt('Void this entry? It stays in the list, marked void. Why?'); if (reason == null) return; if (await post('adjustments', { action: 'void', id: b.dataset.advoid, reason }, E)) pmChanged(P); }));
+    slot.querySelectorAll('[data-atset]').forEach((b) => (b.onclick = async () => {
+      const id = b.dataset.atset, pl = prompt(`Which platform did this deal really come from? (${att.platforms.join(', ')}, or leave blank for "not paid")`, (ov[id] && ov[id].platform) || ''); if (pl == null) return;
+      const camp = prompt('Campaign name (optional):', (ov[id] && ov[id].campaign) || ''); if (camp == null) return;
+      const reason = prompt('Why? (required, kept with the change)'); if (reason == null) return;
+      if (await post('attribution', { action: 'set', dealId: id, platform: pl, campaign: camp, reason }, E.o)) pmChanged(P);
+    }));
+    slot.querySelectorAll('[data-atclear]').forEach((b) => (b.onclick = async () => { const reason = prompt('Remove this manual attribution? Why?'); if (reason == null) return; if (await post('attribution', { action: 'clear', dealId: b.dataset.atclear, reason }, E.o)) pmChanged(P); }));
+    pmSortWire(slot, P, () => pmRevenueTools(slot, P, d));
+    slot.querySelectorAll('[data-pmdeal]').forEach((b) => (b.onclick = () => pmDrawer(d, b.dataset.pmdeal)));
+  }));
+}
+
+// one student's deal: the details, and every stage the deal moved through (read live from HubSpot)
+function pmDrawer(d, id) {
+  const r = (d.deals || []).find((x) => x.id === id) || (d.unattributed || []).find((x) => x.id === id) || { id, name: id };
+  document.querySelectorAll('.pm-drawer-bg').forEach((n) => n.remove());
+  const bg = document.createElement('div'); bg.className = 'pm-drawer-bg';
+  const kv = (k, val) => (val ? `<div class="pm-kv"><span>${k}</span><b>${esc(val)}</b></div>` : '');
+  bg.innerHTML = `<aside class="pm-drawer" role="dialog" aria-label="Deal details"><button class="pm-x" aria-label="Close">×</button><h3>${esc(r.name || id)}</h3>
+    ${kv('Platform', r.platform)}${kv('Campaign', r.campaign)}${kv('Stage', r.stage)}${kv('Value', r.value != null ? pmUsd(r.value) : r.amount != null ? pmUsd(r.amount) : '')}${kv('Country', r.country)}${kv('City', r.city)}${kv('Grade', r.grade)}${kv('Deal owner', r.owner)}${kv('Lead created', r.leadDay && pmDay(r.leadDay, true))}${kv('Application', r.appDay && pmDay(r.appDay, true))}${kv('Deal created', r.created && pmDay(r.created, true))}${kv('Closed', r.date && pmDay(r.date, true))}${kv('Lead to close', r.leadToClose != null ? r.leadToClose + ' days' : '')}${kv('Attribution', r.overridden ? 'set by hand' : '')}
+    <h4>Stage history</h4><div class="pm-hist-l"><span class="spin">Loading…</span></div></aside>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove(); bg.onclick = (e) => { if (e.target === bg) close(); }; bg.querySelector('.pm-x').onclick = close;
+  const box = () => bg.querySelector('.pm-hist-l');
+  fetch('/api/pm-deal?id=' + encodeURIComponent(id)).then(async (x) => { const j = await x.json().catch(() => ({ error: 'Unexpected answer.' })); if (!box()) return; box().innerHTML = j.error ? `<div class="pm-msg bad">${esc(j.error)}</div>` : j.stages.length ? j.stages.map((s) => `<div class="pm-kv"><span>${esc(pmDay(s.day, true))}</span><b>${esc(s.stage)}</b></div>`).join('') : '<div class="pm-note">HubSpot has no recorded stage changes for this deal.</div>'; }).catch(() => { if (box()) box().innerHTML = '<div class="pm-msg bad">Can’t reach the server.</div>'; });
+}
+
+// reports: one row per week or month, each figure with its change from the row before; then the lead cohorts
+function pmReports(d, P) {
+  const wk = (d.weekly || []).filter((w) => w.Total), chg = (a, b, lowerBetter) => { if (a == null || b == null || !b) return ''; const p = ((a - b) / Math.abs(b)) * 100; if (Math.abs(p) < 0.5) return '<small class="pm-d">0%</small>'; const good = lowerBetter ? p < 0 : p > 0; return `<small class="pm-d ${good ? 'good' : 'bad'}">${p > 0 ? '+' : '−'}${Math.abs(p).toFixed(0)}%</small>`; };
+  const cell = (w, i, k, f, lower) => { const v = w.Total[k], pv = i ? wk[i - 1].Total[k] : null; return `<td>${f(v)}${i ? chg(v, pv, lower) : ''}</td>`; };
+  const cols = [['spend', 'Spend', (v) => pmUsd(v), false], ['leads', 'Leads', pmN, false], ['qualified', 'Qualified', pmN, false], ['cpql', 'Cost / qualified', (v) => pmUsd(v), true], ['meetingsTaken', 'Meetings taken', pmN, false], ['cpMeeting', 'Cost / meeting', (v) => pmUsd(v), true], ['won', 'Closed won', pmN, false], ['revenue', 'Revenue', (v) => pmUsd(v), false], ['roas', 'ROAS', pmX, false]];
+  const rows = wk.map((w, i) => `<tr><td class="l">${esc(pmBucketLabel(w, d.granularity))}</td>${cols.map(([k, , f, lw]) => cell(w, i, k, f, lw)).join('')}</tr>`).join('');
+  const co = d.cohorts || [];
+  return `<section class="sec"><h3>${d.granularity === 'month' ? 'Monthly' : 'Weekly'} report · ${P.platform === 'All' ? 'all paid platforms' : esc(P.platform)}</h3>${wk.length ? `<div class="scroller pm-scroll"><table><thead><tr><th class="l">${d.granularity === 'month' ? 'Month' : 'Week'}</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty"><b>No data</b>Nothing in these dates.</div>'}<p class="pm-note">The small figure under each number is the change from the row above (green = better; for costs, cheaper is better).</p></section>
+    <section class="sec"><h3>Lead cohorts</h3><p class="pm-note">Leads grouped by the month they came in, followed through to the deals they became, whenever those closed.</p>${co.length ? `<div class="scroller pm-scroll"><table><thead><tr><th class="l">Lead month</th><th>Spend that month</th><th>Leads</th><th>Qualified</th><th>Became Closed Won</th><th>Conversion</th><th>Revenue</th><th>ROAS</th></tr></thead><tbody>${co.map((c) => `<tr><td class="l">${esc(c.month)}</td><td>${pmUsd(c.spend)}</td><td>${pmN(c.leads)}</td><td>${pmN(c.qualified)}</td><td>${pmN(c.won)}</td><td>${pmP(c.convRate)}</td><td>${pmUsd(c.revenue)}</td><td>${pmX(c.roas)}</td></tr>`).join('')}</tbody></table></div>` : ''}</section>`;
+}
+
+// Data Health: checks, live alerts, Ads Manager totals, discrepancies
+function pmHealth(v, P, tabs, wire) {
+  const canEdit = !!(S.D && S.D.me && S.D.me.pm === 'edit'), E = (P.hl = P.hl || { msg: null, ad: { platform: 'Meta', from: today, to: today, spend: '', note: '' }, ds: { area: 'Spend', platform: '', message: '' } });
+  if (!(P.adm && P.adm.health)) { v.innerHTML = tabs + '<div class="spin">Loading…</div>'; wire(); }
+  pmAdm(P, 'health', (j, err) => {
+    if (!pmStill(P, 'health')) return;
+    if (err) { v.innerHTML = tabs + `<div class="empty"><b>Couldn’t load Data Health</b>${esc(err)}<br><button class="mini" data-pmretry style="margin-top:10px">Retry</button></div>`; wire(); const rb = v.querySelector('[data-pmretry]'); if (rb) rb.onclick = () => render(); return; }
+    const lv = { ok: 'good', warn: 'warn', bad: 'bad' }, lab = { ok: 'OK', warn: 'Check', bad: 'Problem' };
+    const checks = j.checks.slice().sort((a, b) => ['bad', 'warn', 'ok'].indexOf(a.level) - ['bad', 'warn', 'ok'].indexOf(b.level));
+    const bad = checks.filter((c) => c.level !== 'ok').length;
+    const alerts = j.alerts.length ? j.alerts.map((a) => `<li><span class="pill ${a.severity === 'bad' ? 'bad' : 'warn'}">${esc(a.type)}</span> ${esc(a.message)}</li>`).join('') : '<li class="pm-note">No alerts right now.</li>';
+    const ads = j.actuals.slice().reverse(), D = E.ad, S2 = E.ds;
+    const adForm = !canEdit ? '' : `<div class="pm-ent-row chg"><label class="pm-f"><span>Platform</span><select data-hf="ad.platform">${j.platforms.map((p) => `<option${p === D.platform ? ' selected' : ''}>${esc(p)}</option>`).join('')}</select></label><label class="pm-f"><span>From</span><input type="date" data-hf="ad.from" value="${esc(D.from)}" min="2026-10-06" max="${today}"></label><label class="pm-f"><span>To</span><input type="date" data-hf="ad.to" value="${esc(D.to)}" min="2026-10-06" max="${today}"></label><label class="pm-f"><span>Spend in Ads Manager ($)</span><input type="text" inputmode="decimal" data-hf="ad.spend" value="${esc(D.spend)}" autocomplete="off"></label></div><div class="pm-ent-actions"><button class="go" data-hsave="ad">Add total</button></div>`;
+    const adRows = ads.length ? `<div class="scroller pm-scroll"><table><thead><tr><th class="l">Platform</th><th class="l">Period</th><th>Ads Manager</th><th class="l">Entered by</th><th></th></tr></thead><tbody>${ads.map((a) => `<tr class="${a.voided ? 'pm-void' : ''}"><td class="l">${esc(a.platform)}</td><td class="l">${esc(pmDay(a.from, true))} – ${esc(pmDay(a.to, true))}</td><td>${pmUsd(a.spend, 2)}</td><td class="l">${esc(a.createdBy)}</td><td>${a.voided ? '<span class="pill na">void</span>' : canEdit ? `<button class="mini" data-havoid="${a.id}">Void</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '';
+    const dsRows = j.discrepancies.slice().reverse().filter((x) => !x.voided).map((x) => `<tr><td class="l">${esc(pmDay(x.createdAt.slice(0, 10), true))}</td><td class="l">${esc(x.area)}${x.platform ? ' · ' + esc(x.platform) : ''}</td><td class="txt l"><span class="st">${esc(x.message)}</span>${x.resolution ? `<div class="pm-voidnote">Resolved: ${esc(x.resolution)} (${esc(x.resolvedBy)})</div>` : ''}</td><td class="l">${esc(x.createdBy)}</td><td class="l"><span class="pill ${x.status === 'Open' ? 'warn' : 'good'}">${x.status}</span>${canEdit ? (x.status === 'Open' ? ` <button class="mini" data-hres="${x.id}">Resolve</button>` : ` <button class="mini" data-hreopen="${x.id}">Reopen</button>`) : ''}</td></tr>`).join('');
+    v.innerHTML = tabs + `<section class="sec"><h3>Alerts right now</h3><ul class="pm-alerts">${alerts}</ul></section>
+      <section class="sec"><h3>Checks</h3><div class="scroller pm-scroll"><table><thead><tr><th class="l">Area</th><th class="l">Check</th><th class="l">Status</th><th class="l">Detail</th></tr></thead><tbody>${checks.map((c) => `<tr><td class="l">${esc(c.area)}</td><td class="l">${esc(c.title)}</td><td class="l"><span class="pill ${lv[c.level]}">${lab[c.level]}</span></td><td class="txt l"><span class="st">${esc(c.detail)}</span></td></tr>`).join('')}</tbody></table></div></section>
+      <section class="sec pm-ent"><h3>Ads Manager totals</h3><p class="pm-note">${canEdit ? 'Type what the ad platform’s own dashboard shows for a period. ' : ''}The tracker is checked against these and flagged when more than ${j.tolerance}% apart.</p>${adForm}${adRows}</section>
+      <section class="sec pm-ent"><h3>Raise a discrepancy</h3><p class="pm-note">Something looks wrong? Tell the marketing team here.</p>
+        <div class="pm-ent-row chg"><label class="pm-f"><span>Area</span><select data-hf="ds.area">${j.areas.map((a) => `<option${a === S2.area ? ' selected' : ''}>${a}</option>`).join('')}</select></label><label class="pm-f"><span>Platform (optional)</span><input type="text" data-hf="ds.platform" value="${esc(S2.platform)}" autocomplete="off"></label><label class="pm-f" style="grid-column:span 2"><span>What looks wrong</span><input type="text" data-hf="ds.message" value="${esc(S2.message)}" autocomplete="off"></label></div><div class="pm-ent-actions"><button class="go" data-hsave="ds">Raise it</button></div>${pmUiMsg(E.msg)}
+        ${dsRows ? `<div class="scroller pm-scroll"><table><thead><tr><th class="l">Raised</th><th class="l">Area</th><th class="l">What</th><th class="l">By</th><th class="l">Status</th></tr></thead><tbody>${dsRows}</tbody></table></div>` : ''}</section>`;
+    wire();
+    const read = () => v.querySelectorAll('[data-hf]').forEach((el) => { const [g, k] = el.dataset.hf.split('.'); E[g][k] = el.value; });
+    v.querySelectorAll('[data-hf]').forEach((el) => (el.onchange = read));
+    const post = async (payload, okText, after) => { try { await api('/api/pm-admin', payload); E.msg = okText ? { ok: true, text: okText } : null; if (after) after(); delete P.adm.health; render(); return true; } catch (e) { E.msg = { ok: false, text: e.message }; render(); return false; } };
+    v.querySelectorAll('[data-hsave]').forEach((b) => (b.onclick = async () => { read(); if (b.dataset.hsave === 'ad') await post({ kind: 'actuals', action: 'add', ...E.ad }, null, () => { E.ad.spend = ''; }); else await post({ kind: 'discrepancies', action: 'raise', ...E.ds }, 'Raised. The marketing team can see it on this page.', () => { E.ds.message = ''; }); }));
+    v.querySelectorAll('[data-havoid]').forEach((b) => (b.onclick = () => { const reason = prompt('Void this total? It stays in the list, marked void. Why?'); if (reason != null) post({ kind: 'actuals', action: 'void', id: b.dataset.havoid, reason }); }));
+    v.querySelectorAll('[data-hres]').forEach((b) => (b.onclick = () => { const resolution = prompt('How was it resolved?'); if (resolution != null) post({ kind: 'discrepancies', action: 'resolve', id: b.dataset.hres, status: 'Resolved', resolution }); }));
+    v.querySelectorAll('[data-hreopen]').forEach((b) => (b.onclick = () => post({ kind: 'discrepancies', action: 'resolve', id: b.dataset.hreopen, status: 'Open' })));
+  });
+}
+
+// hover (guide line + dark chip), drag to zoom THIS card, click a line to show only it, double-click to reset this card
+function pmWireChart(svg, P) {
+  const id = svg.dataset.id, xs = JSON.parse(svg.dataset.xs), ys = JSON.parse(svg.dataset.ys), chips = JSON.parse(svg.dataset.chips), ranges = JSON.parse(svg.dataset.ranges), W = Number(svg.dataset.w0);
+  const guide = svg.querySelector('.pm-guide'), selRect = svg.querySelector('.pm-sel'), chip = svg.parentElement.querySelector('.pm-chip'), lastChip = chip.textContent;
+  const toX = (e) => { const r = svg.getBoundingClientRect(); return ((e.clientX - r.left) * W) / r.width; };
+  const near = (x) => { let b = 0; xs.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(xs[b] - x)) b = i; }); return b; };
+  let down = null, downK = null;
+  const show = (i) => {
+    guide.setAttribute('x1', xs[i]); guide.setAttribute('x2', xs[i]); guide.setAttribute('visibility', 'visible');
+    svg.querySelectorAll('.pm-hd').forEach((c) => { const y = ys[i][c.dataset.k]; if (y == null) c.setAttribute('visibility', 'hidden'); else { c.setAttribute('cx', xs[i]); c.setAttribute('cy', y); c.setAttribute('visibility', 'visible'); } });
+    chip.textContent = chips[i];
+  };
+  const clear = () => { guide.setAttribute('visibility', 'hidden'); svg.querySelectorAll('.pm-hd').forEach((c) => c.setAttribute('visibility', 'hidden')); chip.textContent = lastChip; };
+  svg.onpointerdown = (e) => { down = toX(e); downK = e.target && e.target.dataset ? e.target.dataset.k || null : null; try { svg.setPointerCapture(e.pointerId); } catch (err) { /* not an active pointer (tests) */ } };
+  svg.onpointermove = (e) => {
+    const x = toX(e);
+    if (down != null && Math.abs(x - down) >= 14) { const a = Math.min(down, x), b = Math.max(down, x); selRect.setAttribute('x', a); selRect.setAttribute('width', b - a); selRect.setAttribute('visibility', 'visible'); }
+    show(near(x));
+  };
+  svg.onpointerup = (e) => {
+    const a = down, b = toX(e), k = downK; down = null; downK = null; selRect.setAttribute('visibility', 'hidden');
+    if (a == null) return;
+    if (Math.abs(a - b) < 14) { // a click: on a line it selects that line, anywhere else it does nothing
+      if (k) { P.sel[id] = P.sel[id] === k ? null : k; render(); }
+      return;
+    }
+    const i0 = near(Math.min(a, b)), i1 = near(Math.max(a, b));
+    if (i1 <= i0) return;
+    pmZoomChart(P, id, [ranges[i0][0], ranges[i1][1]]);
+  };
+  svg.onpointerleave = () => { if (down == null) clear(); };
+  svg.ondblclick = () => { if (P.charts[id]) { delete P.charts[id]; render(); } };
+}
+// zoom one card: ask the server for just that window (by day when it is short), and redraw when it arrives
+function pmZoomChart(P, id, zoom) {
+  const [f, t] = sel(), forced = PM_PLATFORM_TAB[P.sub], plat = forced || P.platform, key = P.key;
+  const gran = pmDays(zoom[0], zoom[1]) <= 35 ? 'day' : P.gran;
+  const c = (P.charts[id] = { zoom, data: P.charts[id] && P.charts[id].data, loading: true });
+  render();
+  fetch(`/api/pm?from=${f}&to=${t}&platform=${encodeURIComponent(plat)}&gran=${gran}&zf=${zoom[0]}&zt=${zoom[1]}&trend=1`).then((r) => r.json()).then((j) => {
+    if (P.key !== key || P.charts[id] !== c) return; // the page moved on
+    c.loading = false; if (!j.error) c.data = j;
+    if (S.tab === 'pm') render();
+  }).catch(() => { if (P.charts[id] === c) { c.loading = false; if (S.tab === 'pm') render(); } });
 }
 
 // ---------- discrepancies: raise (anyone); Yash / Shreyans accept, reject or reopen ----------

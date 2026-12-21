@@ -17,6 +17,24 @@
     },
     "api/feedback.js": {
       "maxDuration": 30
+    },
+    "api/pm.js": {
+      "maxDuration": 30
+    },
+    "api/pm-spend.js": {
+      "maxDuration": 30
+    },
+    "api/pm-changes.js": {
+      "maxDuration": 30
+    },
+    "api/pm-admin.js": {
+      "maxDuration": 30
+    },
+    "api/pm-export.js": {
+      "maxDuration": 30
+    },
+    "api/pm-deal.js": {
+      "maxDuration": 30
     }
   },
   "crons": [
@@ -31,6 +49,18 @@
     {
       "path": "/api/cron/weekly",
       "schedule": "*/15 5-9 * * 0"
+    },
+    {
+      "path": "/api/cron/pm-refresh",
+      "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/pm-alerts",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/pm-alerts?kind=weekly",
+      "schedule": "15 4 * * 1"
     }
   ],
   "rewrites": [
