@@ -95,7 +95,7 @@ test('platform filter: Meta only, and Other = everything except Meta and Google'
 
 test('weekly chart stops at the last day the tracker has data', () => {
   const o = compute({ sheetRows: rows, hs, from: '2026-10-06', to: '2026-12-20' });
-  assert.equal(o.weekly.at(-1).week, '2026-10-05'); // last tracker row is 8 Oct, so no later weeks
+  assert.equal(o.weekly.at(-1).to, '2026-10-08'); // last tracker row is 8 Oct, so nothing after it is plotted
 });
 
 test('a campaign seen only on HubSpot leads shows up flagged as not in the tracker', () => {
@@ -104,4 +104,15 @@ test('a campaign seen only on HubSpot leads shows up flagged as not in the track
   const x = o.campaigns.find((r) => r.campaign === 'some_old_campaign');
   assert.ok(x && x.inTracker === false && x.spend === 0 && x.crmLeads === 1);
   assert.ok(o.campaigns.find((r) => r.campaign === 'LEADS_US_IF_061026_STATIC').inTracker);
+});
+
+test('charts: a short range (one day) shows the 14 days up to its end by day; a long range is by week', () => {
+  const day = compute({ sheetRows: rows, hs, from: '2026-10-08', to: '2026-10-08' });
+  assert.equal(day.granularity, 'day'); assert.equal(day.chartFrom, '2026-09-25');
+  assert.equal(day.cur.spend, 60); // the tiles still describe only the chosen day
+  assert.ok(day.weekly.length >= 2);
+  const longRows = [...rows, { ...rows[0], date: '2026-12-20' }];
+  const long = compute({ sheetRows: longRows, hs, from: '2026-10-06', to: '2026-12-20' });
+  assert.equal(long.granularity, 'week');
+  assert.equal(long.weekly.at(-1).week, '2026-12-14');
 });
