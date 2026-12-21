@@ -74,3 +74,10 @@ The weekly report is posted there too; set `SLACK_WEEKLY=false` to stop that.
   raised it can comment (also with attachments). Everyone signed in can SEE every discrepancy. Who can Accept / Reject is decided by rank (`RANKS` in `lib/config.js`): Yash and Shreyans resolve any discrepancy, their own included; Arth resolves only the reps' (not his own, not Yash's / Shreyans's); reps resolve none, not even their own. An accepted deal moves from Unverified to Verified Wins.
   (`DISPUTE_RESOLVERS` / `DISPUTE_VIEWERS` are no longer used.) Comments are in the Airtable table `Comments` (same base).
 - E-mails: raised -> `DISPUTE_NOTIFY_TO` (default Yash); each comment -> the other people in the conversation; resolved -> the rep and the raiser.
+
+## Performance Marketing tab (new)
+- Spend, clicks, leads: the Daily Lead Tracker, stored under the key `pm-sheet`. **Until the live Google Sheet connection is added**, load it from the downloaded workbook:
+  `python scripts/import-tracker.py "<path to Rise Research Daily Lead Tracker.xlsx>"` (local store only; on Vercel the same JSON must be put in the Blob store as `pm-sheet.json`).
+- HubSpot side (leads, qualified leads, Closed Won, open deals): `POST /api/cron/pm-refresh`, daily at 09:00 IST (03:30 UTC, `vercel.json`). Same `CRON_SECRET` as the other cron jobs. The first run reads ~6,000 contacts (about a minute). Locally `node server.js` refreshes it every 6 hours.
+- The page is `/api/pm`. Everyone signed in can read; `PM_EDITORS` (default arth@, sanjay@) is the editor list used by later steps.
+- Settings (all optional): `PM_FROM` (tracking start, default 2026-10-06), `PM_QUALIFIED_STATUSES` (comma separated HubSpot lead statuses that count as qualified), `PM_STAGE_APPLICATION_FILLED` / `PM_STAGE_ACCEPTANCE_SENT` (stage ids), `PM_EXPECTED_LOW` / `PM_EXPECTED_FULL` (default 2500 for India and Pakistan, 3250 elsewhere).

@@ -314,6 +314,17 @@
     .hero { grid-template-columns:1fr } .hero > div + div { border-left:0; border-top:1px solid var(--line) } .hv { font-size:32px } .hero > div { padding:16px 18px }
     .cal { flex-direction:column; left:auto; right:0 } .presets { flex-direction:row; flex-wrap:wrap; border-right:0; border-bottom:1px solid var(--line) } .calbody { width:min(288px,calc(100vw - 40px)) }
   }
+  /* Performance Marketing Insights */
+  .pm-seg { margin:0 0 14px; flex-wrap:wrap } .pm-fresh { display:flex; flex-wrap:wrap; gap:6px 24px; font-size:12.5px; color:var(--mute); margin:0 0 14px } .pm-fresh b { color:var(--ink2) }
+  .pm-warn { padding:10px 14px; margin:0 0 12px; border-radius:10px; background:var(--warn-bg); color:var(--warn); font-size:13px }
+  .pm-lead { margin:0 0 10px; color:var(--mute); font-size:13px }
+  .pm-tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; margin:0 0 16px }
+  .pm-tile { padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--surface) } .pm-tv { font:700 26px/1.1 "Red Hat Display", Inter, sans-serif; margin:6px 0 4px }
+  .pm-chg { font-size:12px; color:var(--mute) } .pm-chg.good { color:var(--good) } .pm-chg.bad { color:var(--bad) } .pm-sub { margin-top:4px; font-size:12px; color:var(--mute) }
+  .pm-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:14px; margin:0 0 16px } .pm-charts svg { width:100%; height:auto; display:block }
+  .pm-leg { display:flex; flex-wrap:wrap; gap:14px; margin-top:6px; font-size:12px; color:var(--mute) } .pm-leg i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px }
+  .pm-scroll { max-height:none; border:1px solid var(--line); border-radius:12px } .pm-foot { margin:16px 0 0; font-size:12.5px; color:var(--mute); line-height:1.6 }
+  .dboard + .pm-foot, #view > .sec { margin-bottom:16px }
 </style>
 </head>
 <body>
@@ -383,7 +394,7 @@ function setOffsets(){ const r=document.documentElement.style, t=document.queryS
 addEventListener("resize", setOffsets); addEventListener("load", setOffsets); new MutationObserver(setOffsets).observe(document.documentElement,{childList:true,subtree:true}); setOffsets();
 document.getElementById('menuBtn').onclick = () => { document.body.classList.toggle('nav'); document.getElementById('menuBtn').textContent = document.body.classList.contains('nav') ? '✕' : '☰'; };
 document.getElementById('scrim').onclick = () => { document.body.classList.remove('nav'); document.getElementById('menuBtn').textContent = '☰'; };
-const COPY = { dashboard: ['Results, lead conversion, follow-up and call quality for the selected dates at a glance.', 'Use the Team member filter and the date picker to change what you see. Hover any (i) for how a number is calculated.'], compliance: ['One row per rep: process compliance against the sheet’s targets, plus deals closed and conversion.', 'Click a column header to sort. Green is at target, amber within 30%, red below.'], daily: ['Meeting activity for each person on each day, filled in automatically.', 'Click a column header to sort, or search by name or date.'], tracker: ['Every recorded discovery call in the selected dates, with duration, portal mention and summary.', 'Search by prospect, rep or summary. Scroll sideways for more columns.'], metrics: ['Every metric in one table: deals, meetings, contacts, bookings, close rates and tasks.', 'Click a column header to sort. Overdue Tasks is the current count and ignores the dates.'], leadstatus: ['What happened to the leads: HubSpot Lead Status by lead source, for leads created in the selected dates.', 'Each cell is a count and its share of that row’s leads. Only leads with an owner are counted, the same as the Dashboard. A lead shows its status today, so recent leads are mostly New Lead.'], pipeline: ['Deals moving between Sales Pipeline stages in the selected dates, and what is open now.', 'Click a column header to sort, or search by deal or stage.'], verify: ['Every Closed Won deal whose Airtable Client Date is in the selected dates (HubSpot close date if it has no Airtable record), checked for proof of conversation (the rep’s Granola note with a transcript) and proof of payment (Airtable client).', 'A deal counts towards commission only when both proofs are found, or a manager accepts a discrepancy. Use “Raise” if a deal was missed.'], commission: ['Commission per rep for each calendar month in the selected dates. It resets every month; only verified wins count, dated by the Airtable Client Date.', 'Pick a month with the date picker (e.g. “This month” or “Last month”). Unverified wins and open discrepancies are shown so they can be fixed before payout.'], feedback: ['Feedback from Yash and Shreyans to each sales person, with comments. A sales person sees only the feedback written to them.', 'Feedback is not filtered by the dates: everything is listed, newest first.'], checkin: ['Daily check-ins with the sales team: who joined, the Granola recording and a summary. Arth, Yash and Guillermo add, edit and delete them; everyone else can view.', ''], spam: ['Daily spam check of each team member’s e-mails, phone calls and texts, with notes on any findings. Guillermo marks each one Works or Spam; everyone else can view.', 'Pick one day to see (or, for Guillermo, mark) that day’s checks. Pick a date range to see the history.'], disputes: ['Discrepancies raised by the team about the Closed Won check. Open one to read and reply in its conversation (with screenshots). Yash or Shreyans accepts or rejects it there (and can change that later); an accepted deal moves to Verified Wins. Yash and Shreyans see every discrepancy; everyone else sees only the ones they raised or that are about their deals.', 'Raise one from a deal’s row in Closed Won Check, or with “Raise a discrepancy” for a deal that is not listed.'] };
+const COPY = { pm: ['Is the money spent on ads turning into paying students? Spend from the Daily Lead Tracker, people and sales from HubSpot.', 'Pick a platform tab, change the dates, and hover a chart point for the numbers behind it. Click a table column to sort.'], dashboard: ['Results, lead conversion, follow-up and call quality for the selected dates at a glance.', 'Use the Team member filter and the date picker to change what you see. Hover any (i) for how a number is calculated.'], compliance: ['One row per rep: process compliance against the sheet’s targets, plus deals closed and conversion.', 'Click a column header to sort. Green is at target, amber within 30%, red below.'], daily: ['Meeting activity for each person on each day, filled in automatically.', 'Click a column header to sort, or search by name or date.'], tracker: ['Every recorded discovery call in the selected dates, with duration, portal mention and summary.', 'Search by prospect, rep or summary. Scroll sideways for more columns.'], metrics: ['Every metric in one table: deals, meetings, contacts, bookings, close rates and tasks.', 'Click a column header to sort. Overdue Tasks is the current count and ignores the dates.'], leadstatus: ['What happened to the leads: HubSpot Lead Status by lead source, for leads created in the selected dates.', 'Each cell is a count and its share of that row’s leads. Only leads with an owner are counted, the same as the Dashboard. A lead shows its status today, so recent leads are mostly New Lead.'], pipeline: ['Deals moving between Sales Pipeline stages in the selected dates, and what is open now.', 'Click a column header to sort, or search by deal or stage.'], verify: ['Every Closed Won deal whose Airtable Client Date is in the selected dates (HubSpot close date if it has no Airtable record), checked for proof of conversation (the rep’s Granola note with a transcript) and proof of payment (Airtable client).', 'A deal counts towards commission only when both proofs are found, or a manager accepts a discrepancy. Use “Raise” if a deal was missed.'], commission: ['Commission per rep for each calendar month in the selected dates. It resets every month; only verified wins count, dated by the Airtable Client Date.', 'Pick a month with the date picker (e.g. “This month” or “Last month”). Unverified wins and open discrepancies are shown so they can be fixed before payout.'], feedback: ['Feedback from Yash and Shreyans to each sales person, with comments. A sales person sees only the feedback written to them.', 'Feedback is not filtered by the dates: everything is listed, newest first.'], checkin: ['Daily check-ins with the sales team: who joined, the Granola recording and a summary. Arth, Yash and Guillermo add, edit and delete them; everyone else can view.', ''], spam: ['Daily spam check of each team member’s e-mails, phone calls and texts, with notes on any findings. Guillermo marks each one Works or Spam; everyone else can view.', 'Pick one day to see (or, for Guillermo, mark) that day’s checks. Pick a date range to see the history.'], disputes: ['Discrepancies raised by the team about the Closed Won check. Open one to read and reply in its conversation (with screenshots). Yash or Shreyans accepts or rejects it there (and can change that later); an accepted deal moves to Verified Wins. Yash and Shreyans see every discrepancy; everyone else sees only the ones they raised or that are about their deals.', 'Raise one from a deal’s row in Closed Won Check, or with “Raise a discrepancy” for a deal that is not listed.'] };
 const TABS = [
   { id: 'dashboard', label: 'Dashboard', tip: 'The overview: deals closed, meetings and close rate; new leads who booked a call (by source); follow-ups still pending; and Granola call quality (length and portal mentions).' },
   { id: 'compliance', label: 'Compliance Score Monitor', tip: 'One row per rep: process compliance (Granola, post-call, portal, call length) plus deals closed and conversion. Mirrors the sheet’s top table.' },
@@ -397,6 +408,7 @@ const TABS = [
   { id: 'feedback', label: 'Feedback', tip: 'Feedback from Yash and Shreyans to a sales person, with a comment thread. Each sales person sees only their own feedback; Yash and Shreyans see all of it.' },
   { id: 'checkin', label: 'Daily Checkin', tip: 'Daily check-ins with the sales team: which sales people joined, the Granola link and a summary. Only Arth, Yash and Guillermo can add, edit or delete them; everyone else can view.' },
   { id: 'spam', label: 'Spam Check', tip: 'Daily check of each team member’s e-mails, phone calls and texts: Works or Spam, with notes on what was found. Only Guillermo can mark them; everyone else can view.' },
+  { id: 'pm', label: 'Performance Marketing', tip: 'Ad spend from the Daily Lead Tracker joined with HubSpot leads, qualified leads, closed won deals and revenue: cost per lead, cost per qualified lead, CAC, ROAS and Expected ROAS, by platform and campaign.' },
   { id: 'disputes', label: 'Discrepancies', tip: 'Discrepancies raised on the portal, each with a conversation between Yash, Shreyans and the rep. Yash or Shreyans accepts, rejects or reopens them.' },
 ];
 let TARGETS = {}; // loaded from the server (lib/config.js) with the data
@@ -630,6 +642,7 @@ $('infoBtn').onclick = (e) => { e.stopPropagation(); $('pop').classList.toggle('
 // ---------- data ----------
 async function load(silent = false) {
   syncControls();
+  if (S.tab === 'pm' && S.D) { render(); return; } // Performance Marketing fetches its own data (api/pm)
   if (!silent) $('view').innerHTML = '<div class="spin">Loading…</div>';
   const [f, t] = sel(), edits = spamEdits, prev = S.D;
   let resp;
@@ -704,7 +717,7 @@ function render() {
   $('dot').classList.toggle('old', (Date.now() - Date.parse(D.updatedAt)) / 36e5 > 30);
 
   // sidebar = the views (like the RISE portal's menu); the rep is a filter next to the date
-  const ICONS = { compliance: '<path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>', dashboard: '<path d="M4 13h6V4H4zM14 20h6V11h-6zM14 4h6v4h-6zM4 17h6v3H4z"/>', daily: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>', tracker: '<path d="M4 6h16M4 12h16M4 18h10"/>', metrics: '<path d="M5 20V10M12 20V4M19 20v-7"/>', pipeline: '<path d="M4 5h16l-6 7v6l-4 2v-8z"/>', leadstatus: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', verify: '<path d="M4 12l5 5L20 6"/>', commission: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5v11"/>', feedback: '<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8 9h8M8 13h5"/>', checkin: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M16 11l2 2 4-4"/>', spam: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', disputes: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>' };
+  const ICONS = { pm: '<path d="M4 4v16h16"/><path d="M8 15l4-4 3 3 5-6"/>', compliance: '<path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>', dashboard: '<path d="M4 13h6V4H4zM14 20h6V11h-6zM14 4h6v4h-6zM4 17h6v3H4z"/>', daily: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>', tracker: '<path d="M4 6h16M4 12h16M4 18h10"/>', metrics: '<path d="M5 20V10M12 20V4M19 20v-7"/>', pipeline: '<path d="M4 5h16l-6 7v6l-4 2v-8z"/>', leadstatus: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', verify: '<path d="M4 12l5 5L20 6"/>', commission: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5v11"/>', feedback: '<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8 9h8M8 13h5"/>', checkin: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M16 11l2 2 4-4"/>', spam: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', disputes: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>' };
   const canSee = (t) => t.id !== 'feedback' || !!(D.me && D.me.feedback);
   if (!canSee({ id: S.tab })) S.tab = 'dashboard';
   $('rail').innerHTML = TABS.filter(canSee).map((x) => `<button class="person nav-item" data-t="${x.id}" ${x.id === S.tab ? 'aria-current="true"' : ''}><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[x.id] || ''}</svg><span class="nm">${x.label}</span>${ic(x.tip).replace(' tabindex="0"', '')}</button>`).join('');
@@ -715,6 +728,7 @@ function render() {
 
   msRender('srcMs', 'Lead source', [{ t: '', items: ['Google', 'Meta', 'HOSA', 'NSHSS', 'Counsellor Referrals', 'Organic'].map((s) => ({ v: s, t: s })) }], S.source, (v) => { S.source = v; reload(); }, 'All');
   $('srcMs').style.display = S.tab === 'dashboard' ? '' : 'none';
+  $('repMs').style.display = $('ctryMs').style.display = S.tab === 'pm' ? 'none' : ''; // spend is not split by rep or lead country
   const cur = TABS.find((x) => x.id === S.tab) || TABS[0];
   $('scopeName').textContent = cur.label;
   $('scopeTip').dataset.tip = 'Filters apply to every view. Team member, Lead country and Lead source allow several choices; a person’s rows are listed separately in the tables. Overdue Tasks are not split by country.' + (S.tab === 'dashboard' ? '\nLead source (Dashboard only), from the lead’s “partner” in Airtable (Parent Discovery Call): Google = contains “google” or is “Rise Website”; Meta = contains “meta”; HOSA = contains “hosa”; NSHSS = contains “nshss”; Counsellor Referrals = the lead came through a counsellor; Organic = everything else. Several sources can be chosen. A lead not in that Airtable table uses its HubSpot “partner” field instead. Overdue Tasks are not split by source.' : '');
@@ -732,11 +746,12 @@ function render() {
       brand.insertAdjacentHTML('beforebegin', `<a class="back-portal" href="${esc(D.portalUrl)}/"><span aria-hidden="true">←</span> Back to RISE Portal</a>`);
     }
   }
-  document.querySelector('.card').classList.toggle('bare', S.tab === 'dashboard' || S.tab === 'feedback' || (S.tab === 'checkin' && S.mode === 'day'));
+  document.querySelector('.card').classList.toggle('bare', S.tab === 'dashboard' || S.tab === 'pm' || S.tab === 'feedback' || (S.tab === 'checkin' && S.mode === 'day'));
 
   const note = $('note'); note.hidden = true; $('uncWrap').innerHTML = '';
   const v = $('view');
   if (S.tab === 'dashboard') v.innerHTML = dashboard();
+  else if (S.tab === 'pm') pmView(v);
   else if (S.tab === 'spam') spamView(v, note);
   else if (S.tab === 'checkin') checkinView(v);
   else if (S.tab === 'feedback') feedbackView(v);
@@ -1271,6 +1286,148 @@ function dashboard() {
   </div>` : '<div class="dempty">No recorded calls in these dates. Try another day or a wider range.</div>'}</section>`;
 
   return `<div class="dboard">${hero}<div class="dgrid">${leads}${follow}</div>${quality}</div>`;
+}
+
+// ---------- Performance Marketing Insights: ad spend (Daily Lead Tracker) joined with HubSpot leads and deals ----------
+const PM_SUBS = [['overview', 'Overview', 'All'], ['meta', 'Meta Ads', 'Meta'], ['google', 'Google Ads', 'Google'], ['other', 'OpenAI / Other', 'Other'], ['campaigns', 'Campaign Performance', 'All']];
+const PM_COLORS = { Meta: '#1C7C54', Google: '#D9822B', OpenAI: '#7A6FF0', Total: '#1D1D1F' };
+const pmUsd = (v, d = 0) => (v == null ? '—' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
+const pmN = (v) => (v == null ? '—' : Math.round(v).toLocaleString('en-US'));
+const pmX = (v) => (v == null ? '—' : v.toFixed(2) + 'x');
+const pmP = (v) => (v == null ? '—' : (v * 100).toFixed(2) + '%');
+const pmWhen = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'never');
+const PM_TIPS = {
+  spend: 'Total advertising spend in the selected dates, from the Daily Lead Tracker.',
+  leads: 'Leads reported by the ad platform in the Daily Lead Tracker (form submits / conversions).',
+  cpl: 'Cost per lead = spend ÷ tracker leads.',
+  qualified: 'HubSpot contacts created in the selected dates from this paid source whose Lead Status is one of the agreed qualifying statuses.',
+  cpql: 'Cost per qualified lead = spend ÷ qualified leads.',
+  won: 'Closed Won deals closed in the selected dates, attributed to the lead’s original traffic source (Paid Social = Meta, Paid Search = Google).',
+  revenue: 'Amount on those Closed Won deals in HubSpot.',
+  roas: 'Return on ad spend = Closed Won revenue ÷ spend.',
+  expectedRoas: 'Expected ROAS = expected revenue of the open paid deals at Application Filled and Acceptance Sent ÷ spend. Each deal counts as $2,500 (India, Pakistan) or $3,250 (everywhere else). Open deals are as of now, not dated.',
+  cac: 'Cost per closed won deal = spend ÷ Closed Won deals.',
+  clicks: 'Clicks reported by the ad platform.', cpc: 'Cost per click = spend ÷ clicks.', ctr: 'Click-through rate = clicks ÷ impressions.', impressions: 'Times the ads were shown.', reach: 'People reached (Meta only).',
+};
+
+function pmChange(p, lowerBetter) {
+  if (p == null) return '<span class="pm-chg">no earlier data</span>';
+  if (Math.abs(p) < 0.5) return '<span class="pm-chg">▬ 0% vs previous</span>';
+  const up = p > 0, good = lowerBetter ? !up : up;
+  return `<span class="pm-chg ${good ? 'good' : 'bad'}">${up ? '▲' : '▼'} ${Math.abs(p).toFixed(0)}% vs previous</span>`;
+}
+function pmTile(label, tip, value, change, lowerBetter, sub) {
+  return `<div class="pm-tile"><div class="hl">${label}${ic(tip)}</div><div class="pm-tv">${value}</div><div>${pmChange(change, lowerBetter)}</div>${sub ? `<div class="pm-sub">${sub}</div>` : ''}</div>`;
+}
+function pmTiles(d, extended) {
+  const c = d.cur, ch = d.change;
+  const t = [
+    pmTile('Total spend', PM_TIPS.spend, pmUsd(c.spend), ch.spend, false),
+    pmTile('Leads', PM_TIPS.leads, pmN(c.leads), ch.leads, false),
+    pmTile('Cost per lead', PM_TIPS.cpl, pmUsd(c.cpl, 2), ch.cpl, true),
+    pmTile('Qualified leads', PM_TIPS.qualified, pmN(c.qualified), ch.qualified, false, `${pmN(c.crmLeads)} leads in HubSpot`),
+    pmTile('Cost per qualified lead', PM_TIPS.cpql, pmUsd(c.cpql, 2), ch.cpql, true),
+    pmTile('Closed won', PM_TIPS.won, pmN(c.won), ch.won, false),
+    pmTile('Revenue', PM_TIPS.revenue, pmUsd(c.revenue), ch.revenue, false),
+    pmTile('ROAS', PM_TIPS.roas, pmX(c.roas), ch.roas, false, 'revenue ÷ spend'),
+    pmTile('Expected ROAS', PM_TIPS.expectedRoas, pmX(c.expectedRoas), ch.expectedRoas, false, `${pmN(c.openDeals)} open deals · ${pmUsd(c.expectedRevenue)}`),
+    pmTile('Cost per closed won (CAC)', PM_TIPS.cac, pmUsd(c.cac), ch.cac, true),
+  ];
+  if (extended) t.push(
+    pmTile('Impressions', PM_TIPS.impressions, pmN(c.impressions), ch.impressions, false),
+    pmTile('Clicks', PM_TIPS.clicks, pmN(c.clicks), ch.clicks, false),
+    pmTile('CTR', PM_TIPS.ctr, pmP(c.ctr), ch.ctr, false),
+    pmTile('CPC', PM_TIPS.cpc, pmUsd(c.cpc, 2), ch.cpc, true));
+  if (extended && c.reach) t.push(pmTile('Reach', PM_TIPS.reach, pmN(c.reach), ch.reach, false));
+  return `<div class="pm-tiles">${t.join('')}</div>`;
+}
+
+// weekly line chart. Hover a point for the spend, the lead counts and the arithmetic behind it.
+function pmChart(title, sub, weekly, names, pick, fmt, tipOf) {
+  const W = 620, H = 230, L = 54, R = 14, T = 12, B = 34, n = weekly.length;
+  const vals = weekly.flatMap((w) => names.map((k) => pick(w[k]))).filter((v) => v != null && isFinite(v));
+  if (!n || !vals.length) return `<section class="sec"><h3>${title}</h3><p>${sub}</p><div class="dempty">No data in these dates.</div></section>`;
+  const max = Math.max(...vals) * 1.1 || 1, x = (i) => L + (n === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (n - 1)), y = (v) => T + (H - T - B) * (1 - v / max);
+  const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => `<line x1="${L}" x2="${W - R}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="#E5E2D9"/><text x="${L - 6}" y="${y(max * f) + 4}" text-anchor="end" font-size="10" fill="#6B6B6B">${esc(fmt(max * f))}</text>`).join('');
+  const xl = weekly.map((w, i) => (n <= 8 || i % Math.ceil(n / 8) === 0 ? `<text x="${x(i)}" y="${H - 12}" text-anchor="middle" font-size="10" fill="#6B6B6B">${esc(new Date(w.from + 'T00:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' }))}</text>` : '')).join('');
+  const lines = names.map((k) => {
+    let path = '', pts = '';
+    weekly.forEach((w, i) => { const v = pick(w[k]); if (v == null || !isFinite(v)) { path += ' '; return; } path += (path.endsWith(' ') || !path ? 'M' : 'L') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pts += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" fill="${PM_COLORS[k] || '#555'}"><title>${esc(tipOf(w, k))}</title></circle>`; });
+    return `<path d="${path.trim()}" fill="none" stroke="${PM_COLORS[k] || '#555'}" stroke-width="2" ${k === 'Total' ? 'stroke-dasharray="5 4"' : ''}/>${pts}`;
+  }).join('');
+  const leg = names.map((k) => `<span><i style="background:${PM_COLORS[k] || '#555'}"></i>${esc(k)}</span>`).join('');
+  return `<section class="sec"><h3>${title}</h3><p>${sub}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">${grid}${xl}${lines}</svg><div class="pm-leg">${leg}</div></section>`;
+}
+const pmWeekTip = (w, k) => { const m = w[k]; return `${k}, week of ${w.from}${w.to !== w.from ? ' to ' + w.to : ''}\nSpend ${pmUsd(m.spend)} · leads ${pmN(m.leads)} · qualified ${pmN(m.qualified)}\nCPL = ${pmUsd(m.spend)} ÷ ${pmN(m.leads)} = ${pmUsd(m.cpl, 2)}\nCPQL = ${pmUsd(m.spend)} ÷ ${pmN(m.qualified)} = ${pmUsd(m.cpql, 2)}`; };
+
+// sortable table: cols = [{ k, label, f (formatter), tip, left }]
+function pmTable(id, cols, rows) {
+  const s = S.pm.sort[id], q = (S.q || '').trim().toLowerCase();
+  let body = rows.filter((r) => !q || cols.some((c) => String(r[c.k] ?? '').toLowerCase().includes(q)));
+  if (s) body = body.slice().sort((a, b) => { const x = a[s.col], y = b[s.col]; return (typeof x === 'number' || typeof y === 'number' ? (x ?? -Infinity) - (y ?? -Infinity) : String(x).localeCompare(String(y))) * s.dir; });
+  if (!body.length) return '<div class="empty"><b>No matches</b>Nothing fits the search or the dates.</div>';
+  const head = cols.map((c) => `<th data-pmc="${c.k}" data-pmt="${id}" class="${c.left ? 'l' : ''} ${s && s.col === c.k ? 'sorted' : ''}">${esc(c.label)}${ic(c.tip)}<span class="ar">${s && s.col === c.k ? (s.dir === 1 ? '↑' : '↓') : '↕'}</span></th>`).join('');
+  return `<div class="scroller pm-scroll"><table><thead><tr>${head}</tr></thead><tbody>${body.map((r) => `<tr>${cols.map((c) => `<td class="${c.left ? 'l' : ''}">${c.f ? c.f(r[c.k], r) : esc(r[c.k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const PM_COLS = {
+  platform: { k: 'platform', label: 'Platform', left: true },
+  spend: { k: 'spend', label: 'Spend', f: (v) => pmUsd(v), tip: PM_TIPS.spend }, clicks: { k: 'clicks', label: 'Clicks', f: pmN, tip: PM_TIPS.clicks },
+  leads: { k: 'leads', label: 'Leads', f: pmN, tip: PM_TIPS.leads }, cpl: { k: 'cpl', label: 'CPL', f: (v) => pmUsd(v, 2), tip: PM_TIPS.cpl },
+  crm: { k: 'crmLeads', label: 'Leads in HubSpot', f: pmN, tip: 'HubSpot contacts created in the selected dates from this paid source. Compare with the tracker leads to spot gaps.' },
+  qualified: { k: 'qualified', label: 'Qualified', f: pmN, tip: PM_TIPS.qualified }, cpql: { k: 'cpql', label: 'CPQL', f: (v) => pmUsd(v, 2), tip: PM_TIPS.cpql },
+  won: { k: 'won', label: 'Closed won', f: pmN, tip: PM_TIPS.won }, revenue: { k: 'revenue', label: 'Revenue', f: (v) => pmUsd(v), tip: PM_TIPS.revenue },
+  cac: { k: 'cac', label: 'CAC', f: (v) => pmUsd(v), tip: PM_TIPS.cac }, roas: { k: 'roas', label: 'ROAS', f: pmX, tip: PM_TIPS.roas },
+  eroas: { k: 'expectedRoas', label: 'Expected ROAS', f: pmX, tip: PM_TIPS.expectedRoas },
+};
+
+function pmView(v) {
+  const P = (S.pm = S.pm || { sub: 'overview', key: '', data: null, err: '', sort: {} });
+  P.sort = P.sort || {};
+  const [f, t] = sel(), sub = PM_SUBS.find((x) => x[0] === P.sub) || PM_SUBS[0], key = `${f}|${t}|${sub[2]}`;
+  const seg = `<div class="seg pm-seg" role="group" aria-label="Section">${PM_SUBS.map(([id, lab]) => `<button data-pmsub="${id}" aria-pressed="${id === sub[0]}">${lab}</button>`).join('')}</div>`;
+  const wire = () => {
+    v.querySelectorAll('[data-pmsub]').forEach((b) => (b.onclick = () => { P.sub = b.dataset.pmsub; render(); }));
+    v.querySelectorAll('th[data-pmc]').forEach((th) => (th.onclick = (e) => { if (e.target.closest('.i')) return; const id = th.dataset.pmt, s = P.sort[id]; P.sort[id] = { col: th.dataset.pmc, dir: s && s.col === th.dataset.pmc && s.dir === 1 ? -1 : 1 }; render(); }));
+    const rt = v.querySelector('[data-pmretry]'); if (rt) rt.onclick = () => { P.key = ''; P.err = ''; render(); };
+  };
+  if (P.key !== key) {
+    P.key = key; P.data = null; P.err = '';
+    v.innerHTML = seg + '<div class="spin">Loading…</div>'; wire();
+    fetch(`/api/pm?from=${f}&to=${t}&platform=${encodeURIComponent(sub[2])}`).then(async (r) => {
+      if (r.status === 401) return authScreen(await r.json().catch(() => ({})));
+      const j = await r.json().catch(() => ({ error: 'Unexpected answer from the server.' }));
+      if (P.key !== key) return;
+      if (j.error) P.err = j.error; else P.data = j;
+      if (S.tab === 'pm') pmView($('view'));
+    }).catch(() => { if (P.key === key) { P.err = 'Can’t reach the server. Check that it is running, then retry.'; if (S.tab === 'pm') pmView($('view')); } });
+    return;
+  }
+  if (P.err) { v.innerHTML = seg + `<div class="empty"><b>Couldn’t load Performance Marketing</b>${esc(P.err)}<br><button class="mini" data-pmretry style="margin-top:10px">Retry</button></div>`; wire(); return; }
+  if (!P.data) { v.innerHTML = seg + '<div class="spin">Loading…</div>'; wire(); return; }
+
+  const d = P.data, src = d.sources || {};
+  const fresh = `<div class="pm-fresh"><span><b>Ad tracker</b> updated ${esc(pmWhen(src.sheet && src.sheet.updatedAt))} · ${pmN(src.sheet && src.sheet.rows)} daily rows${src.sheetLastDay ? ' · data through ' + esc(src.sheetLastDay) : ''}</span><span><b>HubSpot</b> updated ${esc(pmWhen(src.hubspot && src.hubspot.updatedAt))} · ${pmN(src.hubspot && src.hubspot.contacts)} leads, ${pmN(src.hubspot && src.hubspot.won)} closed won, ${pmN(src.hubspot && src.hubspot.open)} open deals</span></div>`;
+  const missing = (!src.sheet || !src.sheet.updatedAt ? '<div class="pm-warn">The ad tracker has not been loaded yet, so spend shows as $0.</div>' : '') + (!src.hubspot || !src.hubspot.updatedAt ? '<div class="pm-warn">HubSpot data has not been loaded yet. It loads once a day.</div>' : '');
+  const names = sub[0] === 'overview' || sub[0] === 'campaigns' ? ['Meta', 'Google', 'OpenAI', 'Total'] : sub[2] === 'Other' ? (d.platforms || []).filter((p) => p !== 'Meta' && p !== 'Google') : [sub[2]];
+  const wk = d.weekly || [];
+  const lead = `The percentage under each number compares with the ${d.prevRange[0]} to ${d.prevRange[1]} period.`;
+  let html = seg + fresh + missing;
+
+  if (sub[0] === 'campaigns') {
+    html += `<section class="sec"><h3>Campaigns</h3><p>Every campaign in the ad tracker or seen on a HubSpot lead. Click a column to sort. Use the search box above to filter by name.</p>${pmTable('camp', [PM_COLS.platform, { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => esc(v2) + (r.inTracker ? '' : ' <span class="pill na" title="Seen on HubSpot leads but not in the ad tracker">not in tracker</span>') }, PM_COLS.spend, PM_COLS.clicks, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas], d.campaigns)}</section>`;
+  } else {
+    html += `<p class="pm-lead">${lead}</p>${pmTiles(d, sub[0] !== 'overview')}`;
+    html += `<div class="pm-charts">${pmChart('Spend by week', 'Weekly advertising spend.', wk, names, (m) => m && m.spend, (x) => pmUsd(x), pmWeekTip)}${pmChart('Cost per lead by week', 'Spend ÷ tracker leads. Lower is better.', wk, names, (m) => m && m.cpl, (x) => pmUsd(x, 0), pmWeekTip)}${pmChart('Cost per qualified lead by week', 'Spend ÷ HubSpot qualified leads. Lower is better.', wk, names, (m) => m && m.cpql, (x) => pmUsd(x, 0), pmWeekTip)}${pmChart('Closed won revenue by week', 'Revenue on Closed Won deals, by the week they closed.', wk, names, (m) => m && m.revenue, (x) => pmUsd(x), (w, k) => `${k}, week of ${w.from}\nRevenue ${pmUsd(w[k].revenue)} from ${pmN(w[k].won)} closed won deals\nSpend ${pmUsd(w[k].spend)}`)}</div>`;
+    if (sub[0] === 'overview') {
+      html += `<section class="sec"><h3>By platform</h3><p>Meta, Google and OpenAI side by side for the selected dates.</p>${pmTable('plat', [PM_COLS.platform, PM_COLS.spend, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas, PM_COLS.eroas], d.byPlatform)}</section>`;
+      html += `<section class="sec"><h3>Channels outside paid ads</h3><p>Leads and sales from every other source, tracked separately. They are not part of any paid number above.</p>${pmTable('chan', [{ k: 'channel', label: 'Channel', left: true }, { k: 'leads', label: 'Leads', f: pmN, tip: 'HubSpot contacts created in the selected dates from this source.' }, { k: 'qualified', label: 'Qualified', f: pmN, tip: PM_TIPS.qualified }, { k: 'won', label: 'Closed won', f: pmN, tip: 'Closed Won deals closed in the selected dates from this source.' }, { k: 'revenue', label: 'Revenue', f: (v2) => pmUsd(v2), tip: PM_TIPS.revenue }], d.channels)}</section>`;
+    } else {
+      html += `<section class="sec"><h3>${esc(sub[1])} campaigns</h3><p>Click a column to sort. Use the search box above to filter by name.</p>${pmTable('camp', [{ k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => esc(v2) + (r.inTracker ? '' : ' <span class="pill na" title="Seen on HubSpot leads but not in the ad tracker">not in tracker</span>') }, PM_COLS.spend, PM_COLS.clicks, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas], d.campaigns)}</section>`;
+    }
+  }
+  const nc = d.paidNoCampaign || {};
+  html += `<p class="pm-foot">Paid leads that cannot be tied to a campaign (auto-tagged or unknown keywords): ${pmN(nc.contacts)} leads, ${pmN(nc.won)} closed won. They are counted in the platform totals but not in any campaign row.<br>Not in this version yet: meetings and cost per meeting, applications and acceptance sent, the funnel view, pay-later tags, month-on-month reports, change tracker, alerts and data health.</p>`;
+  v.innerHTML = html; wire();
 }
 
 // ---------- discrepancies: raise (anyone); Yash / Shreyans accept, reject or reopen ----------
