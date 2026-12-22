@@ -1356,6 +1356,8 @@ function dashboard() {
 // ---------- Performance Marketing Insights: ad spend (Daily Lead Tracker) joined with HubSpot leads and deals ----------
 const PM_FROM = '2026-10-06'; // tracking start (same as lib/pm-config.js)
 const PM_SUBS = [['overview', 'Overview'], ['meta', 'Meta'], ['google', 'Google'], ['openai', 'OpenAI'], ['campaigns', 'Campaigns'], ['funnel', 'Leads & Funnel'], ['closedwon', 'Closed Won & Acceptance'], ['expected', 'Expected ROAS'], ['reports', 'Reports'], ['changes', 'Change Tracker'], ['health', 'Data Health'], ['time', 'Time Band Analysis']];
+const PM_HIDDEN_SUBS = ['time']; // Time Band Analysis is built but hidden for now: remove 'time' here to show the tab again
+const PM_SUBS_SHOWN = PM_SUBS.filter((x) => !PM_HIDDEN_SUBS.includes(x[0]));
 const PM_PLATFORM_TAB = { meta: 'Meta', google: 'Google', openai: 'OpenAI' }; // these tabs are fixed to one platform
 const PM_COLORS = { Meta: '#1C7C54', Google: '#D9822B', OpenAI: '#7A6FF0', Total: '#1D1D1F', Spend: '#D9822B', Revenue: '#1C7C54' };
 const pmUsd = (v, d = 0) => (v == null ? '—' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -1475,11 +1477,8 @@ function pmBucketLabel(w, gran) { return gran === 'month' ? new Date(w.from + 'T
 const PM_CHARTS = [
   { id: 'cpql', title: 'Cost per qualified lead', sub: (per) => `Paid spend ÷ qualified leads (agreed HubSpot statuses), by ${per}.`, metric: 'cpql', fmt: (x) => pmUsd(x), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.qualified)} qualified leads` },
   { id: 'cpl', title: 'Cost per lead', sub: (per) => `Paid spend ÷ tracker leads, by ${per}.`, metric: 'cpl', fmt: (x) => pmUsd(x, x != null && x < 100 ? 2 : 0), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.leads)} leads` },
-  { id: 'spend', title: 'Spend', sub: (per) => `Advertising spend, by ${per}.`, metric: 'spend', fmt: (x) => pmUsd(x), detail: (m) => `${pmN(m.clicks)} clicks · ${pmN(m.leads)} leads` },
   { id: 'cpm', title: 'Cost per meeting', sub: (per) => `Paid spend ÷ meetings taken (from the Sales Portal), by ${per}.`, metric: 'cpMeeting', fmt: (x) => pmUsd(x), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.meetingsTaken)} meetings taken` },
   { id: 'roas', title: 'ROAS by platform', sub: (per) => `Closed-won revenue ÷ spend for each platform, by ${per}.`, metric: 'roas', zeroNote: 'No paid Closed Won deals in these dates, so ROAS is 0. Pick a longer range (for example from 1 Oct) to see it.', fmt: (x) => (x == null ? '—' : x.toFixed(2) + 'x'), detail: (m) => `revenue ${pmUsd(m.revenue)} ÷ spend ${pmUsd(m.spend)}` },
-  { id: 'svr', title: 'Spend and revenue', sub: (per) => `What was spent and what Closed Won deals brought in, side by side, by ${per}.`, metric: 'spend', series: { Spend: 'spend', Revenue: 'revenue' }, fmt: (x) => pmUsd(x), detail: (m) => '' },
-  { id: 'rev', title: 'Closed-won revenue', sub: (per) => `Revenue on Closed Won deals, by the ${per} the lead was created.`, metric: 'revenue', zeroNote: 'No paid Closed Won deals in these dates. Pick a longer range (for example from 1 Oct) to see revenue.', fmt: (x) => pmUsd(x), detail: (m) => `${pmN(m.won)} closed won · spend ${pmUsd(m.spend)}` },
 ];
 // spec: a PM_CHARTS entry plus { wk, gran, names, sel (selected series or null), zoom ([from,to] or null), loading }
 function pmChart(spec) {
@@ -1540,7 +1539,7 @@ const pmCampCol = { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => 
 // ----- the tab -----
 function pmView(v) {
   const P = (S.pm = S.pm || { sub: 'overview', platform: 'All', gran: 'week', key: '', data: null, err: '', sort: {} });
-  if (!P.restored) { P.restored = true; try { const z = JSON.parse(localStorage.getItem('pm.state') || '{}'); if (z.sub && PM_SUBS.some((x) => x[0] === z.sub)) P.sub = z.sub; if (z.platform) P.platform = z.platform; if (['day', 'week', 'month'].includes(z.gran)) P.gran = z.gran; if (z.f && typeof z.f === 'object') P.f = z.f; } catch {} }
+  if (!P.restored) { P.restored = true; try { const z = JSON.parse(localStorage.getItem('pm.state') || '{}'); if (z.sub && PM_SUBS_SHOWN.some((x) => x[0] === z.sub)) P.sub = z.sub; if (z.platform) P.platform = z.platform; if (['day', 'week', 'month'].includes(z.gran)) P.gran = z.gran; if (z.f && typeof z.f === 'object') P.f = z.f; } catch {} }
   P.f = P.f || {};
   P.sort = P.sort || {}; P.charts = P.charts || {}; P.sel = P.sel || {}; // per-card zoom and per-card selected line
   if (!P.entered) { P.entered = true; S.mode = 'range'; S.from = today.slice(0, 8) + '01'; S.to = today; P.gran = 'day'; syncControls(); } // first visit: the current month, by day
@@ -1548,7 +1547,7 @@ function pmView(v) {
   const [f, t] = sel(), sub = P.sub, forced = PM_PLATFORM_TAB[sub], plat = forced || P.platform;
   const gran = sub === 'reports' && P.gran === 'day' ? 'week' : P.gran, key = [f, t, plat, gran, JSON.stringify(P.f)].join('|');
 
-  const canEnter = !!(S.D && S.D.me && S.D.me.pm === 'edit'), subs = canEnter ? [...PM_SUBS, ['entry', 'Enter spend']] : PM_SUBS;
+  const canEnter = !!(S.D && S.D.me && S.D.me.pm === 'edit'), subs = canEnter ? [...PM_SUBS_SHOWN, ['entry', 'Enter spend']] : PM_SUBS_SHOWN;
   const tabs = `<div class="pm-tabs" role="tablist">${subs.map(([id, lab]) => `<button role="tab" data-pmsub="${id}" aria-selected="${id === sub}">${lab}</button>`).join('')}</div>`;
   const hasFilters = true, O = (P.data && P.data.options) || P.opts || {}; if (P.data && P.data.options) P.opts = P.data.options;
   const fsel = (k, lab, list) => `<label class="pm-fs"><span>${lab}</span><select data-pmflt="${k}"><option value="">All</option>${(list || []).concat(P.f[k] && !(list || []).includes(P.f[k]) ? [P.f[k]] : []).map((x) => `<option${x === P.f[k] ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
