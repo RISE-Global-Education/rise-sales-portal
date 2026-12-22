@@ -161,3 +161,11 @@ test('alerts: stale tracker, spend with no leads, ROAS target; nothing is e-mail
   assert.ok(b.some((x) => x.type === 'ROAS below target' && x.to.includes('yash@riseresearch.com')));
   delete process.env.PM_ROAS_TARGET;
 });
+
+test('average spend per day divides by the days the tracker covers, not days after its last entry', () => {
+  const r = (d, sp) => ({ date: d, platform: 'Meta', campaign: 'a', spend: sp, budget: 0, impressions: 0, clicks: 0, reach: 0, leads: 0 });
+  const rows2 = [r('2026-12-01', 100), r('2026-12-04', 200)];
+  const o = compute({ sheetRows: rows2, hs: {}, from: '2026-12-01', to: '2026-12-10' });
+  assert.equal(o.cur.days, 4); assert.equal(o.cur.avgDailySpend, 75); // 300 over Dec 1-4, not over 10 days
+  assert.equal(compute({ sheetRows: rows2, hs: {}, from: '2026-12-08', to: '2026-12-10' }).cur.avgDailySpend, null); // nothing covered
+});

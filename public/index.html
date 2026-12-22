@@ -1361,6 +1361,7 @@ const pmDays = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a
 const PM_TIPS = {
   spend: 'Total advertising spend in the selected dates, from the Daily Lead Tracker.',
   leads: 'Leads reported by the ad platform in the Daily Lead Tracker (form submits / conversions).',
+  avgDailySpend: 'Average spend per day = total spend ÷ the days in the selected dates that the tracker covers (days after the last entry are not counted).',
   cpl: 'Cost per lead = spend ÷ tracker leads.',
   qualified: 'HubSpot contacts created in the selected dates from this paid source whose Lead Status is one of the agreed qualifying statuses.',
   cpql: 'Cost per qualified lead = spend ÷ qualified leads.',
@@ -1383,6 +1384,7 @@ const pmTile = (label, tip, value, change, hi, sub) => `<div class="pm-tile${hi 
 function pmTiles(d, extended) {
   const c = d.cur, ch = d.change, nz = (x) => x, mt = (x) => (c.meetingsNA ? null : x), t = [
     pmTile('Total spend', PM_TIPS.spend, pmUsd(nz(c.spend)), pmChange(ch.spend)),
+    pmTile('Avg spend per day', PM_TIPS.avgDailySpend, pmUsd(nz(c.avgDailySpend)), pmChange(ch.avgDailySpend), false, `over ${pmN(c.days)} day${c.days === 1 ? '' : 's'}`),
     pmTile('Leads', PM_TIPS.leads, pmN(nz(c.leads)), pmChange(ch.leads)),
     pmTile('Cost per lead', PM_TIPS.cpl, pmUsd(c.cpl, 2), pmChange(ch.cpl)),
     pmTile('Qualified leads', PM_TIPS.qualified, pmN(c.qualified), pmChange(ch.qualified), false, `${pmN(c.crmLeads)} leads in HubSpot`),
