@@ -53,7 +53,7 @@ test('campaign of a lead: Meta reads source drill-down 2 / utm / partner, Google
 
 const rows = normalizeTabs({ 'Meta Daily Tracker': meta, 'Google Daily Tracker': google });
 const c = (id, d, src, st, c2 = '') => ({ id, d, src, st, c1: '', c2, utm: '', partner: '', country: 'United States', grade: '10' });
-const deal = (id, d, src, amount, stage = '4028500709', country = 'United States', c2 = '') => ({ id, d, stage, amount, country, src, c1: '', c2, owner: '1', name: 'x' });
+const deal = (id, d, src, amount, stage = '4028500709', country = 'United States', c2 = '') => ({ id, d, stage, amount, country, src, c1: src === 'PAID_SOCIAL' ? 'Facebook' : '', c2, owner: '1', name: 'x' }); // a Paid Social deal carries 'Facebook' in drill-down 1, as in HubSpot
 const hs = {
   contacts: [c(1, '2026-10-06', 'PAID_SOCIAL', 'Meeting Booked', 'leads_us_if_061026_static'), c(2, '2026-10-07', 'PAID_SOCIAL', 'NEW', 'leads_us_if_061026_static'), c(3, '2026-10-07', 'ORGANIC_SEARCH', 'Open Deal'), c(4, '2026-10-08', 'PAID_SEARCH', 'Open Deal')],
   won: [deal(10, '2026-10-09', 'PAID_SOCIAL', 2500, undefined, undefined, 'leads_us_if_061026_static'), deal(11, '2026-10-09', 'DIRECT_TRAFFIC', 2500)],
