@@ -349,6 +349,11 @@
   .pm-fs select:not([value=""]):focus { outline:2px solid var(--accent) }
   .pm-expw { margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--mute); padding-bottom:3px } .pm-exp { text-decoration:none; padding:5px 11px }
   .pm-more > .mini { margin-bottom:3px }
+  .pm-tb-grid { display:grid; grid-template-columns:minmax(0, 2fr) minmax(280px, 1fr); gap:16px; margin:0 0 16px } @media (max-width:1100px) { .pm-tb-grid { grid-template-columns:1fr } }
+  .pm-tiles.pm-tb-tiles { grid-template-columns:repeat(3, minmax(0, 1fr)) } .pm-tb-tiles .pm-tv { font-size:22px }
+  .pm-heat { border-collapse:separate; border-spacing:3px; width:100% } .pm-heat th { font-size:11px; font-weight:600; color:var(--mute); text-align:center; padding:4px 2px; white-space:nowrap; background:none; border:0; position:static } .pm-heat th.l { text-align:left; padding-right:8px }
+  .pm-hc { text-align:center; border-radius:7px; background:#F4F2EA; padding:6px 2px; min-width:58px; border:0 } .pm-hc b { display:block; font-size:13px; font-weight:600 } .pm-hc small { display:block; font-size:10px; color:var(--mute) } .pm-hc.dk b, .pm-hc.dk small { color:#fff } .pm-hc.low { background:repeating-linear-gradient(135deg, #F4F2EA 0 5px, #EFECE2 5px 10px); opacity:.75 } .pm-hc.low b { font-weight:500; color:var(--mute) }
+  .pm-tb-list { display:grid; gap:2px; margin-top:6px } .pm-tb-row { display:grid; grid-template-columns:26px 1fr auto; gap:10px; align-items:center; padding:10px 4px; border-bottom:1px solid var(--line); font-size:13.5px } .pm-tb-row:last-child { border-bottom:0 } .pm-tb-row > span:last-child { color:var(--mute); font-size:12.5px; text-align:right } .pm-tb-n { width:24px; height:24px; border-radius:50%; background:#E6F1EB; color:var(--accent); font-weight:600; font-size:12px; display:inline-flex; align-items:center; justify-content:center }
   .pm-chart-empty { align-self:start; min-height:0 }
   .pm-note { font-size:12.5px; color:var(--mute); margin:6px 0 10px; line-height:1.5 } .pm-link { border:0; background:none; padding:0; font:inherit; color:var(--accent); cursor:pointer; text-align:left } .pm-link:hover { text-decoration:underline }
   .pm-fun { display:grid; gap:8px; margin:10px 0 } .pm-fr { display:grid; grid-template-columns:160px 1fr 70px 190px; gap:12px; align-items:center; font-size:13px } .pm-fl { color:var(--ink2) } .pm-fb { background:#F1EEE5; border-radius:6px; height:16px; overflow:hidden } .pm-fb i { display:block; height:100%; background:var(--accent); border-radius:6px } .pm-fr b { text-align:right } .pm-fr small { color:var(--mute); font-size:12px }
@@ -1348,7 +1353,7 @@ function dashboard() {
 
 // ---------- Performance Marketing Insights: ad spend (Daily Lead Tracker) joined with HubSpot leads and deals ----------
 const PM_FROM = '2026-10-06'; // tracking start (same as lib/pm-config.js)
-const PM_SUBS = [['overview', 'Overview'], ['meta', 'Meta'], ['google', 'Google'], ['openai', 'OpenAI'], ['campaigns', 'Campaigns'], ['funnel', 'Leads & Funnel'], ['closedwon', 'Closed Won & Acceptance'], ['expected', 'Expected ROAS'], ['reports', 'Reports'], ['changes', 'Change Tracker'], ['health', 'Data Health']];
+const PM_SUBS = [['overview', 'Overview'], ['meta', 'Meta'], ['google', 'Google'], ['openai', 'OpenAI'], ['campaigns', 'Campaigns'], ['funnel', 'Leads & Funnel'], ['closedwon', 'Closed Won & Acceptance'], ['expected', 'Expected ROAS'], ['reports', 'Reports'], ['changes', 'Change Tracker'], ['health', 'Data Health'], ['time', 'Time Band Analysis']];
 const PM_PLATFORM_TAB = { meta: 'Meta', google: 'Google', openai: 'OpenAI' }; // these tabs are fixed to one platform
 const PM_COLORS = { Meta: '#1C7C54', Google: '#D9822B', OpenAI: '#7A6FF0', Total: '#1D1D1F', Spend: '#D9822B', Revenue: '#1C7C54' };
 const pmUsd = (v, d = 0) => (v == null ? '—' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -1492,7 +1497,7 @@ function pmView(v) {
   const tabs = `<div class="pm-tabs" role="tablist">${subs.map(([id, lab]) => `<button role="tab" data-pmsub="${id}" aria-selected="${id === sub}">${lab}</button>`).join('')}</div>`;
   const hasFilters = true, O = (P.data && P.data.options) || P.opts || {}; if (P.data && P.data.options) P.opts = P.data.options;
   const fsel = (k, lab, list) => `<label class="pm-fs"><span>${lab}</span><select data-pmflt="${k}"><option value="">All</option>${(list || []).concat(P.f[k] && !(list || []).includes(P.f[k]) ? [P.f[k]] : []).map((x) => `<option${x === P.f[k] ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
-  const showMore = !['entry', 'changes', 'health', 'reports'].includes(sub), anyF = Object.values(P.f).some(Boolean);
+  const showMore = !['entry', 'changes', 'health', 'reports', 'time'].includes(sub), anyF = Object.values(P.f).some(Boolean);
   const exp = (kind, lab) => `<a class="mini pm-exp" href="/api/pm-export?kind=${kind}&from=${f}&to=${t}&platform=${encodeURIComponent(plat)}" download>${lab}</a>`;
   const moreFilters = !showMore ? '' : `<div class="pm-filters pm-more">${fsel('campaign', 'Campaign', O.campaigns)}${fsel('country', 'Country', O.countries)}${fsel('grade', 'Grade', O.grades)}${fsel('status', 'Lead status', O.statuses)}${fsel('owner', 'Deal owner', O.owners)}${anyF ? '<button class="mini" data-pmfclear>Clear filters</button>' : ''}<span class="pm-expw">Download ${exp('monthly', 'Monthly report')}${exp('campaigns', 'Campaigns')}${exp('deals', 'Deals')}${canEnter ? exp('leads', 'Leads') : ''}</span></div>`;
   const platforms = ['All', 'Meta', 'Google', 'OpenAI', ...(P.data ? (P.data.platforms || []).filter((p) => !['Meta', 'Google', 'OpenAI'].includes(p)) : [])];
@@ -1515,6 +1520,7 @@ function pmView(v) {
   if (sub === 'entry' && canEnter) { pmEntry(v, P, tabs, wire); return; }
   if (sub === 'changes') { pmChanges(v, P, tabs, wire, canEnter); return; }
   if (sub === 'health') { pmHealth(v, P, tabs, wire); return; }
+  if (sub === 'time') { pmTime(v, P, tabs, wire); return; }
   if (P.key !== key) {
     P.key = key; P.data = null; P.err = ''; P.charts = {};
     v.innerHTML = filters + tabs + '<div class="spin">Loading…</div>'; wire();
@@ -1850,6 +1856,71 @@ function pmHealth(v, P, tabs, wire) {
     v.querySelectorAll('[data-hres]').forEach((b) => (b.onclick = () => { const resolution = prompt('How was it resolved?'); if (resolution != null) post({ kind: 'discrepancies', action: 'resolve', id: b.dataset.hres, status: 'Resolved', resolution }); }));
     v.querySelectorAll('[data-hreopen]').forEach((b) => (b.onclick = () => post({ kind: 'discrepancies', action: 'resolve', id: b.dataset.hreopen, status: 'Open' })));
   });
+}
+
+// ---------- Performance Marketing: Time Band Analysis (which day and two-hour window brings the best leads) ----------
+function pmTime(v, P, tabs, wire) {
+  const T = (P.tb = P.tb || { geo: 'India', source: '', country: '', metric: 'qual', top: 'enrol', data: null, key: '', err: '' });
+  const [f, t] = sel(), key = [f, t, T.geo, T.source, T.country].join('|');
+  const again = () => { if (S.tab === 'pm' && P.sub === 'time') pmTime($('view'), P, tabs, wire); };
+  const pct0 = (x) => (x == null ? '—' : Math.round(x * 100) + '%');
+  const d = T.data;
+  const opts = (d && d.options) || { sources: [], countries: [] };
+  const bar = `<div class="pm-filters"><div class="pm-fg"><span>Geography</span><div class="pm-seg">${['India', 'USA', 'ROW'].map((g) => `<button data-tbgeo="${g}" aria-pressed="${T.geo === g}">${g}</button>`).join('')}</div></div>
+    <label class="pm-fs"><span>Source</span><select data-tbsrc><option value="">All sources</option>${['Meta', 'Google', 'HOSA', 'NSHSS', 'Organic / other'].map((x) => `<option${x === T.source ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+    <label class="pm-fs"><span>Country</span><select data-tbcty><option value="">All in ${esc(T.geo)}</option>${(opts.countries || []).concat(T.country && !(opts.countries || []).includes(T.country) ? [T.country] : []).map((x) => `<option${x === T.country ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+    <span class="pm-range" title="Change the dates with the date picker above">${esc(pmDay(f, true))} – ${esc(pmDay(t, true))}</span></div>`;
+  const wireTb = () => {
+    wire();
+    v.querySelectorAll('[data-tbgeo]').forEach((b) => (b.onclick = () => { T.geo = b.dataset.tbgeo; T.country = ''; render(); }));
+    const s1 = v.querySelector('[data-tbsrc]'); if (s1) s1.onchange = () => { T.source = s1.value; render(); };
+    const s2 = v.querySelector('[data-tbcty]'); if (s2) s2.onchange = () => { T.country = s2.value; render(); };
+    v.querySelectorAll('[data-tbmet]').forEach((b) => (b.onclick = () => { T.metric = b.dataset.tbmet; again(); }));
+    v.querySelectorAll('[data-tbtop]').forEach((b) => (b.onclick = () => { T.top = b.dataset.tbtop; again(); }));
+    const rt = v.querySelector('[data-pmretry]'); if (rt) rt.onclick = () => { T.key = ''; T.err = ''; render(); };
+    v.querySelectorAll('th[data-pmc]').forEach((th) => (th.onclick = () => { const id = th.dataset.pmt, s = P.sort[id]; P.sort[id] = { col: th.dataset.pmc, dir: s && s.col === th.dataset.pmc && s.dir === 1 ? -1 : 1 }; again(); }));
+  };
+  if (T.key !== key) {
+    T.key = key; T.data = null; T.err = '';
+    v.innerHTML = tabs + bar + '<div class="spin">Loading…</div>'; wireTb();
+    fetch(`/api/pm-time?from=${f}&to=${t}&geo=${encodeURIComponent(T.geo)}&source=${encodeURIComponent(T.source)}&country=${encodeURIComponent(T.country)}`).then(async (r) => {
+      if (r.status === 401) return authScreen(await r.json().catch(() => ({})));
+      const j = await r.json().catch(() => ({ error: 'Unexpected answer from the server.' }));
+      if (T.key !== key) return;
+      if (j.error) T.err = j.error; else T.data = j;
+      again();
+    }).catch(() => { if (T.key === key) { T.err = 'Can’t reach the server. Check that it is running, then retry.'; again(); } });
+    return;
+  }
+  if (T.err) { v.innerHTML = tabs + bar + `<div class="empty"><b>Couldn’t load Time Band Analysis</b>${esc(T.err)}<br><button class="mini" data-pmretry style="margin-top:10px">Retry</button></div>`; wireTb(); return; }
+  if (!d) { v.innerHTML = tabs + bar + '<div class="spin">Loading…</div>'; wireTb(); return; }
+  if (d.needsRefresh) { v.innerHTML = tabs + bar + '<div class="empty"><b>HubSpot data needs one refresh</b>The saved HubSpot data does not have the time each lead came in yet. It is added by the next daily HubSpot refresh.</div>'; wireTb(); return; }
+
+  // heatmap: colour by the chosen measure; bands with too few leads stay grey so they are not mistaken for a pattern
+  const M = { qual: { label: 'Qualification rate', get: (c) => c.qualRate, show: (c) => pct0(c.qualRate) }, enrol: { label: 'Closed Won rate', get: (c) => c.enrolRate, show: (c) => (c.enrolRate == null ? '—' : (c.enrolRate * 100).toFixed(1) + '%') }, leads: { label: 'Leads', get: (c) => c.leads, show: (c) => pmN(c.leads) } }[T.metric];
+  const good = d.cells.filter((c) => !c.low && M.get(c) != null).map(M.get), lo = good.length ? Math.min(...good) : 0, hi = good.length ? Math.max(...good) : 1;
+  const cellAt = (di, b) => d.cells[di * 12 + b / 2];
+  const heat = `<div class="scroller pm-scroll"><table class="pm-heat"><thead><tr><th class="l">Day</th>${d.bands.map((b) => `<th>${esc(b.label)}</th>`).join('')}</tr></thead><tbody>${d.days.map((day, di) => `<tr><th class="l">${day}</th>${d.bands.map((b) => {
+    const c = cellAt(di, b.start), val = M.get(c), a = c.low || val == null ? 0 : 0.1 + 0.75 * (hi > lo ? (val - lo) / (hi - lo) : 0.5);
+    const tip = `${c.label}: ${pmN(c.leads)} leads, ${pmN(c.qualified)} qualified (${pct0(c.qualRate)}), ${pmN(c.apps)} applications, ${pmN(c.enrol)} enrolled${c.cpql != null ? ', cost per qualified lead ' + pmUsd(c.cpql) : ''}${c.low ? '. Too few leads to rank.' : ''}`;
+    return `<td class="pm-hc${c.low ? ' low' : ''}${a > 0.6 ? ' dk' : ''}" style="${a ? `background:rgba(28,124,84,${a.toFixed(2)})` : ''}" title="${esc(tip)}"><b>${c.leads ? M.show(c) : '·'}</b><small>${c.leads ? pmN(c.leads) + (c.leads === 1 ? ' lead' : ' leads') : ''}</small></td>`;
+  }).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+  const list = d.rankings[T.top] || [], right = (c) => (T.top === 'enrol' ? `${pmN(c.enrol)} enrolled · ${(c.enrolRate * 100).toFixed(1)}%` : T.top === 'qualified' ? `${pmN(c.qualified)} qualified · ${pct0(c.qualRate)}` : `${pmN(c.leads)} leads`);
+  const topList = list.length ? list.map((c, i) => `<div class="pm-tb-row"><span class="pm-tb-n">${i + 1}</span><b>${esc(c.label)}</b><span>${esc(right(c))}</span></div>`).join('') : `<div class="pm-note">No time band has enough leads to rank yet (${pmN(d.minLeads)} needed per band). Pick a longer date range.</div>`;
+  const hl = d.highlights;
+  const tile = (lab, tip, c, sub) => pmTile(lab, tip, c ? esc(c.label) : '—', '', true, c ? sub(c) : 'not enough leads yet');
+  const tiles = `<div class="pm-tiles pm-tb-tiles">${tile('Top Closed Won window', 'The band with the most Closed Won (enrolled) leads, among bands with enough leads.', hl.closedWon, (c) => `${pmN(c.enrol)} enrolled · ${d.total.enrol ? pmN((c.enrol / d.total.enrol) * 100) : 0}% of all`)}${tile('Top qualification window', 'The band with the best qualification rate after smoothing for small samples.', hl.qualification, (c) => `${pct0(c.qualRate)} qualified · ${pmN(c.leads)} leads`)}${tile('Peak qualified volume', 'The band that brings in the most qualified leads.', hl.qualifiedVolume, (c) => `${pmN(c.qualified)} qualified leads`)}</div>`;
+  const t0 = d.total, summary = `<div class="pm-fresh"><span><b>${pmN(t0.leads)}</b> leads</span><span><b>${pmN(t0.qualified)}</b> qualified (${pct0(t0.qualRate)})</span><span><b>${pmN(t0.apps)}</b> applications</span><span><b>${pmN(t0.enrol)}</b> enrolled</span><span>Cost per qualified lead <b>${pmUsd(t0.cpql)}</b></span></div>`;
+
+  const cols = [{ k: 'label', label: 'Day and time', left: true, f: (x, r) => esc(x) + (r.low ? ' <span class="pill na" title="Too few leads to rank">low volume</span>' : '') }, { k: 'leads', label: 'Leads', f: pmN }, { k: 'qualified', label: 'Qualified', f: pmN }, { k: 'qualRate', label: 'Qualification rate', f: pct0 }, { k: 'apps', label: 'Applications', f: pmN, tip: 'Leads that have a deal that reached Application Filled.' }, { k: 'enrol', label: 'Enrollments', f: pmN, tip: 'Leads that have a Closed Won deal.' }, { k: 'enrolRate', label: 'Enrollment rate', f: (x) => (x == null ? '—' : (x * 100).toFixed(1) + '%') },
+    { k: 'cpql', label: 'Cost / qualified lead', f: (x) => pmUsd(x), tip: 'Paid leads only. Ad spend is known per platform per day, so each paid lead carries that day’s cost per lead; this is an estimate. Blank when the band has no paid qualified lead.' }];
+  const rows = d.cells.filter((c) => c.leads > 0).sort((a, b) => b.leads - a.leads);
+  const notes = `<p class="pm-note">Times are in ${esc(d.timezone)}. A band needs at least ${pmN(d.minLeads)} leads to be ranked; rankings also pull each rate towards the overall rate (weight ${pmN(d.smoothing)} leads) so a few lucky leads cannot win. Grey cells are below that. ${d.noZone ? `${pmN(d.noZone)} leads with no country or an unknown time zone are left out. ` : ''}Lead source: Meta and Google come from HubSpot’s original source, HOSA and NSHSS from the partner field, everything else is Organic / other.</p>`;
+  v.innerHTML = tabs + bar + summary + tiles + `<div class="pm-tb-grid"><section class="sec"><div class="pm-sechead"><div><h3>Heatmap · ${esc(T.geo)}</h3></div><div class="pm-seg">${[['qual', 'Qualified'], ['enrol', 'Closed Won'], ['leads', 'Leads']].map(([k, l]) => `<button data-tbmet="${k}" aria-pressed="${T.metric === k}">${l}</button>`).join('')}</div></div>${heat}</section>
+    <section class="sec"><div class="pm-sechead"><div><h3>Top 5 time slots</h3></div><div class="pm-seg">${[['enrol', 'Closed Won'], ['qualified', 'Qualified'], ['leads', 'Leads']].map(([k, l]) => `<button data-tbtop="${k}" aria-pressed="${T.top === k}">${l}</button>`).join('')}</div></div><div class="pm-tb-list">${topList}</div></section></div>
+    <section class="sec"><h3>All time bands</h3>${rows.length ? pmTable('tb', cols, rows) : '<div class="empty"><b>No leads</b>Nothing in these dates for this geography and source.</div>'}${notes}</section>`;
+  wireTb();
 }
 
 // hover (guide line + dark chip), drag to zoom THIS card, click a line to show only it, double-click to reset this card
