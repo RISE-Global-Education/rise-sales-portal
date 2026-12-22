@@ -169,3 +169,14 @@ test('average spend per day divides by the days the tracker covers, not days aft
   assert.equal(o.cur.days, 4); assert.equal(o.cur.avgDailySpend, 75); // 300 over Dec 1-4, not over 10 days
   assert.equal(compute({ sheetRows: rows2, hs: {}, from: '2026-12-08', to: '2026-12-10' }).cur.avgDailySpend, null); // nothing covered
 });
+
+test('a won deal counts in the period the deal was CREATED, not when it closed', () => {
+  const r = (d, sp) => ({ date: d, platform: 'Meta', campaign: 'a', spend: sp, budget: 0, impressions: 0, clicks: 0, reach: 0, leads: 0 });
+  const rows2 = [r('2026-10-10', 1000), r('2026-12-10', 1000)];
+  const deal = (id, created, closed, amount) => ({ id, name: id, created, d: closed, stage: '4028500709', amount, src: 'PAID_SOCIAL', c1: '', c2: '', country: 'India', owner: '' });
+  const hs = { contacts: [], won: [deal('oct', '2026-10-12', '2026-12-05', 2500), deal('dec', '2026-12-02', '2026-12-08', 3000), deal('nocreated', '', '2026-12-09', 500)], open: [], deals: [] };
+  const oct = compute({ sheetRows: rows2, hs, from: '2026-10-01', to: '2026-10-31' }).cur, dec = compute({ sheetRows: rows2, hs, from: '2026-12-01', to: '2026-12-31' }).cur;
+  assert.equal(oct.won, 1); assert.equal(oct.revenue, 2500); assert.equal(oct.roas, 2.5); // closed in December, but started in October
+  assert.equal(dec.won, 2); assert.equal(dec.revenue, 3500); // a deal with no created day falls back to its close day
+  const none = compute({ sheetRows: rows2, hs, from: '2026-11-01', to: '2026-11-30' }).cur; assert.equal(none.revenue, 0);
+});
