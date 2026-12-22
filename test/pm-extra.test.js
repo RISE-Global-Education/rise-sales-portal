@@ -238,27 +238,13 @@ test('Rise Website leads count as Google leads, and the paid meeting totals leav
   assert.ok(!o.channels.some((x) => x.channel === 'Offline / imported' && x.leads > 1)); // only the Partner contact is left outside the paid numbers
 });
 
-test('Meta and Google lead-form leads filed under Offline still count as paid leads, campaign taken from the Partner field', () => {
+test('Meta / Google lead-form leads filed under Offline are NOT counted as paid leads (only Paid Social, Paid Search and Rise Website are)', () => {
   const { compute } = require('../lib/pm');
-  const sheetRows = [
-    { date: '2026-10-08', platform: 'Meta', campaign: 'LEADS_IND_IF_121026_STATIC', spend: 100, leads: 5, clicks: 10, impressions: 100, reach: 0, budget: 0 },
-    { date: '2026-10-08', platform: 'Google', campaign: 'LEADS_US_SEARCH_08102026', spend: 100, leads: 5, clicks: 10, impressions: 100, reach: 0, budget: 0 },
-  ];
+  const sheetRows = [{ date: '2026-10-08', platform: 'Meta', campaign: 'LEADS_IND_IF_121026_STATIC', spend: 100, leads: 5, clicks: 10, impressions: 100, reach: 0, budget: 0 }];
   const c = (id, partner, extra) => ({ id, d: '2026-10-08', t: 1, src: 'OFFLINE', c1: 'INTEGRATION', c2: '52447', st: 'UNQUALIFIED', country: 'India', partner, ...extra });
-  const hs = { contacts: [
-    c('1', 'Meta Ads Instant Form - LEADS_IND_IF_121026_STATIC', { st: 'Meeting Booked' }),
-    c('2', 'Meta Ads Instant Form;Meta Ads Instant Form'),
-    c('3', 'Google Ads Lead Form - LEADS_US_SEARCH_08102026'),
-    c('4', 'nshss'), c('5', ''),
-    { id: '6', d: '2026-10-08', t: 1, src: 'PAID_SOCIAL', c1: 'Facebook', c2: 'LEADS_IND_IF_121026_STATIC', st: 'UNQUALIFIED', country: 'India', partner: 'Meta Ads Instant Form - LEADS_IND_IF_121026_STATIC' },
-  ], won: [], open: [], deals: [] };
+  const hs = { contacts: [c('1', 'Meta Ads Instant Form - LEADS_IND_IF_121026_STATIC'), c('2', 'Google Ads Lead Form - X'), c('3', 'nshss'), { id: '4', d: '2026-10-08', t: 1, src: 'PAID_SOCIAL', c1: 'Facebook', c2: 'LEADS_IND_IF_121026_STATIC', st: 'UNQUALIFIED', country: 'India', partner: 'Meta Ads Instant Form - LEADS_IND_IF_121026_STATIC' }], won: [], open: [], deals: [] };
   const o = compute({ sheetRows, hs, from: '2026-10-01', to: '2026-10-31', platform: 'All' });
-  const m = o.byPlatform.find((p) => p.platform === 'Meta'), g = o.byPlatform.find((p) => p.platform === 'Google');
-  assert.equal(m.crmLeads, 3); assert.equal(m.qualified, 1); // two Offline instant-form leads plus the Paid Social one
-  assert.equal(g.crmLeads, 1);
-  assert.equal(o.campaigns.find((x) => x.campaign === 'LEADS_IND_IF_121026_STATIC').crmLeads, 2); // the partner text names the tracker campaign
-  assert.equal(o.campaigns.find((x) => x.campaign === 'LEADS_US_SEARCH_08102026').crmLeads, 1);
-  assert.equal(o.cur.crmLeads, 4); // nshss and the blank partner stay outside the paid numbers
+  assert.equal(o.cur.crmLeads, 1); // only the Paid Social one
 });
 
 test('the lead export lists exactly the paid leads the tiles count, and says why each one counts', async () => {
@@ -266,11 +252,11 @@ test('the lead export lists exactly the paid leads the tiles count, and says why
   const { compute } = require('../lib/pm');
   const sheetRows = [{ date: '2026-10-08', platform: 'Google', campaign: 'search-one', spend: 100, leads: 5, clicks: 10, impressions: 100, reach: 0, budget: 0 }];
   const c = (id, partner, extra) => ({ id, d: '2026-10-08', t: 1, src: 'OFFLINE', c1: 'INTEGRATION', c2: '52447', st: 'UNQUALIFIED', country: 'India', name: 'N' + id, email: id + '@x.com', partner, ...extra });
-  const hs = { contacts: [c('1', 'Rise Website'), c('2', 'Meta Ads Instant Form - X'), c('3', 'Google Ads Lead Form - Y'), c('4', 'nshss'), c('5', '', { src: 'PAID_SEARCH', c1: 'search-one' })], won: [], open: [], deals: [] };
+  const hs = { contacts: [c('1', 'Rise Website'), c('2', 'nshss'), c('3', '', { src: 'PAID_SEARCH', c1: 'search-one' })], won: [], open: [], deals: [] };
   const o = compute({ sheetRows, hs, from: '2026-10-01', to: '2026-10-31', platform: 'All' });
   const text = await build('leads', { from: '2026-10-01', to: '2026-10-31' }, { s: { rows: sheetRows }, h: hs });
   const lines = text.replace(/^\ufeff/, '').split('\r\n').filter(Boolean);
-  assert.equal(lines.length - 1, o.cur.crmLeads); // 4 paid leads in the export, the same as the HubSpot leads tile
-  assert.ok(text.includes('Rise Website form') && text.includes('Meta Ads Instant Form (partner)') && text.includes('Google Ads Lead Form (partner)') && text.includes('Paid Search'));
+  assert.equal(lines.length - 1, o.cur.crmLeads); // 2 paid leads in the export, the same as the HubSpot leads tile
+  assert.ok(text.includes('Rise Website form') && text.includes('Paid Search'));
   assert.ok(!text.includes('nshss'));
 });
