@@ -35,11 +35,11 @@ test('qualified statuses match however HubSpot spells them', () => {
   for (const s of ['UNQUALIFIED', 'NEW', 'ATTEMPTED_TO_CONTACT', '', 'No longer Interested']) assert.ok(!ok(s), s);
 });
 
-test('expected deal value: India and Pakistan $2,500, everywhere else $3,250', () => {
+test('expected deal value: every country $2,500 (setting PM_EXPECTED_FULL)', () => {
   assert.equal(cfg.expectedValue('India'), 2500);
   assert.equal(cfg.expectedValue(' pakistan '), 2500);
-  assert.equal(cfg.expectedValue('United States'), 3250);
-  assert.equal(cfg.expectedValue(''), 3250);
+  assert.equal(cfg.expectedValue('United States'), 2500);
+  assert.equal(cfg.expectedValue(''), 2500);
 });
 
 test('campaign of a lead: Meta reads source drill-down 2 / utm / partner, Google drill-down 1; generic values are ignored', () => {
@@ -68,7 +68,7 @@ test('metrics are worked out from the raw numbers, per platform', () => {
   assert.equal(m.crmLeads, 2); assert.equal(m.qualified, 1); assert.equal(m.cpql, 200);
   assert.equal(m.won, 1); assert.equal(m.revenue, 2500); assert.equal(m.cac, 200); assert.equal(m.roas, 12.5);
   // expected: two open paid Meta deals, $3,250 (US) + $2,500 (India); the organic open deal is excluded
-  assert.equal(m.openDeals, 1); assert.equal(m.expectedRevenue, 3250); assert.equal(m.expectedRoas, (m.revenue + 3250) / 200); // only Acceptance Sent counts; the Application Filled deal (India, $2,500) does not
+  assert.equal(m.openDeals, 1); assert.equal(m.expectedRevenue, 2500); assert.equal(m.expectedRoas, (m.revenue + 2500) / 200); // only Acceptance Sent counts; the Application Filled deal (India, $2,500) does not
 });
 
 test('non-paid sources never enter paid totals and are reported as their own channels', () => {
