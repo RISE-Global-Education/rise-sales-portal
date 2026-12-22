@@ -1372,8 +1372,8 @@ const PM_TIPS = {
   leads: 'Leads reported by the ad platform in the Daily Lead Tracker (form submits / conversions).',
   avgDailySpend: 'Average spend per day = total spend ÷ the days in the selected dates that the tracker covers (days after the last entry are not counted).',
   cpl: 'Cost per lead = spend ÷ tracker leads.',
-  qualified: 'HubSpot contacts created in the selected dates from this paid source whose Lead Status is one of the agreed qualifying statuses.',
-  cpql: 'Cost per qualified lead = spend ÷ qualified leads.',
+  qualified: 'HubSpot contacts created in the selected dates from this paid source whose Lead Status is one of the agreed qualifying statuses. It uses the status a lead has now, which reps update by hand, so this number can change later, especially for the last few days (new leads are still NEW until a rep works on them). Older periods are more reliable.',
+  cpql: 'Cost per qualified lead = spend ÷ qualified leads. Qualified leads follow the lead\u2019s current HubSpot status, so the last few days can look too expensive until reps update their leads.',
   won: 'Closed Won deals whose LEAD was created in the selected dates, even if the deal closed later. Credited to Meta or Google by the marketing team’s rules: Paid Social / Meta campaign links = Meta; Paid Search, Rise Website leads and Google searches with a hidden keyword = Google. A deal from a campaign that never spent money in the tracker is not counted.',
   revenue: 'Amount on those Closed Won deals in HubSpot. A deal counts in the month its lead was created, whenever it closed, so the revenue sits next to the spend that found the lead.',
   roas: 'Return on ad spend = revenue of Closed Won deals whose lead was created in these dates ÷ spend in these dates. A deal counts in the month its lead was created, whenever it closed, so a recent period keeps rising as its deals close.',
@@ -1427,7 +1427,7 @@ function pmDecorate() {
   const v = document.getElementById('view'); if (!v || S.tab !== 'pm') return;
   const add = (el, tip) => { if (!tip || !el || el.querySelector('.i[data-tip]')) return; const s = document.createElement('span'); s.className = 'i'; s.tabIndex = 0; s.dataset.tip = tip; s.textContent = 'i'; const rq = el.querySelector(':scope > .req'); if (rq) el.insertBefore(s, rq); else el.appendChild(s); };
   v.querySelectorAll('.pm-tabs button[data-pmsub]').forEach((b) => { if (!b.dataset.tip) b.dataset.tip = PM_HELP.tabs[b.dataset.pmsub] || ''; });
-  v.querySelectorAll('h3').forEach((h) => { if (h.closest('.pm-drawer')) return; const k = pmKey(h.textContent), tip = h.closest('.pm-chart') ? PM_HELP.chart[k] : PM_HELP.sec[k]; add(h, tip); });
+  v.querySelectorAll('h3').forEach((h) => { if (h.closest('.pm-drawer')) return; const k = pmKey(h.textContent), tip = h.closest('.pm-chart') ? (PM_HELP.chart[k] ? PM_HELP.chart[k] + ' To zoom: drag across the chart, or pinch on the trackpad (or Ctrl + scroll). Double-click to go back.' : PM_HELP.chart[k]) : PM_HELP.sec[k]; add(h, tip); });
   v.querySelectorAll('.pm-fg > span, .pm-fs > span, .pm-f > span').forEach((s) => add(s, PM_HELP.field[pmKey(s.textContent)]));
   v.querySelectorAll('.pm-f').forEach((l) => { if (l.querySelector(':scope > span')) return; const first = [...l.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (first) { const tip = PM_HELP.field[pmKey(first.textContent)]; if (tip && !l.querySelector('.i')) { const s = document.createElement('span'); s.className = 'i'; s.tabIndex = 0; s.dataset.tip = tip; s.textContent = 'i'; first.after(s); } } });
   v.querySelectorAll('thead th').forEach((th) => { if (th.querySelector('.i')) return; const k = pmKey(th.textContent.replace(/[↑↓↕]/g, '')), tip = PM_HELP.th[k]; if (!tip) return; const s = document.createElement('span'); s.className = 'i'; s.tabIndex = 0; s.dataset.tip = tip; s.textContent = 'i'; const ar = th.querySelector('.ar'); if (ar) th.insertBefore(s, ar); else th.appendChild(s); });
@@ -1469,7 +1469,7 @@ function pmTiles(d, extended) {
   return `<div class="pm-tiles">${t.join('')}</div>`;
 }
 
-// ----- trend charts. Each card is independent: drag across it to zoom just that card (double-click or Reset to go back);
+// ----- trend charts. Each card is independent: drag across it, or pinch / Ctrl + scroll over it, to zoom just that card (double-click or Reset to go back);
 // click a line, or its name in the legend, to show only that platform (click again to show all). -----
 const PM_CW = 640, PM_CH = 250, PM_L = 50, PM_R = 14, PM_T = 14, PM_B = 30;
 function pmBucketLabel(w, gran) { return gran === 'month' ? new Date(w.from + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : gran === 'week' && w.from !== w.to ? pmDay(w.from) + ' – ' + pmDay(w.to) : pmDay(w.from); }
@@ -1562,9 +1562,9 @@ function pmView(v) {
     v.querySelectorAll('[data-pmplat]').forEach((b) => (b.onclick = () => { P.platform = b.dataset.pmplat; P.charts = {}; P.sel = {}; render(); }));
     v.querySelectorAll('th[data-pmc]').forEach((th) => (th.onclick = (e) => { if (e.target.closest('.i')) return; const id = th.dataset.pmt, s = P.sort[id]; P.sort[id] = { col: th.dataset.pmc, dir: s && s.col === th.dataset.pmc && s.dir === 1 ? -1 : 1 }; render(); }));
     const rt = v.querySelector('[data-pmretry]'); if (rt) rt.onclick = () => { P.key = ''; P.err = ''; render(); };
-    v.querySelectorAll('[data-pmcreset]').forEach((b) => (b.onclick = () => { delete P.charts[b.dataset.pmcreset]; render(); }));
+    v.querySelectorAll('[data-pmcreset]').forEach((b) => (b.onclick = () => { delete P.charts[b.dataset.pmcreset]; keepScroll(render); }));
     v.querySelectorAll('[data-pmcf]').forEach((b) => (b.onclick = () => { P.cf = b.dataset.pmcf; render(); }));
-    const on = v.querySelector('.pm-tabs [aria-selected="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const on = v.querySelector('.pm-tabs [aria-selected="true"]'); if (on && on.parentElement) on.parentElement.scrollLeft = on.offsetLeft - (on.parentElement.clientWidth - on.offsetWidth) / 2; // slide the tab strip only: scrollIntoView also scrolled the whole page back to the top after every chart zoom
     v.querySelectorAll('[data-pmflt]').forEach((el) => (el.onchange = () => { P.f[el.dataset.pmflt] = el.value; P.charts = {}; P.sel = {}; render(); }));
     const fc = v.querySelector('[data-pmfclear]'); if (fc) fc.onclick = () => { P.f = {}; P.charts = {}; render(); };
     v.querySelectorAll('[data-pmdeal]').forEach((b) => (b.onclick = () => pmDrawer(P.data, b.dataset.pmdeal)));
@@ -1986,7 +1986,7 @@ function pmTime(v, P, tabs, wire) {
   wireTb();
 }
 
-// hover (guide line + dark chip), drag to zoom THIS card, click a line to show only it, double-click to reset this card
+// hover (guide line + dark chip), drag or pinch / Ctrl + scroll to zoom THIS card, click a line to show only it, double-click to reset this card
 function pmWireChart(svg, P) {
   const id = svg.dataset.id, xs = JSON.parse(svg.dataset.xs), ys = JSON.parse(svg.dataset.ys), chips = JSON.parse(svg.dataset.chips), ranges = JSON.parse(svg.dataset.ranges), W = Number(svg.dataset.w0);
   const guide = svg.querySelector('.pm-guide'), selRect = svg.querySelector('.pm-sel'), chip = svg.parentElement.querySelector('.pm-chip'), lastChip = chip.textContent;
@@ -2009,7 +2009,7 @@ function pmWireChart(svg, P) {
     const a = down, b = toX(e), k = downK; down = null; downK = null; selRect.setAttribute('visibility', 'hidden');
     if (a == null) return;
     if (Math.abs(a - b) < 14) { // a click: on a line it selects that line, anywhere else it does nothing
-      if (k) { P.sel[id] = P.sel[id] === k ? null : k; render(); }
+      if (k) { P.sel[id] = P.sel[id] === k ? null : k; keepScroll(render); }
       return;
     }
     const i0 = near(Math.min(a, b)), i1 = near(Math.max(a, b));
@@ -2017,19 +2017,42 @@ function pmWireChart(svg, P) {
     pmZoomChart(P, id, [ranges[i0][0], ranges[i1][1]]);
   };
   svg.onpointerleave = () => { if (down == null) clear(); };
-  svg.ondblclick = () => { if (P.charts[id]) { delete P.charts[id]; render(); } };
+  svg.ondblclick = () => { if (P.charts[id]) { delete P.charts[id]; keepScroll(render); } };
+  // Pinch on the trackpad (spread = zoom in, pinch = zoom out) or Ctrl + mouse wheel zooms THIS card around the pointer, like Google Maps.
+  // Plain two-finger scrolling still scrolls the page. The wheel events are added up and one window is asked for when they pause.
+  let wheelK = 1, wheelX = 0, wheelTimer = null;
+  svg.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey || xs.length < 2) return;
+    e.preventDefault(); // stops the browser from zooming the whole page
+    wheelK *= Math.exp(Math.max(-40, Math.min(40, e.deltaY)) * 0.012); wheelX = toX(e);
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => {
+      const k = wheelK; wheelK = 1;
+      const DAY = 86400000, n = xs.length, t0 = Date.parse(ranges[0][0]), t1 = Date.parse(ranges[n - 1][1]) + DAY, span = t1 - t0;
+      const base = P.data && P.data.chartFrom ? [Date.parse(P.data.chartFrom), Date.parse(P.data.chartTo) + DAY] : [t0, t1], baseSpan = base[1] - base[0];
+      const frac = Math.max(0, Math.min(1, (wheelX - xs[0]) / ((xs[n - 1] - xs[0]) || 1))), at = t0 + frac * span;
+      let newSpan = Math.max(3 * DAY, span * k);
+      if (newSpan >= baseSpan) { if (P.charts[id]) { delete P.charts[id]; keepScroll(render); } return; } // zoomed all the way out: back to the full chart
+      let a = at - frac * newSpan, b = a + newSpan;
+      if (a < base[0]) { a = base[0]; b = a + newSpan; } if (b > base[1]) { b = base[1]; a = b - newSpan; }
+      const iso = (t) => new Date(t).toISOString().slice(0, 10), from = iso(a), to = iso(b - DAY);
+      if (from >= to || (from === ranges[0][0] && to === ranges[n - 1][1])) return;
+      pmZoomChart(P, id, [from, to]);
+    }, 160);
+  }, { passive: false });
 }
 // zoom one card: ask the server for just that window (by day when it is short), and redraw when it arrives
+const keepScroll = (fn) => { const y = window.scrollY; fn(); window.scrollTo(0, y); }; // a chart zoom redraws the page: stay where you were
 function pmZoomChart(P, id, zoom) {
   const [f, t] = sel(), forced = PM_PLATFORM_TAB[P.sub], plat = forced || P.platform, key = P.key;
   const gran = pmDays(zoom[0], zoom[1]) <= 35 ? 'day' : P.gran;
   const c = (P.charts[id] = { zoom, data: P.charts[id] && P.charts[id].data, loading: true });
-  render();
+  keepScroll(render);
   fetch(`/api/pm?from=${f}&to=${t}&platform=${encodeURIComponent(plat)}&gran=${gran}&zf=${zoom[0]}&zt=${zoom[1]}&trend=1`).then((r) => r.json()).then((j) => {
     if (P.key !== key || P.charts[id] !== c) return; // the page moved on
     c.loading = false; if (!j.error) c.data = j;
-    if (S.tab === 'pm') render();
-  }).catch(() => { if (P.charts[id] === c) { c.loading = false; if (S.tab === 'pm') render(); } });
+    if (S.tab === 'pm') keepScroll(render);
+  }).catch(() => { if (P.charts[id] === c) { c.loading = false; if (S.tab === 'pm') keepScroll(render); } });
 }
 
 // ---------- discrepancies: raise (anyone); Yash / Shreyans accept, reject or reopen ----------
