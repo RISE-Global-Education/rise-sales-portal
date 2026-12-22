@@ -1562,9 +1562,9 @@ function pmView(v) {
     v.querySelectorAll('[data-pmplat]').forEach((b) => (b.onclick = () => { P.platform = b.dataset.pmplat; P.charts = {}; P.sel = {}; render(); }));
     v.querySelectorAll('th[data-pmc]').forEach((th) => (th.onclick = (e) => { if (e.target.closest('.i')) return; const id = th.dataset.pmt, s = P.sort[id]; P.sort[id] = { col: th.dataset.pmc, dir: s && s.col === th.dataset.pmc && s.dir === 1 ? -1 : 1 }; render(); }));
     const rt = v.querySelector('[data-pmretry]'); if (rt) rt.onclick = () => { P.key = ''; P.err = ''; render(); };
-    v.querySelectorAll('[data-pmcreset]').forEach((b) => (b.onclick = () => { delete P.charts[b.dataset.pmcreset]; render(); }));
+    v.querySelectorAll('[data-pmcreset]').forEach((b) => (b.onclick = () => { delete P.charts[b.dataset.pmcreset]; keepScroll(render); }));
     v.querySelectorAll('[data-pmcf]').forEach((b) => (b.onclick = () => { P.cf = b.dataset.pmcf; render(); }));
-    const on = v.querySelector('.pm-tabs [aria-selected="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const on = v.querySelector('.pm-tabs [aria-selected="true"]'); if (on && on.parentElement) on.parentElement.scrollLeft = on.offsetLeft - (on.parentElement.clientWidth - on.offsetWidth) / 2; // slide the tab strip only: scrollIntoView also scrolled the whole page back to the top after every chart zoom
     v.querySelectorAll('[data-pmflt]').forEach((el) => (el.onchange = () => { P.f[el.dataset.pmflt] = el.value; P.charts = {}; P.sel = {}; render(); }));
     const fc = v.querySelector('[data-pmfclear]'); if (fc) fc.onclick = () => { P.f = {}; P.charts = {}; render(); };
     v.querySelectorAll('[data-pmdeal]').forEach((b) => (b.onclick = () => pmDrawer(P.data, b.dataset.pmdeal)));
@@ -2009,7 +2009,7 @@ function pmWireChart(svg, P) {
     const a = down, b = toX(e), k = downK; down = null; downK = null; selRect.setAttribute('visibility', 'hidden');
     if (a == null) return;
     if (Math.abs(a - b) < 14) { // a click: on a line it selects that line, anywhere else it does nothing
-      if (k) { P.sel[id] = P.sel[id] === k ? null : k; render(); }
+      if (k) { P.sel[id] = P.sel[id] === k ? null : k; keepScroll(render); }
       return;
     }
     const i0 = near(Math.min(a, b)), i1 = near(Math.max(a, b));
@@ -2017,7 +2017,7 @@ function pmWireChart(svg, P) {
     pmZoomChart(P, id, [ranges[i0][0], ranges[i1][1]]);
   };
   svg.onpointerleave = () => { if (down == null) clear(); };
-  svg.ondblclick = () => { if (P.charts[id]) { delete P.charts[id]; render(); } };
+  svg.ondblclick = () => { if (P.charts[id]) { delete P.charts[id]; keepScroll(render); } };
   // Pinch on the trackpad (spread = zoom in, pinch = zoom out) or Ctrl + mouse wheel zooms THIS card around the pointer, like Google Maps.
   // Plain two-finger scrolling still scrolls the page. The wheel events are added up and one window is asked for when they pause.
   let wheelK = 1, wheelX = 0, wheelTimer = null;
@@ -2032,7 +2032,7 @@ function pmWireChart(svg, P) {
       const base = P.data && P.data.chartFrom ? [Date.parse(P.data.chartFrom), Date.parse(P.data.chartTo) + DAY] : [t0, t1], baseSpan = base[1] - base[0];
       const frac = Math.max(0, Math.min(1, (wheelX - xs[0]) / ((xs[n - 1] - xs[0]) || 1))), at = t0 + frac * span;
       let newSpan = Math.max(3 * DAY, span * k);
-      if (newSpan >= baseSpan) { if (P.charts[id]) { delete P.charts[id]; render(); } return; } // zoomed all the way out: back to the full chart
+      if (newSpan >= baseSpan) { if (P.charts[id]) { delete P.charts[id]; keepScroll(render); } return; } // zoomed all the way out: back to the full chart
       let a = at - frac * newSpan, b = a + newSpan;
       if (a < base[0]) { a = base[0]; b = a + newSpan; } if (b > base[1]) { b = base[1]; a = b - newSpan; }
       const iso = (t) => new Date(t).toISOString().slice(0, 10), from = iso(a), to = iso(b - DAY);
@@ -2042,16 +2042,17 @@ function pmWireChart(svg, P) {
   }, { passive: false });
 }
 // zoom one card: ask the server for just that window (by day when it is short), and redraw when it arrives
+const keepScroll = (fn) => { const y = window.scrollY; fn(); window.scrollTo(0, y); }; // a chart zoom redraws the page: stay where you were
 function pmZoomChart(P, id, zoom) {
   const [f, t] = sel(), forced = PM_PLATFORM_TAB[P.sub], plat = forced || P.platform, key = P.key;
   const gran = pmDays(zoom[0], zoom[1]) <= 35 ? 'day' : P.gran;
   const c = (P.charts[id] = { zoom, data: P.charts[id] && P.charts[id].data, loading: true });
-  render();
+  keepScroll(render);
   fetch(`/api/pm?from=${f}&to=${t}&platform=${encodeURIComponent(plat)}&gran=${gran}&zf=${zoom[0]}&zt=${zoom[1]}&trend=1`).then((r) => r.json()).then((j) => {
     if (P.key !== key || P.charts[id] !== c) return; // the page moved on
     c.loading = false; if (!j.error) c.data = j;
-    if (S.tab === 'pm') render();
-  }).catch(() => { if (P.charts[id] === c) { c.loading = false; if (S.tab === 'pm') render(); } });
+    if (S.tab === 'pm') keepScroll(render);
+  }).catch(() => { if (P.charts[id] === c) { c.loading = false; if (S.tab === 'pm') keepScroll(render); } });
 }
 
 // ---------- discrepancies: raise (anyone); Yash / Shreyans accept, reject or reopen ----------
