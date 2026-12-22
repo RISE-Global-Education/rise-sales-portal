@@ -22,7 +22,7 @@ const hs = {
     { id: 'c2', d: '2026-11-11', src: 'PAID_SOCIAL', c2: 'LEADS_A', st: 'NEW', country: 'United States', grade: 'Grade 10', name: 'Bob', email: 'bob@x.com', ownerName: 'Rep Two' },
     { id: 'c3', d: '2026-11-12', src: 'DIRECT_TRAFFIC', st: 'NEW', country: 'India', grade: 'Grade 9', name: 'Dee', email: 'dee@x.com' },
   ],
-  won: [{ id: 'd1', name: 'Asha', d: '2026-11-20', stage: '4028500709', amount: 2500, country: 'India', src: 'PAID_SOCIAL', c2: 'LEADS_A', cid: 'c1', leadDay: '2026-11-10', ownerName: 'Rep One' },
+  won: [{ id: 'd1', name: 'Asha', d: '2026-11-20', stage: '4028500709', amount: 2500, country: 'India', src: 'PAID_SOCIAL', c1: 'Facebook', c2: 'LEADS_A', cid: 'c1', leadDay: '2026-11-10', ownerName: 'Rep One' },
     { id: 'd9', name: 'Offline kid', d: '2026-11-21', stage: '4028500709', amount: 2500, country: 'India', src: 'OFFLINE', cid: 'c3', leadDay: '2026-11-12' }],
   open: [{ id: 'd2', name: 'Bob', stage: '4440597219', country: 'United States', src: 'PAID_SOCIAL', c2: 'LEADS_A', cid: 'c2', ownerName: 'Rep Two' }],
   deals: [{ id: 'd1', created: '2026-11-10', src: 'PAID_SOCIAL', c2: 'LEADS_A', country: 'India', reached: { app: '2026-11-14', acc: '2026-11-16', won: '2026-11-20' } }, { id: 'd2', created: '2026-11-11', src: 'PAID_SOCIAL', c2: 'LEADS_A', country: 'United States', reached: { app: '2026-11-15', acc: '', won: '' } }],
@@ -51,7 +51,7 @@ test('pay-later leads add expected revenue by country and are never counted twic
   // Asha already has a Closed Won deal and Bob an open Acceptance Sent deal: neither is added again
   assert.equal(o.cur.payLater, 0);
   const fresh = compute({ ...base, hs: { ...hs, won: [], open: [] }, tags: [{ id: 't1', email: 'asha@x.com', tag: 'Will Pay Later', status: 'Active', value: null }, { id: 't2', email: 'bob@x.com', tag: 'Will Pay Later', status: 'Active', value: 4000 }] });
-  assert.equal(fresh.cur.payLater, 2); assert.equal(fresh.cur.payLaterRevenue, 2500 + 4000); assert.equal(fresh.cur.expectedRoasAll, 65);
+  assert.equal(fresh.cur.payLater, 2); assert.equal(fresh.cur.payLaterRevenue, 2500 + 4000); assert.equal(fresh.cur.expectedRoasAll, (fresh.cur.revenue + fresh.cur.expectedRevenue + 6500) / fresh.cur.spend);
 });
 
 test('refunds reduce net revenue; outstanding revenue is kept apart', () => {
@@ -160,4 +160,64 @@ test('alerts: stale tracker, spend with no leads, ROAS target; nothing is e-mail
   const b = alerts.evaluate({ ...d, s: { rows: [{ ...r(8), spend: 500, leads: 5 }, { ...r(9), spend: 500, leads: 5 }].map((x) => ({ ...x, date: addDays(require('../lib/pm').weekStart(t), -7) })) } });
   assert.ok(b.some((x) => x.type === 'ROAS below target' && x.to.includes('yash@riseresearch.com')));
   delete process.env.PM_ROAS_TARGET;
+});
+
+test('average spend per day divides by the days the tracker covers, not days after its last entry', () => {
+  const r = (d, sp) => ({ date: d, platform: 'Meta', campaign: 'a', spend: sp, budget: 0, impressions: 0, clicks: 0, reach: 0, leads: 0 });
+  const rows2 = [r('2026-12-01', 100), r('2026-12-04', 200)];
+  const o = compute({ sheetRows: rows2, hs: {}, from: '2026-12-01', to: '2026-12-10' });
+  assert.equal(o.cur.days, 4); assert.equal(o.cur.avgDailySpend, 75); // 300 over Dec 1-4, not over 10 days
+  assert.equal(compute({ sheetRows: rows2, hs: {}, from: '2026-12-08', to: '2026-12-10' }).cur.avgDailySpend, null); // nothing covered
+});
+
+test('a won deal counts in the month its LEAD was created, whenever the deal closed', () => {
+  const r = (d, sp) => ({ date: d, platform: 'Meta', campaign: 'campaign-one', spend: sp, budget: 0, impressions: 0, clicks: 0, reach: 0, leads: 0 });
+  const rows2 = [r('2026-10-10', 1000), r('2026-12-10', 1000)];
+  const deal = (id, lead, created, closed, amount) => ({ id, name: id, leadDay: lead, created, d: closed, stage: '4028500709', amount, src: 'PAID_SOCIAL', c1: 'Facebook', c2: 'campaign-one', country: 'India', owner: '' });
+  const hs = { contacts: [], won: [deal('oct', '2026-10-12', '2026-11-20', '2026-12-05', 2500), deal('dec', '2026-12-02', '2026-12-03', '2026-12-08', 3000), deal('nolead', '', '2026-12-04', '2026-12-09', 500)], open: [], deals: [] };
+  const oct = compute({ sheetRows: rows2, hs, from: '2026-10-01', to: '2026-10-31' }).cur, dec = compute({ sheetRows: rows2, hs, from: '2026-12-01', to: '2026-12-31' }).cur;
+  assert.equal(oct.won, 1); assert.equal(oct.revenue, 2500); assert.equal(oct.roas, 2.5); // lead came in October, deal closed in December
+  assert.equal(dec.won, 2); assert.equal(dec.revenue, 3500); // a deal with no lead day falls back to its created day
+  assert.equal(compute({ sheetRows: rows2, hs, from: '2026-11-01', to: '2026-11-30' }).cur.revenue, 0);
+});
+
+test('attribution rules: Rise Website and hidden-keyword Google count as Google, Meta campaign links as Meta, unmatched campaigns do not', () => {
+  const rows3 = [{ date: '2026-10-10', platform: 'Meta', campaign: 'LEADS_US_IF_121026_STATIC', spend: 500, leads: 5 }, { date: '2026-10-10', platform: 'Meta', campaign: 'leads_us_if_161026_x', spend: 100, leads: 1 }, { date: '2026-10-10', platform: 'Google', campaign: 'LEADS-SEARCH-US', spend: 500, leads: 5 }];
+  const base = { stage: '4028500709', amount: 2500, country: 'India', owner: '', leadDay: '2026-10-12', c1: '', c2: '' };
+  const won = [
+    { ...base, id: '1', name: 'a', src: 'ORGANIC_SEARCH', partner: 'Rise Website' },
+    { ...base, id: '2', name: 'b', src: 'ORGANIC_SEARCH', partner: '', lsrc: 'ORGANIC_SEARCH', l1: 'Unknown keywords (SSL)', l2: 'GOOGLE' },
+    { ...base, id: '3', name: 'c', src: 'OTHER_CAMPAIGNS', c1: 'leads_us_if_161026_x', c2: 'meta / instant form' },
+    { ...base, id: '4', name: 'd', src: 'PAID_SEARCH', c1: 'Auto-tagged PPC' },
+    { ...base, id: '5', name: 'e', src: 'PAID_SEARCH', c1: 'SOME-OLD-CAMPAIGN' },
+    { ...base, id: '6', name: 'f', src: 'PAID_SOCIAL', c1: 'Facebook', c2: 'LEADS_US_IF_121026_STATIC' },
+    { ...base, id: '7', name: 'g', src: 'DIRECT_TRAFFIC', partner: '' },
+    { ...base, id: '379271065330', name: 'h', src: 'ORGANIC_SEARCH', partner: 'Rise Website' }, // marked by the team as another source
+  ];
+  const o = compute({ sheetRows: rows3, hs: { contacts: [], won, open: [], deals: [] }, from: '2026-10-01', to: '2026-10-31' });
+  assert.equal(o.byPlatform.find((p) => p.platform === 'Google').won, 3); // a, b, d (e names a campaign that never spent; h is excluded)
+  assert.equal(o.byPlatform.find((p) => p.platform === 'Meta').won, 2); // c, f
+  assert.equal(o.cur.revenue, 12500);
+});
+
+test('Acceptance Sent deals belong to the month their lead was created, not to the month they are looked at', () => {
+  const r = (d, sp) => ({ date: d, platform: 'Meta', campaign: 'campaign-one', spend: sp, budget: 0, impressions: 0, clicks: 0, reach: 0, leads: 0 });
+  const rows2 = [r('2026-10-10', 1000), r('2026-12-10', 1000)];
+  const open = [{ id: 'o1', name: 'o1', leadDay: '2026-10-20', created: '2026-12-01', stage: '4440597219', amount: 2500, src: 'PAID_SOCIAL', c1: 'Facebook', c2: 'campaign-one', country: 'India' },
+    { id: 'o2', name: 'o2', leadDay: '2026-12-02', created: '2026-12-03', stage: '4440597219', amount: 2500, src: 'PAID_SOCIAL', c1: 'Facebook', c2: 'campaign-one', country: 'India' },
+    { id: 'o3', name: 'o3', leadDay: '2026-10-21', created: '2026-12-01', stage: '4440597219', amount: 2500, src: 'ORGANIC_SEARCH', partner: 'Rise Website', c2: 'GOOGLE', country: 'India' }];
+  const run = (from, to) => compute({ sheetRows: rows2, hs: { contacts: [], won: [], open, deals: [] }, from, to }).cur;
+  const oct = run('2026-10-01', '2026-10-31'), dec = run('2026-12-01', '2026-12-31');
+  assert.equal(oct.openDeals, 1); assert.equal(oct.expectedRevenue, 2500); assert.equal(oct.expectedRoas, (oct.revenue + 2500) / oct.spend); // October lead, at Acceptance Sent in December
+  assert.equal(dec.openDeals, 1); assert.equal(run('2026-11-01', '2026-11-30').openDeals, 0);
+  // o3 is a Rise Website lead whose source is organic search: not counted as open
+});
+
+test('campaign table adds up to the overview, deals with no campaign name get their own row', () => {
+  const { compute } = require('../lib/pm');
+  const sheetRows = [{ date: '2026-10-08', platform: 'Google', campaign: 'search-one', spend: 100, leads: 5, clicks: 10, impressions: 100, reach: 0, budget: 0 }];
+  const hs = { contacts: [], won: [{ id: 'w1', d: '2026-10-20', created: '2026-10-08', leadDay: '2026-10-08', src: 'ORGANIC_SEARCH', c1: 'unknown keyword', c2: '', amount: 2500, country: 'India', stage: 'Closed Won' }], open: [], deals: [] };
+  const o = compute({ sheetRows, hs, from: '2026-10-01', to: '2026-10-31', platform: 'All' });
+  const sum = (k) => o.campaigns.reduce((x, c) => x + (c[k] || 0), 0);
+  assert.equal(sum('won'), o.cur.won); assert.equal(sum('revenue'), o.cur.revenue);
 });

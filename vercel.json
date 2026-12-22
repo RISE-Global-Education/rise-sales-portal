@@ -35,6 +35,9 @@
     },
     "api/pm-deal.js": {
       "maxDuration": 30
+    },
+    "api/pm-time.js": {
+      "maxDuration": 30
     }
   },
   "crons": [

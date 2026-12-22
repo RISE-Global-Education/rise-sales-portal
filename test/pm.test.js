@@ -35,11 +35,11 @@ test('qualified statuses match however HubSpot spells them', () => {
   for (const s of ['UNQUALIFIED', 'NEW', 'ATTEMPTED_TO_CONTACT', '', 'No longer Interested']) assert.ok(!ok(s), s);
 });
 
-test('expected deal value: India and Pakistan $2,500, everywhere else $3,250', () => {
+test('expected deal value: every country $2,500 (setting PM_EXPECTED_FULL)', () => {
   assert.equal(cfg.expectedValue('India'), 2500);
   assert.equal(cfg.expectedValue(' pakistan '), 2500);
-  assert.equal(cfg.expectedValue('United States'), 3250);
-  assert.equal(cfg.expectedValue(''), 3250);
+  assert.equal(cfg.expectedValue('United States'), 2500);
+  assert.equal(cfg.expectedValue(''), 2500);
 });
 
 test('campaign of a lead: Meta reads source drill-down 2 / utm / partner, Google drill-down 1; generic values are ignored', () => {
@@ -53,11 +53,11 @@ test('campaign of a lead: Meta reads source drill-down 2 / utm / partner, Google
 
 const rows = normalizeTabs({ 'Meta Daily Tracker': meta, 'Google Daily Tracker': google });
 const c = (id, d, src, st, c2 = '') => ({ id, d, src, st, c1: '', c2, utm: '', partner: '', country: 'United States', grade: '10' });
-const deal = (id, d, src, amount, stage = '4028500709', country = 'United States', c2 = '') => ({ id, d, stage, amount, country, src, c1: '', c2, owner: '1', name: 'x' });
+const deal = (id, d, src, amount, stage = '4028500709', country = 'United States', c2 = '') => ({ id, d, stage, amount, country, src, c1: src === 'PAID_SOCIAL' ? 'Facebook' : '', c2, owner: '1', name: 'x' }); // a Paid Social deal carries 'Facebook' in drill-down 1, as in HubSpot
 const hs = {
   contacts: [c(1, '2026-10-06', 'PAID_SOCIAL', 'Meeting Booked', 'leads_us_if_061026_static'), c(2, '2026-10-07', 'PAID_SOCIAL', 'NEW', 'leads_us_if_061026_static'), c(3, '2026-10-07', 'ORGANIC_SEARCH', 'Open Deal'), c(4, '2026-10-08', 'PAID_SEARCH', 'Open Deal')],
   won: [deal(10, '2026-10-09', 'PAID_SOCIAL', 2500, undefined, undefined, 'leads_us_if_061026_static'), deal(11, '2026-10-09', 'DIRECT_TRAFFIC', 2500)],
-  open: [deal(20, null, 'PAID_SOCIAL', 2500, '4440597219', 'United States'), deal(21, null, 'PAID_SOCIAL', 2500, '4056014552', 'India'), deal(22, null, 'ORGANIC_SEARCH', 2500, '4440597219')],
+  open: [deal(20, null, 'PAID_SOCIAL', 2500, '4440597219', 'United States', 'leads_us_if_061026_static'), deal(21, null, 'PAID_SOCIAL', 2500, '4056014552', 'India', 'leads_us_if_061026_static'), deal(22, null, 'ORGANIC_SEARCH', 2500, '4440597219')].map((o) => ({ ...o, leadDay: '2026-10-08' })), // open deals are dated by the day their lead came in
 };
 
 test('metrics are worked out from the raw numbers, per platform', () => {
@@ -68,7 +68,7 @@ test('metrics are worked out from the raw numbers, per platform', () => {
   assert.equal(m.crmLeads, 2); assert.equal(m.qualified, 1); assert.equal(m.cpql, 200);
   assert.equal(m.won, 1); assert.equal(m.revenue, 2500); assert.equal(m.cac, 200); assert.equal(m.roas, 12.5);
   // expected: two open paid Meta deals, $3,250 (US) + $2,500 (India); the organic open deal is excluded
-  assert.equal(m.openDeals, 1); assert.equal(m.expectedRevenue, 3250); assert.equal(m.expectedRoas, 3250 / 200); // only Acceptance Sent counts; the Application Filled deal (India, $2,500) does not
+  assert.equal(m.openDeals, 1); assert.equal(m.expectedRevenue, 2500); assert.equal(m.expectedRoas, (m.revenue + 2500) / 200); // only Acceptance Sent counts; the Application Filled deal (India, $2,500) does not
 });
 
 test('non-paid sources never enter paid totals and are reported as their own channels', () => {
