@@ -1356,6 +1356,8 @@ function dashboard() {
 // ---------- Performance Marketing Insights: ad spend (Daily Lead Tracker) joined with HubSpot leads and deals ----------
 const PM_FROM = '2026-10-06'; // tracking start (same as lib/pm-config.js)
 const PM_SUBS = [['overview', 'Overview'], ['meta', 'Meta'], ['google', 'Google'], ['openai', 'OpenAI'], ['campaigns', 'Campaigns'], ['funnel', 'Leads & Funnel'], ['closedwon', 'Closed Won & Acceptance'], ['expected', 'Expected ROAS'], ['reports', 'Reports'], ['changes', 'Change Tracker'], ['health', 'Data Health'], ['time', 'Time Band Analysis']];
+const PM_HIDDEN_SUBS = ['time']; // Time Band Analysis is built but hidden for now: remove 'time' here to show the tab again
+const PM_SUBS_SHOWN = PM_SUBS.filter((x) => !PM_HIDDEN_SUBS.includes(x[0]));
 const PM_PLATFORM_TAB = { meta: 'Meta', google: 'Google', openai: 'OpenAI' }; // these tabs are fixed to one platform
 const PM_COLORS = { Meta: '#1C7C54', Google: '#D9822B', OpenAI: '#7A6FF0', Total: '#1D1D1F', Spend: '#D9822B', Revenue: '#1C7C54' };
 const pmUsd = (v, d = 0) => (v == null ? '—' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -1540,7 +1542,7 @@ const pmCampCol = { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => 
 // ----- the tab -----
 function pmView(v) {
   const P = (S.pm = S.pm || { sub: 'overview', platform: 'All', gran: 'week', key: '', data: null, err: '', sort: {} });
-  if (!P.restored) { P.restored = true; try { const z = JSON.parse(localStorage.getItem('pm.state') || '{}'); if (z.sub && PM_SUBS.some((x) => x[0] === z.sub)) P.sub = z.sub; if (z.platform) P.platform = z.platform; if (['day', 'week', 'month'].includes(z.gran)) P.gran = z.gran; if (z.f && typeof z.f === 'object') P.f = z.f; } catch {} }
+  if (!P.restored) { P.restored = true; try { const z = JSON.parse(localStorage.getItem('pm.state') || '{}'); if (z.sub && PM_SUBS_SHOWN.some((x) => x[0] === z.sub)) P.sub = z.sub; if (z.platform) P.platform = z.platform; if (['day', 'week', 'month'].includes(z.gran)) P.gran = z.gran; if (z.f && typeof z.f === 'object') P.f = z.f; } catch {} }
   P.f = P.f || {};
   P.sort = P.sort || {}; P.charts = P.charts || {}; P.sel = P.sel || {}; // per-card zoom and per-card selected line
   if (!P.entered) { P.entered = true; S.mode = 'range'; S.from = today.slice(0, 8) + '01'; S.to = today; P.gran = 'day'; syncControls(); } // first visit: the current month, by day
@@ -1548,7 +1550,7 @@ function pmView(v) {
   const [f, t] = sel(), sub = P.sub, forced = PM_PLATFORM_TAB[sub], plat = forced || P.platform;
   const gran = sub === 'reports' && P.gran === 'day' ? 'week' : P.gran, key = [f, t, plat, gran, JSON.stringify(P.f)].join('|');
 
-  const canEnter = !!(S.D && S.D.me && S.D.me.pm === 'edit'), subs = canEnter ? [...PM_SUBS, ['entry', 'Enter spend']] : PM_SUBS;
+  const canEnter = !!(S.D && S.D.me && S.D.me.pm === 'edit'), subs = canEnter ? [...PM_SUBS_SHOWN, ['entry', 'Enter spend']] : PM_SUBS_SHOWN;
   const tabs = `<div class="pm-tabs" role="tablist">${subs.map(([id, lab]) => `<button role="tab" data-pmsub="${id}" aria-selected="${id === sub}">${lab}</button>`).join('')}</div>`;
   const hasFilters = true, O = (P.data && P.data.options) || P.opts || {}; if (P.data && P.data.options) P.opts = P.data.options;
   const fsel = (k, lab, list) => `<label class="pm-fs"><span>${lab}</span><select data-pmflt="${k}"><option value="">All</option>${(list || []).concat(P.f[k] && !(list || []).includes(P.f[k]) ? [P.f[k]] : []).map((x) => `<option${x === P.f[k] ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
