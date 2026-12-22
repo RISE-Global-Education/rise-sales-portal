@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
     const to = isDay(q.to) ? q.to : today(), from = isDay(q.from) ? q.from : cfg.FROM();
     if (from > to) return json(res, 400, { error: 'The start date is after the end date.' });
     const d = await data.load();
-    const min = Math.max(1, Math.min(500, Number(q.min) || Number(process.env.PM_TIME_MIN_LEADS) || 20));
+    const min = Math.max(0, Math.min(500, Number(q.min) || 0));
     const out = timeBands({ contacts: d.h.contacts, deals: d.h.deals, sheetRows: d.s.rows, from, to, geo: q.geo, source: q.source || '', country: q.country || '', minLeads: min });
     json(res, 200, { ...out, hubspotUpdatedAt: d.h.updatedAt });
   } catch (e) { json(res, e.status || 500, { error: e.message }); }
