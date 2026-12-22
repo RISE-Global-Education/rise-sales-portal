@@ -260,3 +260,13 @@ test('the lead export lists exactly the paid leads the tiles count, and says why
   assert.ok(text.includes('Rise Website form') && text.includes('Paid Search'));
   assert.ok(!text.includes('nshss'));
 });
+
+test('a range that starts before the tracker (All time) starts at the first day with data, so it loads fast', () => {
+  const { compute } = require('../lib/pm');
+  const sheetRows = [{ date: '2026-10-08', platform: 'Meta', campaign: 'c', spend: 100, leads: 5, clicks: 10, impressions: 100, reach: 0, budget: 0 }];
+  const all = compute({ sheetRows, hs: { contacts: [], won: [], open: [], deals: [] }, from: '2000-01-01', to: '2026-10-31', platform: 'All', gran: 'day' });
+  const same = compute({ sheetRows, hs: { contacts: [], won: [], open: [], deals: [] }, from: '2026-10-06', to: '2026-10-31', platform: 'All', gran: 'day' });
+  assert.equal(all.range[0], '2026-10-06');
+  assert.equal(all.weekly.length, same.weekly.length); // not ten thousand empty days
+  assert.equal(all.cur.spend, same.cur.spend);
+});
