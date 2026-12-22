@@ -26,7 +26,7 @@ const mon1pm = utc('2026-12-14', 7, 30); // Monday 13:00 IST
 test('leads, qualified, applications, enrollments and cost per qualified lead per band', () => {
   const contacts = [lead('a', mon1pm, { st: 'OPEN_DEAL' }), lead('b', mon1pm + 60000), lead('c', mon1pm + 120000, { st: 'CLOSED_WON' }), lead('d', mon1pm, { country: 'United States' }), lead('e', utc('2026-12-15', 9), { src: 'DIRECT_TRAFFIC' })];
   const deals = [{ id: 'd1', cid: 'a', stage: 'x', reached: { app: '2026-12-16' } }, { id: 'd2', cid: 'c', stage: '4028500709', reached: { app: '2026-12-16', won: '2026-12-20' } }];
-  const rows = [{ date: '2026-12-14', platform: 'Meta', campaign: 'x', spend: 90 }]; // 4 Meta leads that day (a, b, c and the US one d) -> $22.5 each
+  const rows = [{ date: '2026-12-14', platform: 'Meta', campaign: 'x', spend: 90, leads: 4 }]; // the tracker counted 4 Meta leads that day -> $22.5 each
   const o = timeBands({ contacts, deals, sheetRows: rows, from: '2026-12-01', to: '2026-12-31', geo: 'India', minLeads: 1 });
   const cell = o.cells.find((c) => c.day === 'Mon' && c.band === 12);
   assert.equal(cell.leads, 3); assert.equal(cell.qualified, 2); assert.equal(cell.apps, 2); assert.equal(cell.enrol, 1);
@@ -64,4 +64,47 @@ test('ROW leads use their own country time; leads with no known time zone are le
   const o = timeBands({ contacts, from: '2026-12-01', to: '2026-12-31', geo: 'ROW', minLeads: 1 });
   assert.equal(o.cells.find((c) => c.day === 'Tue' && c.band === 6).leads, 1);
   assert.equal(o.total.leads, 1); assert.equal(o.noZone, 1); // Atlantis has no known zone: not placed in a made-up one
+});
+
+test('edge: band edges, week edges, daylight saving, empty input', () => {
+  assert.deepEqual(local(utc('2026-12-14', 18, 29), 'Asia/Kolkata'), { d: 0, h: 23 }); // 23:59 IST Monday -> last band
+  assert.deepEqual(local(utc('2026-12-14', 18, 30), 'Asia/Kolkata'), { d: 1, h: 0 }); // 00:00 IST Tuesday -> first band of the next day
+  assert.deepEqual(local(utc('2026-12-13', 12), 'Asia/Kolkata'), { d: 6, h: 17 }); // Sunday maps to index 6
+  assert.deepEqual(local(utc('2026-07-14', 17), 'America/New_York'), { d: 1, h: 13 }); // July = UTC-4
+  assert.deepEqual(local(utc('2026-12-14', 17), 'America/New_York'), { d: 0, h: 12 }); // December = UTC-5
+  const o = timeBands({ contacts: [], from: '2026-12-01', to: '2026-12-31', geo: 'ROW' });
+  assert.equal(o.total.leads, 0); assert.equal(o.cells.length, 84); assert.deepEqual(o.rankings.enrol, []); assert.equal(o.highlights.closedWon, null);
+  assert.equal(o.highlights.qualification, null); assert.equal(o.highlights.qualifiedVolume, null);
+  assert.equal(timeBands({ contacts: [], from: '2026-12-01', to: '2026-12-31', geo: 'Nonsense' }).geo, 'India'); // unknown geography falls back
+});
+
+test('edge: leads with no qualified lead do not produce a "best qualification window"; blank countries are not offered as a filter', () => {
+  const contacts = [lead('a', mon1pm), lead('b', mon1pm + 1000, { country: '' }), lead('c', mon1pm, { country: 'Singapore' })];
+  const o = timeBands({ contacts, from: '2026-12-01', to: '2026-12-31', geo: 'ROW' });
+  assert.deepEqual(o.options.countries, ['Singapore']); assert.equal(o.noZone, 1); assert.equal(o.total.leads, 1);
+  assert.equal(o.highlights.qualification, null); assert.deepEqual(o.rankings.qualified, []);
+  assert.equal(o.total.qualRate, 0); assert.equal(o.total.cpql, null);
+});
+
+test('edge: the three geographies together hold every lead that has a time zone, none twice', () => {
+  const cs = ['India', 'United States', 'Singapore', 'Canada', 'Atlantis', ''].flatMap((c, i) => [lead('x' + i, mon1pm + i * 1e6, { country: c }), lead('y' + i, utc('2026-12-20', 3) + i, { country: c })]);
+  const n = (g) => timeBands({ contacts: cs, from: '2026-12-01', to: '2026-12-31', geo: g });
+  assert.equal(n('India').total.leads + n('USA').total.leads + n('ROW').total.leads, 8); // 4 countries with a zone x 2 leads
+  assert.equal(n('ROW').noZone, 4);
+});
+
+test('edge: an application or win by a different deal of the same lead counts once; deals without a lead link are ignored', () => {
+  const contacts = [lead('a', mon1pm)];
+  const deals = [{ id: '1', cid: 'a', stage: '4028500709', reached: { app: '2026-12-16', won: '2026-12-20' } }, { id: '2', cid: 'a', stage: 'z', reached: { app: '2026-12-17' } }, { id: '3', stage: '4028500709', reached: { app: 'x', won: 'y' } }];
+  const o = timeBands({ contacts, deals, from: '2026-12-01', to: '2026-12-31', geo: 'India' });
+  assert.equal(o.total.apps, 1); assert.equal(o.total.enrol, 1);
+});
+
+test('every country time zone in the table is a real zone, and the countries seen in HubSpot have one', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../lib/pm-time.js'), 'utf8');
+  const zones = [...new Set([...src.matchAll(/'([A-Z][A-Za-z_]+\/[A-Za-z_\/\-]+)'/g)].map((m) => m[1]))];
+  assert.ok(zones.length > 100);
+  for (const z of zones) assert.doesNotThrow(() => local(Date.now(), z), z);
+  for (const c of ['Norway', 'Austria', 'Congo (Drc)', 'Myanmar (Burma)', 'Trinidad & Tobago', 'Eswatini (Swaziland)', 'Czech Republic']) assert.notEqual(zoneOf(c), 'UTC', c);
+  assert.equal(zoneOf('Unknown'), 'UTC'); // genuinely unknown stays out
 });
