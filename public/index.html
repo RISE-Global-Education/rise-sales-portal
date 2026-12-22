@@ -1477,11 +1477,8 @@ function pmBucketLabel(w, gran) { return gran === 'month' ? new Date(w.from + 'T
 const PM_CHARTS = [
   { id: 'cpql', title: 'Cost per qualified lead', sub: (per) => `Paid spend ÷ qualified leads (agreed HubSpot statuses), by ${per}.`, metric: 'cpql', fmt: (x) => pmUsd(x), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.qualified)} qualified leads` },
   { id: 'cpl', title: 'Cost per lead', sub: (per) => `Paid spend ÷ tracker leads, by ${per}.`, metric: 'cpl', fmt: (x) => pmUsd(x, x != null && x < 100 ? 2 : 0), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.leads)} leads` },
-  { id: 'spend', title: 'Spend', sub: (per) => `Advertising spend, by ${per}.`, metric: 'spend', fmt: (x) => pmUsd(x), detail: (m) => `${pmN(m.clicks)} clicks · ${pmN(m.leads)} leads` },
   { id: 'cpm', title: 'Cost per meeting', sub: (per) => `Paid spend ÷ meetings taken (from the Sales Portal), by ${per}.`, metric: 'cpMeeting', fmt: (x) => pmUsd(x), detail: (m) => `spend ${pmUsd(m.spend)} ÷ ${pmN(m.meetingsTaken)} meetings taken` },
   { id: 'roas', title: 'ROAS by platform', sub: (per) => `Closed-won revenue ÷ spend for each platform, by ${per}.`, metric: 'roas', zeroNote: 'No paid Closed Won deals in these dates, so ROAS is 0. Pick a longer range (for example from 1 Oct) to see it.', fmt: (x) => (x == null ? '—' : x.toFixed(2) + 'x'), detail: (m) => `revenue ${pmUsd(m.revenue)} ÷ spend ${pmUsd(m.spend)}` },
-  { id: 'svr', title: 'Spend and revenue', sub: (per) => `What was spent and what Closed Won deals brought in, side by side, by ${per}.`, metric: 'spend', series: { Spend: 'spend', Revenue: 'revenue' }, fmt: (x) => pmUsd(x), detail: (m) => '' },
-  { id: 'rev', title: 'Closed-won revenue', sub: (per) => `Revenue on Closed Won deals, by the ${per} the lead was created.`, metric: 'revenue', zeroNote: 'No paid Closed Won deals in these dates. Pick a longer range (for example from 1 Oct) to see revenue.', fmt: (x) => pmUsd(x), detail: (m) => `${pmN(m.won)} closed won · spend ${pmUsd(m.spend)}` },
 ];
 // spec: a PM_CHARTS entry plus { wk, gran, names, sel (selected series or null), zoom ([from,to] or null), loading }
 function pmChart(spec) {
