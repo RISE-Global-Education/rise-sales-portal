@@ -1380,6 +1380,59 @@ const PM_TIPS = {
   meetings: 'Leads from this source that booked a call (HubSpot meeting tool), by the day the lead came in. Same as the Sales Portal’s Booked Call. Known per platform, not per campaign.', meetingsTaken: 'Discovery calls that were held (Granola recording or post-call sequence), by the day of the call. Same as the Sales Portal’s Meetings Taken.', cpMeeting: 'Cost per meeting = spend ÷ meetings taken.',
   clicks: 'Clicks reported by the ad platform.', cpc: 'Cost per click = spend ÷ clicks.', ctr: 'Click-through rate = clicks ÷ impressions.', impressions: 'Times the ads were shown.', reach: 'People reached (Meta only).',
 };
+// ---- help "i" buttons for every part of Performance Marketing (added after render, so every tab and table gets one) ----
+const PM_HELP = {
+  tabs: { overview: 'The big picture: spend, leads, sales and ROAS for the dates you picked, with charts.', meta: 'Everything for Meta (Facebook / Instagram) ads only.', google: 'Everything for Google ads only.', openai: 'Everything for OpenAI ads only.', campaigns: 'Every ad campaign side by side, so you can see which ones pay back and which waste money.', funnel: 'How leads move step by step: lead → qualified → meeting → application → Closed Won.', closedwon: 'The paid students who paid (Closed Won) and those who were sent an acceptance but have not paid yet.', expected: 'A forecast of revenue from students who have been sent an acceptance but not paid yet, compared with spend.', reports: 'Week-by-week or month-by-month report, plus leads grouped by the month they arrived.', changes: 'A diary of changes made to ads (budget, audience, creative) and what happened to results 7 days before and after.', health: 'Checks that the numbers on this page are complete and match the source. Start here if something looks wrong.', time: 'Which days and two-hour time slots bring the best leads, for India, USA and the rest of the world.', entry: 'Type in daily ad spend here. This replaces the Excel sheet.' },
+  sec: {
+    'Funnel by platform': 'For each ad platform: how many leads became qualified, booked a meeting, applied and paid.',
+    'By platform': 'The same numbers split by ad platform (Meta, Google, OpenAI).', 'By campaign': 'The same numbers split by ad campaign.',
+    'Channels outside paid ads': 'Leads and sales from sources that are not paid ads (organic, partners, referrals). They never mix into the paid numbers.',
+    'All campaigns': 'Every campaign in the selected dates. Click a column name to sort. “Not in tracker” means HubSpot has leads from it but the ad tracker has no spend for it.',
+    'Closed Won': 'Paid students whose deal reached Closed Won (they paid). Click a name to see the deal’s stage history.',
+    'Acceptance Sent': 'Students who were sent an acceptance letter but have not paid yet. This is the pipeline that may still turn into revenue.',
+    'Funnel': 'Each step of the journey with the number of people who reached it and the share kept from the step before.',
+    'Pay-later leads': 'Leads who said they will pay later. Tag them here so their expected money is counted in forecasts.',
+    'Revenue': 'Money actually earned and money still expected, after refunds and reversals.',
+    'Refunds, reversals and outstanding revenue': 'Money to subtract (refunds, reversals) or still to receive. Entries are never deleted, only voided with a reason, so there is a clear record.',
+    'Attribute a win by hand': 'A Closed Won deal that HubSpot does not credit to an ad can be credited to one here, with a record of who did it.',
+    'Weekly report': 'One row per week with spend, leads, sales and ROAS.', 'Monthly report': 'One row per month with spend, leads, sales and ROAS.',
+    'Lead cohorts': 'Leads grouped by the month they arrived, followed through to the deals they became, even if those closed months later.',
+    'Alerts right now': 'Things that need attention today, such as missing spend, ROAS below target or numbers that disagree.',
+    'Checks': 'Automatic checks on data freshness and completeness. Green = fine, amber/red = look into it.',
+    'Ads Manager totals': 'What the ad platform’s own dashboard shows for a period. The tracker is compared with it to catch missing or wrong spend.',
+    'Raise a discrepancy': 'Found a number that looks wrong? Tell the marketing team here and they get notified.',
+    'Add spend for a day': 'Enter one day’s spend for one campaign. Required fields are marked.', 'Update an existing entry': 'This day, platform and campaign already has an entry. Saving changes it, and the change is logged.',
+    'Entries': 'The spend rows already entered, newest first.', 'Change log': 'Who changed which spend entry, when, and what it was before.',
+    'Record a change': 'Write down a change you made to an ad (budget, audience, creative) and why, so we can later see if it helped.', 'Edit this change': 'Update the details of a recorded change.', 'Changes': 'Every recorded ad change with results 7 days before and 7 days after (the change day itself is left out).',
+    'Heatmap': 'Days down the side, two-hour slots across. Darker = stronger. Switch between qualification rate, Closed Won rate and number of leads. ★ marks the best slot.',
+    'Top 5 time slots': 'The five best day-and-time slots for this geography. A slot with only a few leads is pulled towards the average so it cannot win on luck.',
+    'All time bands': 'Every day and two-hour slot with its numbers. Click a column name to sort.',
+  },
+  chart: { 'Cost per qualified lead': 'Money spent to get one qualified lead. Lower is better.', 'Cost per lead': 'Money spent to get one lead. Lower is better.', 'Spend': 'Money spent on ads.', 'Cost per meeting': 'Money spent to get one meeting booked. Lower is better.', 'ROAS by platform': 'Revenue earned for each $1 spent, per platform. Above 1.0x means the ads earned more than they cost.', 'Spend and revenue': 'Ad spend next to revenue from paid students. Revenue above spend = profit on ads.', 'Closed-won revenue': 'Revenue from paid students over time.' },
+  field: {
+    Period: 'How the charts are grouped: by day, week or month.', Platform: 'Show all ad platforms together, or just one.',
+    Campaign: 'Show only one ad campaign.', Country: 'Show only leads from one country. Spend is then estimated from that country’s share of the platform’s leads.', Grade: 'Show only students of one school grade.', 'Lead status': 'Show only leads at one HubSpot lead status.', 'Deal owner': 'Show only deals handled by one sales owner.',
+    Geography: 'India, USA, or all other countries (ROW). Times are shown in the lead’s own local time.', Source: 'Where the lead came from: Meta, Google, HOSA, NSHSS or everything else (Organic / other).',
+    Date: 'The day the spend belongs to.', 'Campaign name': 'Pick an existing campaign or type a new one.', Spend: 'Money spent that day, in US dollars.', Clicks: 'Number of ad clicks that day.', Leads: 'Leads the platform reported that day.',
+    'Change type': 'What kind of change it was, for example budget or audience.', 'What changed': 'Describe the change in plain words, with old and new values.', 'Reason / hypothesis': 'Why you made it and what you expect to happen.', 'Changed by': 'Who made the change.',
+    Tag: 'Pay-later tag. It decides the expected value counted for the lead.', Type: 'Refund, reversal or outstanding.', 'Amount ($)': 'Amount in US dollars.', Note: 'Short note for the record.', Area: 'Which part of the page looks wrong.',
+  },
+  btn: { 'Clear filters': 'Remove every filter and show everything again.', 'Monthly report': 'Download the monthly report as a CSV file (opens in Excel).', Campaigns: 'Download the campaign table as a CSV file.', Deals: 'Download the deals list as a CSV file.', Leads: 'Download the leads list as a CSV file.' },
+  th: { Day: 'Day of the week (local time of the lead).', 'Day and time': 'Day of the week and two-hour slot, in the lead’s local time.', Leads: 'People who came in as leads in this slot.', Qualified: 'Leads that HubSpot marks as qualified.', 'Qualification rate': 'Qualified leads ÷ all leads.', Applications: 'Leads whose deal reached the Application stage.', Enrollments: 'Leads whose deal reached Closed Won (they paid).', 'Enrollment rate': 'Closed Won ÷ all leads.', Date: 'The day.', Platform: 'Ad platform.', Campaign: 'Ad campaign name.', 'Student / deal': 'The student’s deal. Click to see its stage history.', Closed: 'The day the deal reached Closed Won.', 'Lead created': 'The day the lead first came in.', Application: 'The day the application stage was first reached.', 'Deal created': 'The day the deal was created in HubSpot.', Area: 'Part of the page the check is about.', Check: 'What is being checked.', Status: 'Result of the check or the state of the item.', Detail: 'More about the result.', When: 'When it happened.', Who: 'Who did it.', What: 'What was changed.', Entry: 'Which spend entry it was about.', Tag: 'Pay-later tag.', Tagged: 'The day it was tagged.', Lead: 'The lead’s name and e-mail.', 'Expected value': 'Money expected if this lead pays.', Deal: 'The deal.', 'Attributed to': 'The ad platform or campaign credited with this win.' },
+};
+const pmKey = (t) => String(t || '').replace(/\s+/g, ' ').replace(/\s*\(.*$/, '').replace(/\s*·.*$/, '').replace(/\s*required$/i, '').trim();
+function pmDecorate() {
+  const v = document.getElementById('view'); if (!v || S.tab !== 'pm') return;
+  const add = (el, tip, where) => { if (!tip || !el || el.querySelector(':scope > .i, :scope > .ar ~ .i') || el.querySelector('.i[data-tip]')) return; const s = document.createElement('span'); s.className = 'i'; s.tabIndex = 0; s.dataset.tip = tip; s.textContent = 'i'; (where || el).appendChild(s); };
+  v.querySelectorAll('.pm-tabs button[data-pmsub]').forEach((b) => { if (!b.dataset.tip) b.dataset.tip = PM_HELP.tabs[b.dataset.pmsub] || ''; });
+  v.querySelectorAll('h3').forEach((h) => { if (h.closest('.pm-drawer')) return; const k = pmKey(h.textContent), tip = h.closest('.pm-chart') ? PM_HELP.chart[k] : PM_HELP.sec[k]; add(h, tip); });
+  v.querySelectorAll('.pm-fg > span, .pm-fs > span, .pm-f > span').forEach((s) => add(s, PM_HELP.field[pmKey(s.textContent)]));
+  v.querySelectorAll('.pm-f').forEach((l) => { if (l.querySelector(':scope > span')) return; const first = [...l.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (first) { const tip = PM_HELP.field[pmKey(first.textContent)]; if (tip && !l.querySelector('.i')) { const s = document.createElement('span'); s.className = 'i'; s.tabIndex = 0; s.dataset.tip = tip; s.textContent = 'i'; first.after(s); } } });
+  v.querySelectorAll('thead th').forEach((th) => { if (th.querySelector('.i')) return; const k = pmKey(th.textContent.replace(/[↑↓↕]/g, '')), tip = PM_HELP.th[k]; if (!tip) return; const s = document.createElement('span'); s.className = 'i'; s.tabIndex = 0; s.dataset.tip = tip; s.textContent = 'i'; const ar = th.querySelector('.ar'); if (ar) th.insertBefore(s, ar); else th.appendChild(s); });
+  v.querySelectorAll('.pm-exp, [data-pmfclear]').forEach((b) => { if (!b.dataset.tip) b.dataset.tip = PM_HELP.btn[pmKey(b.textContent)] || ''; });
+}
+let pmDecT = null;
+new MutationObserver(() => { clearTimeout(pmDecT); pmDecT = setTimeout(pmDecorate, 30); }).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
 
 // ----- KPI tiles -----
 function pmChange(p, absDiff) {
@@ -1903,7 +1956,7 @@ function pmTime(v, P, tabs, wire) {
   const M = { qual: { label: 'Qualification rate', col: (c) => c.qualScore, get: (c) => c.qualRate, show: (c) => pct0(c.qualRate) }, enrol: { label: 'Closed Won rate', col: (c) => c.enrolScore, get: (c) => c.enrolRate, show: (c) => (c.enrolRate == null ? '—' : (c.enrolRate * 100).toFixed(1) + '%') }, leads: { label: 'Leads', col: (c) => c.leads, get: (c) => c.leads, show: (c) => pmN(c.leads) } }[T.metric];
   // every band that has leads is coloured (light = low, dark = high); bands below the volume limit keep a lighter tint and a hatched look so they are not read as a firm pattern
   const withData = d.cells.filter((c) => c.leads > 0 && M.get(c) != null), firm = withData.filter((c) => !c.low), pool = firm.length >= 5 ? firm : withData;
-  const vals = pool.map(M.col).sort((a, b) => a - b), lo = vals.length ? vals[0] : 0, hi = vals.length ? vals[vals.length - 1] : 1;
+  const vals = pool.map(M.get).sort((a, b) => a - b), lo = vals.length ? vals[0] : 0, hi = vals.length ? vals[vals.length - 1] : 1;
   // colour by rank, not by distance from the maximum: one outlier would otherwise turn every other band the same pale colour
   const shade = (val) => { if (!(hi > lo) || vals.length < 2) return 0.5; let below = 0, same = 0; for (const x of vals) { if (x < val) below++; else if (x === val) same++; } return Math.max(0, Math.min(1, (below + (same - 1) / 2) / (vals.length - 1))); };
   const RAMP = [[250, 246, 226], [214, 234, 200], [150, 205, 160], [69, 163, 125], [18, 110, 90], [10, 62, 66]];
@@ -1911,8 +1964,8 @@ function pmTime(v, P, tabs, wire) {
   const rgb = (t) => `rgb(${ramp(t).join(',')})`, best = pool.length ? pool.reduce((m, c) => (M.col(c) > M.col(m) ? c : m)) : null;
   const cellAt = (di, b) => d.cells[di * 12 + b / 2];
   const fmtLo = T.metric === 'leads' ? pmN(lo) : 'weaker', fmtHi = T.metric === 'leads' ? pmN(hi) : 'stronger';
-  const heat = `<div class="pm-heat-leg"><span>${fmtLo}</span><i style="background:linear-gradient(90deg,${[0, .2, .4, .6, .8, 1].map(rgb).join(',')})"></i><span>${fmtHi}</span><span class="pm-star">★ best</span><em>${esc(M.label)} · colour = rank among bands, small samples count for less</em></div><div class="scroller pm-scroll"><table class="pm-heat"><thead><tr><th class="l">Day</th>${d.bands.map((b) => `<th>${esc(b.label)}</th>`).join('')}</tr></thead><tbody>${d.days.map((day, di) => `<tr><th class="l">${day}</th>${d.bands.map((b) => {
-    const c = cellAt(di, b.start), has = c.leads > 0 && M.get(c) != null, t = has ? (c.low ? Math.min(0.3, shade(M.col(c)) * 0.3) : shade(M.col(c))) : 0, dark = !c.low && t > 0.6; // small samples are faded and hatched, whatever their rate
+  const heat = `<div class="pm-heat-leg"><span>${fmtLo}</span><i style="background:linear-gradient(90deg,${[0, .2, .4, .6, .8, 1].map(rgb).join(',')})"></i><span>${fmtHi}</span><span class="pm-star">★ best</span><em>${esc(M.label)} · colour = rank of the rate shown · ★ = best slot after allowing for small samples</em></div><div class="scroller pm-scroll"><table class="pm-heat"><thead><tr><th class="l">Day</th>${d.bands.map((b) => `<th>${esc(b.label)}</th>`).join('')}</tr></thead><tbody>${d.days.map((day, di) => `<tr><th class="l">${day}</th>${d.bands.map((b) => {
+    const c = cellAt(di, b.start), has = c.leads > 0 && M.get(c) != null, t = has ? (c.low ? Math.min(0.3, shade(M.get(c)) * 0.3) : shade(M.get(c))) : 0, dark = !c.low && t > 0.6; // small samples are faded and hatched, whatever their rate
     const tip = `${c.label}: ${pmN(c.leads)} leads, ${pmN(c.qualified)} qualified (${pct0(c.qualRate)}), ${pmN(c.apps)} applications, ${pmN(c.enrol)} enrolled${c.cpql != null ? ', cost per qualified lead ' + pmUsd(c.cpql) : ''}${c.low ? '. Too few leads to rank.' : ''}`;
     return `<td class="pm-hc${c.low ? ' low' : ''}${dark ? ' dk' : ''}${c === best ? ' best' : ''}" style="${has ? `background-color:${rgb(t)}` : ''}" title="${esc(tip)}"><b>${c.leads ? M.show(c) : '·'}</b><small>${c.leads ? pmN(c.leads) + (c.leads === 1 ? ' lead' : ' leads') : ''}</small></td>`;
   }).join('')}</tr>`).join('')}</tbody></table></div>`;
