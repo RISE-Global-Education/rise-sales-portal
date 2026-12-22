@@ -51,7 +51,7 @@ test('pay-later leads add expected revenue by country and are never counted twic
   // Asha already has a Closed Won deal and Bob an open Acceptance Sent deal: neither is added again
   assert.equal(o.cur.payLater, 0);
   const fresh = compute({ ...base, hs: { ...hs, won: [], open: [] }, tags: [{ id: 't1', email: 'asha@x.com', tag: 'Will Pay Later', status: 'Active', value: null }, { id: 't2', email: 'bob@x.com', tag: 'Will Pay Later', status: 'Active', value: 4000 }] });
-  assert.equal(fresh.cur.payLater, 2); assert.equal(fresh.cur.payLaterRevenue, 2500 + 4000); assert.equal(fresh.cur.expectedRoasAll, 65);
+  assert.equal(fresh.cur.payLater, 2); assert.equal(fresh.cur.payLaterRevenue, 2500 + 4000); assert.equal(fresh.cur.expectedRoasAll, (fresh.cur.revenue + fresh.cur.expectedRevenue + 6500) / fresh.cur.spend);
 });
 
 test('refunds reduce net revenue; outstanding revenue is kept apart', () => {
@@ -208,7 +208,7 @@ test('Acceptance Sent deals belong to the month their lead was created, not to t
     { id: 'o3', name: 'o3', leadDay: '2026-10-21', created: '2026-12-01', stage: '4440597219', amount: 2500, src: 'ORGANIC_SEARCH', partner: 'Rise Website', c2: 'GOOGLE', country: 'India' }];
   const run = (from, to) => compute({ sheetRows: rows2, hs: { contacts: [], won: [], open, deals: [] }, from, to }).cur;
   const oct = run('2026-10-01', '2026-10-31'), dec = run('2026-12-01', '2026-12-31');
-  assert.equal(oct.openDeals, 1); assert.equal(oct.expectedRevenue, 2500); assert.equal(oct.expectedRoas, 2.5); // October lead, at Acceptance Sent in December
+  assert.equal(oct.openDeals, 1); assert.equal(oct.expectedRevenue, 2500); assert.equal(oct.expectedRoas, (oct.revenue + 2500) / oct.spend); // October lead, at Acceptance Sent in December
   assert.equal(dec.openDeals, 1); assert.equal(run('2026-11-01', '2026-11-30').openDeals, 0);
   // o3 is a Rise Website lead whose source is organic search: not counted as open
 });

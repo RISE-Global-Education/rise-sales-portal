@@ -68,7 +68,7 @@ test('metrics are worked out from the raw numbers, per platform', () => {
   assert.equal(m.crmLeads, 2); assert.equal(m.qualified, 1); assert.equal(m.cpql, 200);
   assert.equal(m.won, 1); assert.equal(m.revenue, 2500); assert.equal(m.cac, 200); assert.equal(m.roas, 12.5);
   // expected: two open paid Meta deals, $3,250 (US) + $2,500 (India); the organic open deal is excluded
-  assert.equal(m.openDeals, 1); assert.equal(m.expectedRevenue, 3250); assert.equal(m.expectedRoas, 3250 / 200); // only Acceptance Sent counts; the Application Filled deal (India, $2,500) does not
+  assert.equal(m.openDeals, 1); assert.equal(m.expectedRevenue, 3250); assert.equal(m.expectedRoas, (m.revenue + 3250) / 200); // only Acceptance Sent counts; the Application Filled deal (India, $2,500) does not
 });
 
 test('non-paid sources never enter paid totals and are reported as their own channels', () => {
