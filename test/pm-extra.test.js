@@ -212,3 +212,12 @@ test('Acceptance Sent deals belong to the month their lead was created, not to t
   assert.equal(dec.openDeals, 1); assert.equal(run('2026-11-01', '2026-11-30').openDeals, 0);
   // o3 is a Rise Website lead whose source is organic search: not counted as open
 });
+
+test('campaign table adds up to the overview, deals with no campaign name get their own row', () => {
+  const { compute } = require('../lib/pm');
+  const sheetRows = [{ date: '2026-10-08', platform: 'Google', campaign: 'search-one', spend: 100, leads: 5, clicks: 10, impressions: 100, reach: 0, budget: 0 }];
+  const hs = { contacts: [], won: [{ id: 'w1', d: '2026-10-20', created: '2026-10-08', leadDay: '2026-10-08', src: 'ORGANIC_SEARCH', c1: 'unknown keyword', c2: '', amount: 2500, country: 'India', stage: 'Closed Won' }], open: [], deals: [] };
+  const o = compute({ sheetRows, hs, from: '2026-10-01', to: '2026-10-31', platform: 'All' });
+  const sum = (k) => o.campaigns.reduce((x, c) => x + (c[k] || 0), 0);
+  assert.equal(sum('won'), o.cur.won); assert.equal(sum('revenue'), o.cur.revenue);
+});
