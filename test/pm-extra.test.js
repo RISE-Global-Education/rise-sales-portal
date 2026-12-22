@@ -221,3 +221,19 @@ test('campaign table adds up to the overview, deals with no campaign name get th
   const sum = (k) => o.campaigns.reduce((x, c) => x + (c[k] || 0), 0);
   assert.equal(sum('won'), o.cur.won); assert.equal(sum('revenue'), o.cur.revenue);
 });
+
+test('Rise Website leads count as Google leads, and the paid meeting totals leave out non-paid sources', () => {
+  const { compute } = require('../lib/pm');
+  const sheetRows = [{ date: '2026-10-08', platform: 'Google', campaign: 'search-one', spend: 100, leads: 5, clicks: 10, impressions: 100, reach: 0, budget: 0 }];
+  const c = (id, extra) => ({ id, d: '2026-10-08', t: 1, src: 'OFFLINE', c1: 'INTEGRATION', c2: '', st: 'UNQUALIFIED', country: 'India', ...extra });
+  const hs = { contacts: [c('1', { partner: 'Rise Website', st: 'Meeting Booked' }), c('2', { partner: 'Rise Website' }), c('3', { partner: 'Partner' }), c('4', { src: 'PAID_SOCIAL', c1: 'Facebook', st: 'Unresponsive' })], won: [], open: [], deals: [] };
+  const meetings = [{ id: 'm1', date: '2026-10-08', platform: 'Google', taken: true }, { id: 'm2', date: '2026-10-08', platform: 'Organic', taken: true }];
+  const booked = [{ date: '2026-10-08', platform: 'Meta' }, { date: '2026-10-08', platform: 'Organic' }, { date: '2026-10-08', platform: 'HOSA' }];
+  const o = compute({ sheetRows, hs, meetings, booked, from: '2026-10-01', to: '2026-10-31', platform: 'All' });
+  const g = o.byPlatform.find((p) => p.platform === 'Google'), m = o.byPlatform.find((p) => p.platform === 'Meta');
+  assert.equal(g.crmLeads, 2); assert.equal(g.qualified, 1); // the two Rise Website contacts; the Partner contact stays a channel
+  assert.equal(m.crmLeads, 1); assert.equal(m.qualified, 1);
+  assert.equal(o.cur.crmLeads, 3);
+  assert.equal(o.cur.meetings, 1); assert.equal(o.cur.meetingsTaken, 1); // Organic and HOSA meetings are not paid
+  assert.ok(!o.channels.some((x) => x.channel === 'Offline / imported' && x.leads > 1)); // only the Partner contact is left outside the paid numbers
+});
