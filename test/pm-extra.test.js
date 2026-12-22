@@ -199,3 +199,16 @@ test('attribution rules: Rise Website and hidden-keyword Google count as Google,
   assert.equal(o.byPlatform.find((p) => p.platform === 'Meta').won, 2); // c, f
   assert.equal(o.cur.revenue, 12500);
 });
+
+test('Acceptance Sent deals belong to the month their lead was created, not to the month they are looked at', () => {
+  const r = (d, sp) => ({ date: d, platform: 'Meta', campaign: 'campaign-one', spend: sp, budget: 0, impressions: 0, clicks: 0, reach: 0, leads: 0 });
+  const rows2 = [r('2026-10-10', 1000), r('2026-12-10', 1000)];
+  const open = [{ id: 'o1', name: 'o1', leadDay: '2026-10-20', created: '2026-12-01', stage: '4440597219', amount: 2500, src: 'PAID_SOCIAL', c1: 'Facebook', c2: 'campaign-one', country: 'India' },
+    { id: 'o2', name: 'o2', leadDay: '2026-12-02', created: '2026-12-03', stage: '4440597219', amount: 2500, src: 'PAID_SOCIAL', c1: 'Facebook', c2: 'campaign-one', country: 'India' },
+    { id: 'o3', name: 'o3', leadDay: '2026-10-21', created: '2026-12-01', stage: '4440597219', amount: 2500, src: 'ORGANIC_SEARCH', partner: 'Rise Website', c2: 'GOOGLE', country: 'India' }];
+  const run = (from, to) => compute({ sheetRows: rows2, hs: { contacts: [], won: [], open, deals: [] }, from, to }).cur;
+  const oct = run('2026-10-01', '2026-10-31'), dec = run('2026-12-01', '2026-12-31');
+  assert.equal(oct.openDeals, 1); assert.equal(oct.expectedRevenue, 2500); assert.equal(oct.expectedRoas, 2.5); // October lead, at Acceptance Sent in December
+  assert.equal(dec.openDeals, 1); assert.equal(run('2026-11-01', '2026-11-30').openDeals, 0);
+  // o3 is a Rise Website lead whose source is organic search: not counted as open
+});

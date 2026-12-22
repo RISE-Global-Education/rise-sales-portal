@@ -57,7 +57,7 @@ const deal = (id, d, src, amount, stage = '4028500709', country = 'United States
 const hs = {
   contacts: [c(1, '2026-10-06', 'PAID_SOCIAL', 'Meeting Booked', 'leads_us_if_061026_static'), c(2, '2026-10-07', 'PAID_SOCIAL', 'NEW', 'leads_us_if_061026_static'), c(3, '2026-10-07', 'ORGANIC_SEARCH', 'Open Deal'), c(4, '2026-10-08', 'PAID_SEARCH', 'Open Deal')],
   won: [deal(10, '2026-10-09', 'PAID_SOCIAL', 2500, undefined, undefined, 'leads_us_if_061026_static'), deal(11, '2026-10-09', 'DIRECT_TRAFFIC', 2500)],
-  open: [deal(20, null, 'PAID_SOCIAL', 2500, '4440597219', 'United States'), deal(21, null, 'PAID_SOCIAL', 2500, '4056014552', 'India'), deal(22, null, 'ORGANIC_SEARCH', 2500, '4440597219')],
+  open: [deal(20, null, 'PAID_SOCIAL', 2500, '4440597219', 'United States', 'leads_us_if_061026_static'), deal(21, null, 'PAID_SOCIAL', 2500, '4056014552', 'India', 'leads_us_if_061026_static'), deal(22, null, 'ORGANIC_SEARCH', 2500, '4440597219')].map((o) => ({ ...o, leadDay: '2026-10-08' })), // open deals are dated by the day their lead came in
 };
 
 test('metrics are worked out from the raw numbers, per platform', () => {
