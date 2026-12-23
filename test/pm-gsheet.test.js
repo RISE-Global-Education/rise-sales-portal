@@ -55,3 +55,22 @@ test('sync writes the update through the API', async () => {
   try { const r = await g.mirror(() => g.syncRows([e()])); assert.equal(r.status, 'ok'); assert.equal(writes.length, 1); assert.ok(writes[0].data.some((d) => d.range.endsWith('D5') && d.values[0][0] === 7)); }
   finally { global.fetch = real; delete process.env.GOOGLE_SERVICE_ACCOUNT_JSON; }
 });
+test('web app route: reads, writes and inserts through the Apps Script link', async () => {
+  process.env.PM_SHEET_WEBHOOK_URL = 'https://script.example/exec'; process.env.PM_SHEET_WEBHOOK_SECRET = 's3';
+  const real = global.fetch, seen = [];
+  global.fetch = async (url, o) => {
+    const b = JSON.parse(o.body); seen.push(b);
+    if (b.action === 'tabs') return { text: async () => JSON.stringify({ ok: true, tabs: [{ sheetId: 1, title: 'Meta Daily Tracker' }] }) };
+    if (b.action === 'read') return { text: async () => JSON.stringify({ ok: true, values: grid().map((r, i) => (i >= 3 ? [g.serialToIso(r[0]), ...r.slice(1)] : r)) }) };
+    return { text: async () => JSON.stringify({ ok: true }) };
+  };
+  try {
+    assert.ok(g.enabled());
+    let r = await g.mirror(() => g.syncRows([e()])); assert.equal(r.status, 'ok');
+    assert.ok(seen.every((x) => x.secret === 's3'));
+    const put = seen.find((x) => x.action === 'put'); assert.equal(put.row, 4); assert.equal(put.cells[3], 7);
+    seen.length = 0; r = await g.mirror(() => g.syncRows([e({ campaign: 'Beta' })])); assert.equal(r.status, 'ok');
+    assert.ok(seen.some((x) => x.action === 'insert' && x.after === 4));
+    const dateWrite = seen.filter((x) => x.action === 'put').pop(); assert.equal(dateWrite.row, 5); assert.equal(g.serialToIso(dateWrite.cells[0]), '2026-12-16');
+  } finally { global.fetch = real; delete process.env.PM_SHEET_WEBHOOK_URL; delete process.env.PM_SHEET_WEBHOOK_SECRET; }
+});
