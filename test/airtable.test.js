@@ -25,3 +25,12 @@ test('a snapshot saved before this rule still shows and counts Unknown Counselor
   assert.deepEqual([by('a').counselor, by('a').source], ['Direct', 'Direct']);
   assert.deepEqual([by('b').counselor, by('b').source], ['Prep Zone', 'Counsellor']);
 });
+
+test('an already saved snapshot is corrected when it is read (clients, unclaimed list and each win\'s payment record)', () => {
+  const { fixCounselors } = require('../lib/airtable');
+  const u = { id: 'a', counselor: 'Unknown Counselor', source: 'Counsellor' }, r = { id: 'b', counselor: 'Prep Zone', source: 'Counsellor' };
+  const d = fixCounselors({ airtableClients: [u, r], unclaimedDeals: [u], wins: [{ id: 1, pay: u }, { id: 2, pay: r }, { id: 3, pay: null }], other: 5 });
+  assert.deepEqual([d.airtableClients[0].counselor, d.airtableClients[0].source, d.airtableClients[1].source], ['Direct', 'Direct', 'Counsellor']);
+  assert.equal(d.unclaimedDeals[0].source, 'Direct'); assert.equal(d.wins[0].pay.source, 'Direct'); assert.equal(d.wins[1].pay.source, 'Counsellor'); assert.equal(d.wins[2].pay, null); assert.equal(d.other, 5);
+  assert.equal(fixCounselors(null), null);
+});
