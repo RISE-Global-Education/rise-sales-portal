@@ -341,6 +341,7 @@
   .pm-ent-actions { display:flex; gap:8px; margin-top:12px } .pm-ent-actions button { padding:9px 18px; border-radius:999px; font-weight:600; border:1px solid var(--line); background:var(--surface2); cursor:pointer } .pm-ent-actions .go { background:var(--accent); border-color:var(--accent); color:#fff }
   .pm-msg { padding:9px 13px; border-radius:10px; font-size:13px; margin:8px 0 } .pm-msg.ok { background:var(--good-bg); color:var(--good) } .pm-msg.bad { background:var(--bad-bg); color:var(--bad) } .pm-msg.note { background:#F6F3EA; color:var(--ink2) }
   .pm-gap { display:inline-flex; gap:6px; padding:4px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font-size:12px } .pm-gap.late { background:var(--warn-bg); color:var(--warn); border-color:transparent } .pm-gap.ok { color:var(--good) }
+  .pm-ent-row.pm-fbar { grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); align-items:end; margin:6px 0 14px } .pm-ent-row.pm-fbar .wide { grid-column:span 2 }
   @media (max-width:900px) { .pm-ent-row, .pm-ent-row.nums { grid-template-columns:repeat(2, minmax(0, 1fr)) } }
   .pm-t-ent th, .pm-t-ent td { padding-left:10px; padding-right:10px } .pm-t-ent td:last-child { white-space:nowrap } .pm-t-ent td .mini { padding:3px 9px }
 
@@ -1660,12 +1661,12 @@ function pmView(v) {
 // ---------- Performance Marketing: enter ad spend in the portal (editors only: replaces the Excel / Google Sheet) ----------
 const PM_ENT_FIELDS = [['budget', 'Daily budget ($)'], ['spend', 'Amount spent ($)', true], ['impressions', 'Impressions'], ['reach', 'Reach (Meta)'], ['clicks', 'Clicks'], ['leads', 'Leads']];
 function pmEntry(v, P, tabs, wire) {
-  const E = (P.ent = P.ent || { data: null, loading: false, err: '', msg: null, draft: null });
+  const E = (P.ent = P.ent || { data: null, loading: false, err: '', msg: null, draft: null }); E.f = E.f || { platform: '', campaign: '', by: '', q: '', from: '', to: '' }; // E.f = the filters over the entries table (applied on the server, so older entries are found too)
   const yesterday = new Date(Date.now() - 864e5 + 5.5 * 36e5).toISOString().slice(0, 10);
   E.draft = E.draft || { date: yesterday > today ? today : yesterday, platform: 'Meta', campaign: '', budget: '', spend: '', impressions: '', reach: '', clicks: '', leads: '' };
   const load = () => {
     E.loading = true;
-    fetch('/api/pm-spend').then(async (r) => { if (r.status === 401) return authScreen(await r.json().catch(() => ({}))); const j = await r.json().catch(() => ({ error: 'Unexpected answer from the server.' })); E.loading = false; if (j.error) E.err = j.error; else { E.data = j; E.err = ''; } if (S.tab === 'pm' && P.sub === 'entry') pmView($('view')); })
+    fetch('/api/pm-spend?' + new URLSearchParams(Object.fromEntries(Object.entries(E.f).filter(([, x]) => x)))).then(async (r) => { if (r.status === 401) return authScreen(await r.json().catch(() => ({}))); const j = await r.json().catch(() => ({ error: 'Unexpected answer from the server.' })); E.loading = false; if (j.error) E.err = j.error; else { E.data = j; E.err = ''; } if (S.tab === 'pm' && P.sub === 'entry') pmView($('view')); })
       .catch(() => { E.loading = false; E.err = 'Can’t reach the server.'; if (S.tab === 'pm' && P.sub === 'entry') pmView($('view')); });
   };
   if (!E.data && !E.loading && !E.err) { load(); }
@@ -1691,12 +1692,21 @@ function pmEntry(v, P, tabs, wire) {
   const cols = [{ k: 'date', label: 'Date', left: true }, PM_COLS.platform, { k: 'campaign', label: 'Campaign', left: true }, { k: 'spend', label: 'Spend', f: (x) => pmUsd(x, 2) }, { k: 'clicks', label: 'Clicks', f: pmN }, { k: 'leads', label: 'Leads', f: pmN },
     { k: 'act', label: '', f: (x, r) => `<button class="mini" data-pmedit="${r._i}">Edit</button> <button class="mini" data-pmdel="${r._i}">Delete</button>` }];
   const rows = D.rows.map((r, i) => ({ ...r, _i: i, act: '' }));
-  const table = `<section class="sec"><h3>Entries${D.total > D.rows.length ? ` (latest ${pmN(D.rows.length)} of ${pmN(D.total)})` : ` (${pmN(D.total)})`}</h3>${pmTable('ent', cols, rows)}</section>`;
+  const F = E.f, filtered = Object.values(F).some((x) => x), sel = (k, label, opts) => `<label class="pm-f"><span>${label}</span><select data-pmf="${k}"><option value="">All</option>${opts.map((o) => `<option${o === F[k] ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+  const campOpts = F.platform ? (D.campaigns[F.platform] || []) : [...new Set(Object.values(D.campaigns).flat())].sort();
+  const fbar = `<div class="pm-ent-row pm-fbar">${sel('platform', 'Platform', D.platforms)}${sel('campaign', 'Campaign', campOpts)}${sel('by', 'Entered by', D.people || [])}
+    <label class="pm-f"><span>From</span><input type="date" data-pmf="from" value="${esc(F.from)}" min="2026-10-06" max="${today}"></label>
+    <label class="pm-f"><span>To</span><input type="date" data-pmf="to" value="${esc(F.to)}" min="2026-10-06" max="${today}"></label>
+    <label class="pm-f wide"><span>Search</span><input type="text" data-pmf="q" value="${esc(F.q)}" placeholder="Campaign, date, platform or person (press Enter)" autocomplete="off"></label>
+    ${filtered ? '<button class="mini" data-pmfclear="1" style="align-self:flex-end">Clear filters</button>' : ''}</div>`;
+  const table = `<section class="sec"><h3>Entries${filtered ? ` (${pmN(D.total)} match${D.total === 1 ? 'es' : ''}${D.total > D.rows.length ? `, showing the latest ${pmN(D.rows.length)}` : ''})` : D.total > D.rows.length ? ` (latest ${pmN(D.rows.length)} of ${pmN(D.total)})` : ` (${pmN(D.total)})`}</h3>${fbar}${D.rows.length ? pmTable('ent', cols, rows) : '<div class="empty"><b>No entries match</b>Change or clear the filters to see more.</div>'}</section>`;
   const logRow = (l) => `<tr><td class="l">${esc(pmWhen(l.at))}</td><td class="l">${esc(l.by)}</td><td class="l">${esc(l.action)}</td><td class="l">${esc((l.after || l.before).platform)} · ${esc((l.after || l.before).campaign)} · ${esc(pmDay((l.after || l.before).date, true))}</td><td>${l.before ? pmUsd(l.before.spend, 2) : '—'}</td><td>${l.after ? pmUsd(l.after.spend, 2) : '—'}</td></tr>`;
   const log = `<section class="sec"><h3>Change log</h3>${D.log.length ? `<div class="scroller pm-scroll"><table><thead><tr><th class="l">When</th><th class="l">Who</th><th class="l">What</th><th class="l">Entry</th><th>Spend before</th><th>Spend after</th></tr></thead><tbody>${D.log.map(logRow).join('')}</tbody></table></div>` : '<div class="empty"><b>No changes yet</b>Every add, edit and delete made here shows up in this list.</div>'}</section>`;
   v.innerHTML = tabs + `<div class="pm-fresh">${status}</div>` + (D.saved ? '' : '<div class="pm-msg note">Showing the numbers imported from the Excel tracker. The first thing you save here becomes the portal’s own spend record, with that history kept.</div>') + form + table + log;
   wire();
 
+  v.querySelectorAll('[data-pmf]').forEach((el) => { el.onchange = () => { E.f[el.dataset.pmf] = el.value.trim(); if (el.dataset.pmf === 'platform' && E.f.campaign && !(D.campaigns[E.f.platform] || []).includes(E.f.campaign)) E.f.campaign = ''; if (E.f.from && E.f.to && E.f.from > E.f.to) { E.f.to = E.f.from; } E.msg = null; load(); }; });
+  const clr = v.querySelector('[data-pmfclear]'); if (clr) clr.onclick = () => { E.f = { platform: '', campaign: '', by: '', q: '', from: '', to: '' }; load(); };
   const refresh = () => { E.data = null; E.err = ''; P.key = ''; P.data = null; render(); }; // other tabs must recompute from the new numbers
   const read = () => v.querySelectorAll('[data-ef]').forEach((el) => { d[el.dataset.ef] = el.value; });
   v.querySelectorAll('[data-ef]').forEach((el) => { el.onchange = () => { read(); E.msg = null; if (el.dataset.ef === 'platform' && el.value === '__new') { const nm = prompt('Name of the new platform (for example TikTok or LinkedIn):'); d.platform = nm && nm.trim() ? nm.trim() : 'Meta'; E.newPlat = !!(nm && nm.trim()); } else if (el.dataset.ef === 'platform') E.newPlat = false; if (['platform', 'date', 'campaign'].includes(el.dataset.ef)) render(); }; });
