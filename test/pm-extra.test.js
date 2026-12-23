@@ -270,3 +270,14 @@ test('a range that starts before the tracker (All time) starts at the first day 
   assert.equal(all.weekly.length, same.weekly.length); // not ten thousand empty days
   assert.equal(all.cur.spend, same.cur.spend);
 });
+
+test('a raised discrepancy is e-mailed to marketing, sales and the founders, each address once', () => {
+  const keep = ['PM_ALERT_FOUNDERS', 'PM_ALERT_MARKETING', 'PM_ALERT_SALES'].map((k) => [k, process.env[k]]);
+  try {
+    for (const [k] of keep) delete process.env[k];
+    const alerts = require('../lib/pm-alerts');
+    assert.deepEqual(alerts.discrepancyTo().sort(), ['arth@riseresearch.com', 'sanjay@riseresearch.com', 'shreyans@riseresearch.com', 'yash@riseresearch.com']);
+    process.env.PM_ALERT_FOUNDERS = 'yash@riseresearch.com, Arth@riseresearch.com'; // Arth is also sales: still only once
+    assert.deepEqual(alerts.discrepancyTo().sort(), ['arth@riseresearch.com', 'sanjay@riseresearch.com', 'yash@riseresearch.com']);
+  } finally { for (const [k, v] of keep) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
+});
