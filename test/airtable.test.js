@@ -15,3 +15,13 @@ test('a real counsellor stays a counsellor; Direct and no counsellor are Direct'
 test('the lead-source rule uses the same definition', () => {
   assert.equal(isDirect('Unknown Counselor'), true); assert.equal(isDirect('Direct'), true); assert.equal(isDirect(''), true); assert.equal(isDirect('Prep Zone'), false);
 });
+
+test('a snapshot saved before this rule still shows and counts Unknown Counselor as Direct', () => {
+  const { build } = require('../lib/build');
+  const h = { owners: {}, postCallEmails: [], leads: [], meetings: [], meetingContacts: {}, deals: [], dealMoves: [], openDeals: [], tasks: [], stages: [], contactEmails: {}, portalId: 1,
+    clients: [{ id: 'a', name: 'Old', studentEmail: 'o@x.com', parentEmail: '', clientDate: '2026-12-22', status: 'Completed', pkg: 'Premium', counselor: 'Unknown Counselor', source: 'Counsellor' },
+              { id: 'b', name: 'Real', studentEmail: 'r@x.com', parentEmail: '', clientDate: '2026-12-22', status: 'Completed', pkg: 'Premium', counselor: 'Prep Zone', source: 'Counsellor' }] };
+  const c = build(h, []).airtableClients, by = (id) => c.find((x) => x.id === id);
+  assert.deepEqual([by('a').counselor, by('a').source], ['Direct', 'Direct']);
+  assert.deepEqual([by('b').counselor, by('b').source], ['Prep Zone', 'Counsellor']);
+});
