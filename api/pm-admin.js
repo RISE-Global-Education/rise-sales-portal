@@ -47,10 +47,10 @@ module.exports = async (req, res) => {
     const b = await body(req), kind = b.kind, act = b.action;
     if (kind === 'discrepancies' && act === 'raise') {
       const entry = await ledger.raise(user, b);
-      // tell the marketing editors; never from a local test run (REPORTS_ENABLED=false) or without SMTP
+      // tell the marketing editors and the founders (PM_ALERT_MARKETING / _SALES / _FOUNDERS); never from a local test run (REPORTS_ENABLED=false) or without SMTP
       let notified = 0;
       if (process.env.REPORTS_ENABLED !== 'false' && mailer.configured()) {
-        const to = alerts.TO(); const list = [...to.marketing, ...to.sales];
+        const list = alerts.discrepancyTo();
         await mailer.send(list.join(','), `Performance Marketing discrepancy: ${entry.area}`, `<p><b>${entry.area}</b>${entry.platform ? ' (' + entry.platform + ')' : ''} raised by ${entry.createdBy}</p><p>${String(entry.message).replace(/[<>&]/g, '')}</p>`, `${entry.area}: ${entry.message}`);
         notified = list.length;
       }
