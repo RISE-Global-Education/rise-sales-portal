@@ -309,3 +309,9 @@ test('the limits can be changed with PM_UNQUALIFIED_MAX_PCT and PM_UNQUALIFIED_M
     assert.equal(c.flagUnqualified, true); // 50% > 30% with 4 >= 3 leads
   } finally { for (const [k, v] of [['PM_UNQUALIFIED_MAX_PCT', keep[0]], ['PM_UNQUALIFIED_MIN_LEADS', keep[1]]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
 });
+
+test('the "(no campaign name)" row is never flagged, even when most of its leads are Unqualified', () => {
+  const contacts = Array.from({ length: 12 }, (_, i) => ({ id: 'n' + i, d: '2026-11-10', src: 'PAID_SEARCH', st: 'UNQUALIFIED', country: 'India', grade: 'Grade 9', name: 'N' + i, email: 'n' + i + '@x.com' }));
+  const r = compute({ sheetRows: [{ date: '2026-11-10', platform: 'Google', campaign: 'G1', spend: 5, budget: 0, impressions: 10, clicks: 1, reach: 0, leads: 1 }], hs: { ...hs, contacts, won: [], open: [], deals: [] }, from: '2026-11-01', to: '2026-11-30' }).campaigns.find((x) => x.campaign === '(no campaign name)');
+  assert.ok(r && r.crmLeads === 12 && r.unqualifiedPct === 100); assert.equal(r.flagUnqualified, false);
+});

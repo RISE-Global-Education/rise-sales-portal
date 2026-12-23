@@ -1633,7 +1633,7 @@ function pmView(v) {
     const all = d.campaigns || [], cf = P.cf || 'all';
     const list = all.filter((c) => (cf === 'spend' ? c.spend > 0 : cf === 'nospend' ? !(c.spend > 0) : cf === 'flag' ? c.flagUnqualified : true)), nFlag = all.filter((c) => c.flagUnqualified).length;
     const sum = (k) => list.reduce((s, c) => s + (c[k] || 0), 0), T = { spend: sum('spend'), clicks: sum('clicks'), leads: sum('leads'), crmLeads: sum('crmLeads'), qualified: sum('qualified'), unqualified: sum('unqualified'), won: sum('won'), revenue: sum('revenue') };
-    T.unqualifiedPct = T.crmLeads ? (T.unqualified / T.crmLeads) * 100 : null; T.campaign = `Total · ${list.length} campaign${list.length === 1 ? '' : 's'}`; T.cpl = T.leads ? T.spend / T.leads : null; T.cpql = T.qualified ? T.spend / T.qualified : null; T.cac = T.won ? T.spend / T.won : null; T.roas = T.spend ? T.revenue / T.spend : null;
+    T.inTracker = true; T.unqualifiedPct = T.crmLeads ? (T.unqualified / T.crmLeads) * 100 : null; T.campaign = `Total · ${list.length} campaign${list.length === 1 ? '' : 's'}`; T.cpl = T.leads ? T.spend / T.leads : null; T.cpql = T.qualified ? T.spend / T.qualified : null; T.cac = T.won ? T.spend / T.won : null; T.roas = T.spend ? T.revenue / T.spend : null;
     const maxSp = Math.max(1, ...list.map((c) => c.spend || 0));
     const top = list.filter((c) => c.spend > 0).sort((a, b) => b.spend - a.spend)[0], best = list.filter((c) => c.qualified > 0 && c.spend > 0).sort((a, b) => a.cpql - b.cpql)[0], win = list.filter((c) => c.won > 0).sort((a, b) => b.revenue - a.revenue)[0];
     const sc = (lab, v, sub2) => `<div class="pm-sc"><span>${lab}</span><b>${v}</b><small>${sub2}</small></div>`;
