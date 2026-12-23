@@ -1700,7 +1700,7 @@ function pmEntry(v, P, tabs, wire) {
   const refresh = () => { E.data = null; E.err = ''; P.key = ''; P.data = null; render(); }; // other tabs must recompute from the new numbers
   const read = () => v.querySelectorAll('[data-ef]').forEach((el) => { d[el.dataset.ef] = el.value; });
   v.querySelectorAll('[data-ef]').forEach((el) => { el.onchange = () => { read(); E.msg = null; if (el.dataset.ef === 'platform' && el.value === '__new') { const nm = prompt('Name of the new platform (for example TikTok or LinkedIn):'); d.platform = nm && nm.trim() ? nm.trim() : 'Meta'; E.newPlat = !!(nm && nm.trim()); } else if (el.dataset.ef === 'platform') E.newPlat = false; if (['platform', 'date', 'campaign'].includes(el.dataset.ef)) render(); }; });
-  const post = async (payload, okText) => { E.msg = null; try { const j = await api('/api/pm-spend', payload); E.msg = { ok: true, text: okText(j) }; return true; } catch (e) { E.msg = { ok: false, text: e.message }; render(); return false; } };
+  const post = async (payload, okText) => { E.msg = null; try { const j = await api('/api/pm-spend', payload); const sh = j.sheet || {}; E.msg = sh.status === 'error' ? { ok: false, text: okText(j) + ' ⚠ Saved here, but the Google Sheet was not updated (' + sh.message + '). Save again to retry.' } : { ok: true, text: okText(j) + (sh.status === 'ok' ? ' Google Sheet updated.' : '') }; return true; } catch (e) { E.msg = { ok: false, text: e.message }; render(); return false; } };
   v.querySelector('[data-pment=clear]').onclick = () => { E.draft = null; E.msg = null; render(); };
   v.querySelector('[data-pment=save]').onclick = async () => {
     read();
