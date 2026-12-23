@@ -74,3 +74,53 @@ test('web app route: reads, writes and inserts through the Apps Script link', as
     const dateWrite = seen.filter((x) => x.action === 'put').pop(); assert.equal(dateWrite.row, 5); assert.equal(g.serialToIso(dateWrite.cells[0]), '2026-12-16');
   } finally { global.fetch = real; delete process.env.PM_SHEET_WEBHOOK_URL; delete process.env.PM_SHEET_WEBHOOK_SECRET; }
 });
+
+test('a campaign typed as a formula stays text', () => {
+  const p = g.planUpsert(grid(), e({ campaign: '=HYPERLINK("x")', date: '2026-12-17' }));
+  assert.equal(p.cells[1], "'=HYPERLINK(\"x\")");
+});
+test('a day before the first day of the tab is refused, not appended at the bottom', () => {
+  assert.match(g.planUpsert(grid(), e({ date: '2026-12-01' })).error, /before the first day/);
+});
+test('a day after the last day inserts under the last day', () => {
+  const p = g.planUpsert(grid(), e({ date: '2026-12-20', campaign: 'New' }));
+  assert.equal(p.kind, 'insert'); assert.equal(p.after, 5);
+});
+test('a platform with no tab is reported, never "updated"', async () => {
+  process.env.PM_SHEET_WEBHOOK_URL = 'https://script.example/exec'; process.env.PM_SHEET_WEBHOOK_SECRET = 's3';
+  const real = global.fetch;
+  global.fetch = async (u, o) => ({ text: async () => JSON.stringify({ ok: true, tabs: [{ sheetId: 1, title: 'Meta Daily Tracker' }] }) });
+  try { const r = await g.mirror(() => g.syncRows([e({ platform: 'TikTok' })])); assert.equal(r.status, 'error'); assert.match(r.message, /no "TikTok" tab/); }
+  finally { global.fetch = real; delete process.env.PM_SHEET_WEBHOOK_URL; delete process.env.PM_SHEET_WEBHOOK_SECRET; }
+});
+test('web app writes carry a check of the row date; a refused check is reported', async () => {
+  process.env.PM_SHEET_WEBHOOK_URL = 'https://script.example/exec'; process.env.PM_SHEET_WEBHOOK_SECRET = 's3';
+  const real = global.fetch, seen = [];
+  global.fetch = async (u, o) => {
+    const b = JSON.parse(o.body); seen.push(b);
+    if (b.action === 'tabs') return { text: async () => JSON.stringify({ ok: true, tabs: [{ sheetId: 1, title: 'Meta Daily Tracker' }] }) };
+    if (b.action === 'read') return { text: async () => JSON.stringify({ ok: true, values: grid().map((r, i) => (i >= 3 ? [g.serialToIso(r[0]), ...r.slice(1)] : r)) }) };
+    return { text: async () => JSON.stringify({ ok: false, error: 'the sheet changed while saving, please save again' }) };
+  };
+  try { const r = await g.mirror(() => g.syncRows([e()])); assert.equal(r.status, 'error'); assert.match(r.message, /changed while saving/); assert.deepEqual(seen.find((x) => x.action === 'put').check, { col: 0, value: '2026-12-16' }); }
+  finally { global.fetch = real; delete process.env.PM_SHEET_WEBHOOK_URL; delete process.env.PM_SHEET_WEBHOOK_SECRET; }
+});
+test('several rows of one save read each tab once and see each other', async () => {
+  process.env.PM_SHEET_WEBHOOK_URL = 'https://script.example/exec'; process.env.PM_SHEET_WEBHOOK_SECRET = 's3';
+  const real = global.fetch, seen = [];
+  global.fetch = async (u, o) => {
+    const b = JSON.parse(o.body); seen.push(b);
+    if (b.action === 'tabs') return { text: async () => JSON.stringify({ ok: true, tabs: [{ sheetId: 1, title: 'Meta Daily Tracker' }] }) };
+    if (b.action === 'read') return { text: async () => JSON.stringify({ ok: true, values: grid().map((r, i) => (i >= 3 ? [g.serialToIso(r[0]), ...r.slice(1)] : r)) }) };
+    return { text: async () => JSON.stringify({ ok: true }) };
+  };
+  try {
+    // 2 rows for the empty 15 Dec: the first fills the empty row, the second must NOT fill it again (it is a different campaign, so it inserts)
+    const r = await g.mirror(() => g.syncRows([e({ date: '2026-12-15', campaign: 'A' }), e({ date: '2026-12-15', campaign: 'B' })]));
+    assert.equal(r.status, 'ok'); assert.equal(seen.filter((x) => x.action === 'read').length, 1); // one read for both rows
+    assert.ok(seen.some((x) => x.action === 'insert'));
+    // and the same campaign twice in one save updates one row instead of making two
+    seen.length = 0; await g.mirror(() => g.syncRows([e({ date: '2026-12-15', campaign: 'C' }), e({ date: '2026-12-15', campaign: 'C', spend: 9 })]));
+    assert.ok(!seen.some((x) => x.action === 'insert')); assert.equal(seen.filter((x) => x.action === 'read').length, 1);
+  } finally { global.fetch = real; delete process.env.PM_SHEET_WEBHOOK_URL; delete process.env.PM_SHEET_WEBHOOK_SECRET; }
+});
