@@ -107,3 +107,22 @@ test('a failing Google Sheet never stops the portal from saving, and saving agai
     const d = await spend.remove(user, row()); assert.equal(d.ok, true); assert.ok(d.sheet.status); // delete still works
   } finally { global.fetch = real; delete process.env.PM_SHEET_WEBHOOK_URL; delete process.env.PM_SHEET_WEBHOOK_SECRET; }
 });
+
+test('the entry screen filters by platform, campaign, who entered it, dates and search text', async () => {
+  reset();
+  const other = { name: 'Arth', email: 'arth@riseresearch.com', pm: 'edit' };
+  await spend.upsert(user, [row({ date: '2026-12-10', campaign: 'LEADS_US_A' }), row({ date: '2026-12-11', campaign: 'LEADS_UK_B' }), row({ date: '2026-12-11', platform: 'Google', campaign: 'Search Brand' })]);
+  await spend.upsert(other, [row({ date: '2026-12-12', campaign: 'LEADS_US_A', spend: 10 })]);
+  const n = async (f, a, b) => (await spend.overview(a, b, f)).total;
+  assert.equal(await n({}), 4);
+  assert.equal(await n({ platform: 'Google' }), 1);
+  assert.equal(await n({ campaign: 'leads_us_a' }), 2); // capitals do not matter
+  assert.equal(await n({ by: 'Arth' }), 1);
+  assert.equal(await n({ q: 'brand' }), 1);
+  assert.equal(await n({ q: 'arth' }), 1); // search also looks at who entered it
+  assert.equal(await n({ q: '2026-12-11' }), 2);
+  assert.equal(await n({ platform: 'Meta' }, '2026-12-11', '2026-12-12'), 2);
+  assert.equal(await n({ platform: 'Meta', campaign: 'LEADS_UK_B', by: 'Sanjay' }), 1);
+  assert.equal(await n({ platform: 'TikTok' }), 0);
+  const o = await spend.overview(null, null, {}); assert.deepEqual(o.people, ['Arth', 'Sanjay']);
+});

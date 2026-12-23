@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
   if (!user) return;
   try {
     if (user.pm !== 'edit') return json(res, 403, { error: 'Only the marketing editors can enter spend.' });
-    if (req.method === 'GET') { const q = query(req), day = (d) => (/^\d{4}-\d\d-\d\d$/.test(d || '') ? d : null); return json(res, 200, await spend.overview(day(q.from), day(q.to))); }
+    if (req.method === 'GET') { const q = query(req), day = (d) => (/^\d{4}-\d\d-\d\d$/.test(d || '') ? d : null); const t = (x) => String(x || '').slice(0, 120); return json(res, 200, await spend.overview(day(q.from), day(q.to), { platform: t(q.platform), campaign: t(q.campaign), by: t(q.by), q: t(q.q) })); }
     if (req.method !== 'POST') return json(res, 405, { error: 'GET or POST' });
     const b = await body(req);
     if (b.action === 'delete') return json(res, 200, await spend.remove(user, b));
