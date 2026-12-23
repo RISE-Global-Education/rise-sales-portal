@@ -1369,6 +1369,7 @@ const pmWhen = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { day: 'n
 const pmDay = (iso, withYear) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 const pmDays = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5) + 1;
 const PM_TIPS = {
+  unqualified: 'Share of this campaign’s HubSpot leads (created in the selected dates) whose Lead Status is Unqualified. A campaign is flagged when more than 50% are Unqualified and it has at least 10 leads. It follows the current HubSpot status, so it can change as reps update leads.',
   spend: 'Total advertising spend in the selected dates, from the Daily Lead Tracker.',
   leads: 'Leads reported by the ad platform in the Daily Lead Tracker (form submits / conversions).',
   avgDailySpend: 'Average spend per day = total spend ÷ the days in the selected dates that the tracker covers (days after the last entry are not counted).',
@@ -1535,7 +1536,8 @@ const PM_COLS = {
   eroas: { k: 'expectedRoas', label: 'Expected ROAS', f: pmX, tip: PM_TIPS.expectedRoas },
   meet: { k: 'meetings', label: 'Meetings booked', f: (v, r) => (r && r.meetingsNA ? '—' : pmN(v)), tip: PM_TIPS.meetings }, taken: { k: 'meetingsTaken', label: 'Meetings taken', f: (v, r) => (r && r.meetingsNA ? '—' : pmN(v)), tip: PM_TIPS.meetingsTaken }, cpm: { k: 'cpMeeting', label: 'Cost / meeting', f: (v) => pmUsd(v), tip: PM_TIPS.cpMeeting },
 };
-const pmCampCol = { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => esc(v2) + (r.inTracker ? '' : ' <span class="pill na" title="Seen on HubSpot leads but not in the ad tracker">not in tracker</span>') };
+const pmCampCol = { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => esc(v2) + (r.inTracker ? '' : ' <span class="pill na" title="Seen on HubSpot leads but not in the ad tracker">not in tracker</span>') + (r.flagUnqualified ? ' <span class="pill bad" title="More than half of this campaign’s HubSpot leads are Unqualified">⚠ mostly unqualified</span>' : '') };
+    const unqCol = { k: 'unqualifiedPct', label: 'Unqualified', tip: PM_TIPS.unqualified, f: (v2, r) => (v2 == null ? '—' : `<span class="${r.flagUnqualified ? 'pill bad' : ''}">${Math.round(v2)}%</span> <small style="color:var(--mute)">(${pmN(r.unqualified)})</small>`) };
 
 // ----- the tab -----
 function pmView(v) {
@@ -1629,17 +1631,17 @@ function pmView(v) {
     html += pmReports(d, P);
   } else if (sub === 'campaigns') {
     const all = d.campaigns || [], cf = P.cf || 'all';
-    const list = all.filter((c) => (cf === 'spend' ? c.spend > 0 : cf === 'nospend' ? !(c.spend > 0) : true));
-    const sum = (k) => list.reduce((s, c) => s + (c[k] || 0), 0), T = { spend: sum('spend'), clicks: sum('clicks'), leads: sum('leads'), crmLeads: sum('crmLeads'), qualified: sum('qualified'), won: sum('won'), revenue: sum('revenue') };
-    T.campaign = `Total · ${list.length} campaign${list.length === 1 ? '' : 's'}`; T.cpl = T.leads ? T.spend / T.leads : null; T.cpql = T.qualified ? T.spend / T.qualified : null; T.cac = T.won ? T.spend / T.won : null; T.roas = T.spend ? T.revenue / T.spend : null;
+    const list = all.filter((c) => (cf === 'spend' ? c.spend > 0 : cf === 'nospend' ? !(c.spend > 0) : cf === 'flag' ? c.flagUnqualified : true)), nFlag = all.filter((c) => c.flagUnqualified).length;
+    const sum = (k) => list.reduce((s, c) => s + (c[k] || 0), 0), T = { spend: sum('spend'), clicks: sum('clicks'), leads: sum('leads'), crmLeads: sum('crmLeads'), qualified: sum('qualified'), unqualified: sum('unqualified'), won: sum('won'), revenue: sum('revenue') };
+    T.unqualifiedPct = T.crmLeads ? (T.unqualified / T.crmLeads) * 100 : null; T.campaign = `Total · ${list.length} campaign${list.length === 1 ? '' : 's'}`; T.cpl = T.leads ? T.spend / T.leads : null; T.cpql = T.qualified ? T.spend / T.qualified : null; T.cac = T.won ? T.spend / T.won : null; T.roas = T.spend ? T.revenue / T.spend : null;
     const maxSp = Math.max(1, ...list.map((c) => c.spend || 0));
     const top = list.filter((c) => c.spend > 0).sort((a, b) => b.spend - a.spend)[0], best = list.filter((c) => c.qualified > 0 && c.spend > 0).sort((a, b) => a.cpql - b.cpql)[0], win = list.filter((c) => c.won > 0).sort((a, b) => b.revenue - a.revenue)[0];
     const sc = (lab, v, sub2) => `<div class="pm-sc"><span>${lab}</span><b>${v}</b><small>${sub2}</small></div>`;
     const strip = `<div class="pm-strip">${sc('Campaigns', pmN(list.length), `${pmN(list.filter((c) => c.spend > 0).length)} with spend`)}${sc('Biggest spend', top ? esc(top.campaign) : '—', top ? `${pmUsd(top.spend)} · ${esc(top.platform)}` : 'no spend in these dates')}${sc('Lowest cost per qualified lead', best ? pmUsd(best.cpql, 0) : '—', best ? esc(best.campaign) : 'no qualified leads yet')}${sc('Most revenue', win ? pmUsd(win.revenue) : '—', win ? `${esc(win.campaign)} · ${pmN(win.won)} won` : 'no closed won yet')}</div>`;
-    const chips = `<div class="pm-fg"><span>Show</span><div class="pm-seg">${[['all', 'All'], ['spend', 'With spend'], ['nospend', 'No spend']].map(([id, lab]) => `<button data-pmcf="${id}" aria-pressed="${cf === id}">${lab}</button>`).join('')}</div></div>`;
-    const nameCol = { k: 'campaign', label: 'Campaign', left: true, f: (v2, r) => esc(v2) + (r.inTracker ? '' : ' <span class="pill na" title="Seen on HubSpot leads but not in the ad tracker">not in tracker</span>') };
+    const chips = `<div class="pm-fg"><span>Show</span><div class="pm-seg">${[['all', 'All'], ['spend', 'With spend'], ['nospend', 'No spend'], ['flag', `Flagged${nFlag ? ' (' + nFlag + ')' : ''}`]].map(([id, lab]) => `<button data-pmcf="${id}" aria-pressed="${cf === id}">${lab}</button>`).join('')}</div></div>`;
+    const nameCol = pmCampCol;
     const roasCol = { ...PM_COLS.roas, f: (v2) => (v2 == null ? '—' : `<span class="pill ${v2 >= 1 ? 'good' : v2 > 0 ? 'warn' : 'na'}">${pmX(v2)}</span>`) };
-    const cols = [nameCol, PM_COLS.platform, PM_COLS.spend, PM_COLS.clicks, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, roasCol];
+    const cols = [nameCol, PM_COLS.platform, PM_COLS.spend, PM_COLS.clicks, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, unqCol, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, roasCol];
     html += `${strip}<section class="sec"><div class="pm-sechead"><div><h3>All campaigns</h3></div>${chips}</div>${pmTable('camp', cols, list, T)}</section>`;
   } else {
     html += zoomBar + chartsHtml + `<p class="pm-lead">${esc(pmDay(d.range[0], true))} – ${esc(pmDay(d.range[1], true))}. The note under each number compares with ${esc(pmDay(d.prevRange[0], true))} – ${esc(pmDay(d.prevRange[1], true))}.</p>` + pmTiles(d, sub !== 'overview');
@@ -1647,7 +1649,7 @@ function pmView(v) {
       html += `<section class="sec"><h3>By platform</h3>${pmTable('plat', [PM_COLS.platform, PM_COLS.spend, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.meet, PM_COLS.taken, PM_COLS.cpm, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas, PM_COLS.eroas], d.byPlatform)}</section>`;
       html += `<section class="sec"><h3>Channels outside paid ads</h3><p>Leads and sales from every other source, tracked separately. They are not part of any paid number above.</p>${pmTable('chan', [{ k: 'channel', label: 'Channel', left: true }, { k: 'leads', label: 'Leads', f: pmN, tip: 'HubSpot contacts created in the selected dates from this source.' }, { k: 'qualified', label: 'Qualified', f: pmN, tip: PM_TIPS.qualified }, { k: 'won', label: 'Closed won', f: pmN, tip: 'Closed Won deals closed in the selected dates from this source.' }, { k: 'revenue', label: 'Revenue', f: (v2) => pmUsd(v2), tip: PM_TIPS.revenue }], d.channels)}</section>`;
     } else {
-      html += `<section class="sec"><h3>${esc((PM_SUBS.find((x) => x[0] === sub) || [])[1] || 'Platform')} campaigns</h3>${pmTable('camp', [pmCampCol, PM_COLS.spend, PM_COLS.clicks, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas], d.campaigns)}</section>`;
+      html += `<section class="sec"><h3>${esc((PM_SUBS.find((x) => x[0] === sub) || [])[1] || 'Platform')} campaigns</h3>${pmTable('camp', [pmCampCol, PM_COLS.spend, PM_COLS.clicks, PM_COLS.leads, PM_COLS.cpl, PM_COLS.crm, PM_COLS.qualified, unqCol, PM_COLS.cpql, PM_COLS.won, PM_COLS.revenue, PM_COLS.cac, PM_COLS.roas], d.campaigns)}</section>`;
     }
   }
   const nc = d.paidNoCampaign || {};

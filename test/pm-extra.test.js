@@ -281,3 +281,31 @@ test('a raised discrepancy is e-mailed to marketing, sales and the founders, eac
     assert.deepEqual(alerts.discrepancyTo().sort(), ['arth@riseresearch.com', 'sanjay@riseresearch.com', 'yash@riseresearch.com']);
   } finally { for (const [k, v] of keep) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
 });
+
+test('a campaign is flagged when more than 50% of its HubSpot leads are Unqualified (and it has at least 10 leads)', () => {
+  const mk = (n, camp, statuses) => Array.from({ length: n }, (_, i) => ({ id: camp + i, d: '2026-11-10', src: 'PAID_SOCIAL', c2: camp, st: statuses[i % statuses.length], country: 'India', grade: 'Grade 9', name: 'L' + i, email: camp + i + '@x.com' }));
+  const sheetRows = ['BAD', 'EDGE', 'GOOD', 'TINY', 'NEWS'].map((c) => ({ date: '2026-11-10', platform: 'Meta', campaign: c, spend: 10, budget: 0, impressions: 100, clicks: 5, reach: 0, leads: 5 }));
+  const contacts = [
+    ...mk(12, 'BAD', ['UNQUALIFIED', 'UNQUALIFIED', 'OPEN_DEAL']),   // 8 of 12 = 66.7%  -> flag
+    ...mk(10, 'EDGE', ['UNQUALIFIED', 'NEW']),                        // 5 of 10 = exactly 50%  -> NOT flagged (more than 50% needed)
+    ...mk(10, 'GOOD', ['UNQUALIFIED', 'OPEN_DEAL', 'OPEN_DEAL']),     // 4 of 10 = 40% -> not flagged
+    ...mk(3, 'TINY', ['UNQUALIFIED']),                                // 100% but only 3 leads -> not flagged
+    ...mk(12, 'NEWS', ['NEW', 'ATTEMPTED_TO_CONTACT', 'No longer Interested']), // nothing Unqualified: New / Attempted / No longer interested do not count
+  ];
+  const c = compute({ sheetRows, hs: { ...hs, contacts, won: [], open: [], deals: [] }, from: '2026-11-01', to: '2026-11-30' }).campaigns;
+  const by = (n) => c.find((x) => x.campaign === n);
+  assert.equal(by('BAD').flagUnqualified, true); assert.equal(by('BAD').unqualified, 8); assert.equal(by('BAD').crmLeads, 12); assert.ok(Math.abs(by('BAD').unqualifiedPct - 66.67) < 0.1);
+  assert.equal(by('EDGE').flagUnqualified, false); assert.equal(by('EDGE').unqualifiedPct, 50);
+  assert.equal(by('GOOD').flagUnqualified, false);
+  assert.equal(by('TINY').flagUnqualified, false); assert.equal(by('TINY').unqualifiedPct, 100);
+  assert.equal(by('NEWS').flagUnqualified, false); assert.equal(by('NEWS').unqualified, 0);
+});
+test('the limits can be changed with PM_UNQUALIFIED_MAX_PCT and PM_UNQUALIFIED_MIN_LEADS', () => {
+  const keep = [process.env.PM_UNQUALIFIED_MAX_PCT, process.env.PM_UNQUALIFIED_MIN_LEADS];
+  try {
+    process.env.PM_UNQUALIFIED_MAX_PCT = '30'; process.env.PM_UNQUALIFIED_MIN_LEADS = '3';
+    const contacts = Array.from({ length: 4 }, (_, i) => ({ id: 'x' + i, d: '2026-11-10', src: 'PAID_SOCIAL', c2: 'LEADS_A', st: i < 2 ? 'UNQUALIFIED' : 'NEW', country: 'India', grade: 'Grade 9', name: 'X' + i, email: i + '@x.com' }));
+    const c = compute({ sheetRows: rows, hs: { ...hs, contacts, won: [], open: [], deals: [] }, from: '2026-11-01', to: '2026-11-30' }).campaigns.find((x) => x.campaign === 'LEADS_A');
+    assert.equal(c.flagUnqualified, true); // 50% > 30% with 4 >= 3 leads
+  } finally { for (const [k, v] of [['PM_UNQUALIFIED_MAX_PCT', keep[0]], ['PM_UNQUALIFIED_MIN_LEADS', keep[1]]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
+});
