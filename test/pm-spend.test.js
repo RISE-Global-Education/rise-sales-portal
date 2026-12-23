@@ -18,7 +18,7 @@ const rejects = async (p, re) => { try { await p; } catch (e) { assert.equal(e.s
 
 test('adds a row, reads it back, and every number is computed from it', async () => {
   reset();
-  assert.deepEqual(await spend.upsert(user, [row()]), { added: 1, changed: 0, unchanged: 0 });
+  assert.deepEqual(await spend.upsert(user, [row()]), { added: 1, changed: 0, unchanged: 0, sheet: { status: 'off' } });
   const o = await spend.overview();
   assert.equal(o.rows.length, 1); assert.equal(o.rows[0].by, 'Sanjay'); assert.deepEqual(o.campaigns.Meta, ['LEADS_US_TEST']); assert.equal(o.lastDay.Meta, '2026-12-10');
   const loaded = await sheet.load();
@@ -54,11 +54,11 @@ test('the same campaign typed with other capitals keeps the existing spelling, a
   reset();
   await spend.upsert(user, [row()]);
   const r = await spend.upsert(user, [row({ campaign: 'leads_us_test', spend: 120 })]);
-  assert.deepEqual(r, { added: 0, changed: 1, unchanged: 0 });
+  assert.deepEqual(r, { added: 0, changed: 1, unchanged: 0, sheet: { status: 'off' } });
   const o = await spend.overview();
   assert.equal(o.rows.length, 1); assert.equal(o.rows[0].campaign, 'LEADS_US_TEST'); assert.equal(o.rows[0].spend, 120);
   const last = o.log[0]; assert.equal(last.action, 'changed'); assert.equal(last.before.spend, 90.5); assert.equal(last.after.spend, 120);
-  assert.deepEqual(await spend.upsert(user, [row({ spend: 120 })]), { added: 0, changed: 0, unchanged: 1 }); // saving the same numbers again does nothing
+  assert.deepEqual(await spend.upsert(user, [row({ spend: 120 })]), { added: 0, changed: 0, unchanged: 1, sheet: { status: 'off' } }); // saving the same numbers again does nothing
 });
 
 test('delete removes the entry and is logged; deleting twice is refused', async () => {
