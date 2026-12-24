@@ -24,6 +24,12 @@
     "api/pm-spend.js": {
       "maxDuration": 30
     },
+    "api/pm-sheet-sync.js": {
+      "maxDuration": 60
+    },
+    "api/cron/pm-sheet-sync.js": {
+      "maxDuration": 60
+    },
     "api/pm-changes.js": {
       "maxDuration": 30
     },
@@ -60,6 +66,10 @@
     {
       "path": "/api/cron/pm-alerts",
       "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/pm-sheet-sync",
+      "schedule": "30 4 * * *"
     },
     {
       "path": "/api/cron/pm-alerts?kind=weekly",
