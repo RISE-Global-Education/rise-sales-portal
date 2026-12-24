@@ -27,9 +27,6 @@
     "api/pm-sheet-sync.js": {
       "maxDuration": 60
     },
-    "api/cron/pm-sheet-sync.js": {
-      "maxDuration": 60
-    },
     "api/pm-changes.js": {
       "maxDuration": 30
     },
